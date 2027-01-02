@@ -71,12 +71,13 @@ func _crypt(check: Callable, trip: Journey, secret) -> void:
 	var revived := 0
 	for tick in 160:
 		for foe in game.enemies:
+			# Der hundertste Sieg kann schon beim Erscheinen der Nachzügler zuschlagen.
+			if not foe.revived and foe.pack == secret.slot:
+				ids[foe.serial] = true
 			if not foe.fighter.hp:
 				continue
 			if foe.revived:
 				revived += 1
-			elif foe.pack == secret.slot:
-				ids[foe.serial] = true
 			if tick < 3 and foe.chief:
 				if tick == 1:
 					foe.chief.prepare(game, foe)
@@ -86,7 +87,7 @@ func _crypt(check: Callable, trip: Journey, secret) -> void:
 		run.advance(0.4)
 		if secret.state == 2:
 			break
-	check.call(ids.size() == 81 and revived == 1, "80 Untote, Nekromant und ein begrenzter Totenruf")
+	check.call(ids.size() == 122 and revived == 1, "121 Untote, Nekromant und ein begrenzter Totenruf")
 	check.call(secret.state == 2 and run.inventory.gold == gold, "Freigabe ohne Gebietsprämie")
 	var won := Checkpoint.decode(Checkpoint.encode(trip))
 	check.call(won and won.run.game.room.reach.get("secrets")[0].state == 2, "Ungeöffnete Truhe bleibt erhalten")

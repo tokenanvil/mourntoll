@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Hunt = preload("res://game/hunt.gd")
+const Menagerie = preload("res://game/menagerie.gd")
 const Room = preload("res://game/room.gd")
 const NAMES := ["Brückendurchbruch", "Festungssturm", "Boss mit Gefolge"]
 const AIM := ["Speerreihe durchbrechen", "Beide Linien brechen", "Anführer und Gefolge besiegen"]
@@ -28,6 +29,8 @@ func _init(road: Room.Reach, door: Vector2) -> void:
 	total = 24 + road.depth * 8 if not number else mini(102, 42 + number * 2)
 	if number == 6:
 		total = 112
+	if road.reinforced:
+		total = Menagerie.reinforced(total)
 	guards = Hunt.SIGNS.get(road.region, Hunt.LOCAL[mini(road.depth, 2)])
 	if number:
 		guards = Hunt.Waves.GUARDS[number - 1]

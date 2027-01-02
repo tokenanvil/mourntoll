@@ -19,21 +19,23 @@ const FIRST_RESERVE := 30
 const DEEP_RESERVE := 30
 
 
-static func reinforcement(leader: String, remaining: int) -> String:
+static func reinforced(total: int) -> int:
+	return roundi(total * 1.5)
+
+
+static func reinforcement(leader: String, slot: int) -> String:
 	# Je zwei Kreaturen zwischen den alten Wachen. Die Zählung hängt weder
 	# vom Zeitpunkt eines Hinterhalts noch von bereits besiegten Gegnern ab.
 	match leader:
 		"gnome", "vampire":
-			var slot := DEEP_RESERVE - remaining
 			if slot % 3 == 0:
 				if leader == "gnome":
-					return "archer" if slot % 9 == 0 else "gnome"
+					return "archer" if slot < DEEP_RESERVE and slot % 9 == 0 else "gnome"
 				return "vampire" if slot % 6 == 0 else "hound"
 			var group := MINES if leader == "gnome" else DEPTHS
 			return group[(slot - floori(slot / 3.0) - 1) % group.size()]
 		"troll":
-			return "archer" if remaining % 7 == 0 else "gnome"
-	var slot := FIRST_RESERVE - remaining
+			return "archer" if slot % 7 == 2 else "gnome"
 	if slot % 6 == 0:
 		return "skeleton_pike" if slot == 6 else "skeleton_sword"
 	return CRYPT[(slot - floori(slot / 6.0) - 1) % CRYPT.size()]

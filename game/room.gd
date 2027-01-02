@@ -79,7 +79,7 @@ func rebuild() -> void:
 		var block := AABB(origin, Vector3(rect.size.x, 2, rect.size.y))
 		_blocks.append(block)
 		_walking_blocks.append(block.grow(RADIUS))
-		if reach:
+		if reach or (hall and not hall.screens.is_empty()):
 			var first := _sector(rect.position - Vector2.ONE)
 			var last := _sector(rect.end + Vector2.ONE)
 			for x in range(first.x, last.x + 1):
@@ -180,7 +180,7 @@ func path(from: Vector2, to: Vector2) -> PackedVector2Array:
 
 	if reach and Bridge.upper(from) != Bridge.upper(to):
 		return Bridge.path(self, from, to)
-	if reach:
+	if not _feet.is_empty():
 		var route := _grid_path(from, to)
 		if not route.is_empty():
 			return route
@@ -257,7 +257,7 @@ func _unblocked(from: Vector2, to: Vector2, floor_area: Rect2, blocks: Array[AAB
 		return false
 	var a := Vector3(from.x, 0, from.y)
 	var b := Vector3(to.x, 0, to.y)
-	if reach and _sector(from) == _sector(to):
+	if not _feet.is_empty() and _sector(from) == _sector(to):
 		var lookup := _sight if is_same(blocks, _blocks) else _feet
 		for candidate: AABB in lookup.get(_sector(from), []):
 			if candidate.intersects_segment(a, b) != null:

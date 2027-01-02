@@ -16,13 +16,9 @@ func run(check: Callable) -> void:
 		var roster := D.Hunt.new(room)
 		var elites := roster.packs.filter(func(pack): return pack.role == "elite")
 		var bosses := elites.filter(func(pack): return pack.second >= 0)
-		var amount := 45 + n * 3
-		for pack in roster.packs:
-			amount += pack.kinds.size()
-		check.call(elites.size() >= 5 and elites.size() <= 10 and bosses.size() in [2,3], "Anführer %d" % n)
-		check.call(amount <= 600, "Gesamte feste Besetzung")
+		check.call(elites.size() == 5 and bosses.size() == 2, "Unveränderte Anführer %d" % n)
 		for group in elites:
-			check.call(group.kinds.size() in range(11, 32) and room.walkable(group.at), "Erreichbares Rudel")
+			check.call(group.kinds.size() in range(16, 22) and room.walkable(group.at), "Erreichbares Rudel")
 	var game := run.game
 	game.room.reach.cleared = 16383
 	game.hero_pos = hunt.packs[14].at

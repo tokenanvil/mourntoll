@@ -2,6 +2,7 @@ extends RefCounted
 
 const Loot = preload("res://game/loot.gd")
 const Encounter = preload("res://game/encounter.gd")
+const Menagerie = preload("res://game/menagerie.gd")
 const Room = preload("res://game/room.gd")
 const Waves = preload("res://game/shaft_waves.gd")
 const SIGNS := {
@@ -58,6 +59,21 @@ func _init(site: Room) -> void:
 
 	_companies(kinds, rng)
 	add(Room.Bridge.DECK.get_center(), ["archer", "skeleton_axe", "archer"], "gallery")
+	if road.reinforced:
+		_reinforce()
+
+
+func _reinforce() -> void:
+	# Erst nach der Auslosung erweitern. Die bisherigen Kennungen und die
+	# Hauptleute bleiben gleich, gerundet wird über die gesamte Wegscheide.
+	var total := 0
+	for pack in packs:
+		var kinds: Array = pack.kinds
+		var count := kinds.size()
+		var target := Menagerie.reinforced(total + count) - Menagerie.reinforced(total)
+		for i in target - count:
+			kinds.append(kinds[i + int(pack.role == "elite")])
+		total += count
 
 
 func _companies(kinds: Array, rng: RandomNumberGenerator) -> void:

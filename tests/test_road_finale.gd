@@ -40,7 +40,7 @@ func run(check: Callable) -> void:
 		run.advance(0.25)
 	check.call(not run.finale and run.current == 2 and run.guarded() and run.inventory.gold == gold,
 		"Tor offen, Raumprämie bleibt bei der bisherigen Wache")
-	check.call(ids.size() == 24, "Festungssturm umfasst beide Verteidigungslinien")
+	check.call(ids.size() == 36, "Festungssturm umfasst beide Verteidigungslinien")
 	loaded = Checkpoint.decode(Checkpoint.encode(trip))
 	check.call(loaded and not loaded.run.finale and loaded.run.guarded(), "Neustart direkt vor der Wache")
 	_retry(before, check)
@@ -96,6 +96,6 @@ func _rats(calling: String, interrupt: bool, check: Callable) -> void:
 	var run := _assault(trip, 2)
 	var game := run.game
 	check.call(Pilgrim.breakthrough(run, Pilgrim.STEP, interrupt), "Mäusegänge mit Grundausstattung · " + calling)
-	check.call(game.scored_ids.size() == 112 and game.wrath.automatic == (0 if interrupt else 1)
-		and (interrupt or game.streak == 112) and not run.game.streak,
-		"112 Siege mit und ohne automatischen Schlag · " + calling)
+	check.call(game.scored_ids.size() == 168 and game.wrath.automatic == (0 if interrupt else 1)
+		and (interrupt or game.streak == 168) and not run.game.streak,
+		"168 Siege mit und ohne automatischen Schlag · " + calling)

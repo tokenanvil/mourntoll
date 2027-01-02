@@ -322,8 +322,7 @@ func _victory(check: Callable) -> void:
 	var prizes := []
 	run.victory.connect(func(gold, xp, _detail): prizes.append([gold, xp]))
 	run.restore(Dungeon.EXIT, [Dungeon.ENTRY, Dungeon.HUB], true, 100)
-	run.game.warden_pos = run.game.hero_pos
-	run.game.warden.hp = 1
+	Pilgrim.gather_guards(run.game)
 	run.cast()
 	for tick in 65:
 		run.advance(Pilgrim.STEP)
@@ -524,8 +523,7 @@ func _anchor_lifetime(check: Callable) -> void:
 	run.magic.advance(Pilgrim.STEP, game)
 	check.call(run.magic.anchor_remaining() == 0.0 and run.magic.active.is_empty(),
 		"Nach genau drei Sekunden ist der Reifanker fort")
-	game.warden_pos = game.hero_pos + Vector2.UP
-	game.warden.hp = 1
+	Pilgrim.gather_guards(game)
 	run.cast_spell("anchor")
 	check.call(run.magic.anchor_remaining() == 3.0 and run.skills.mana == 60,
 		"Nach Ablauf kostet ein neuer Anker wieder Mana")

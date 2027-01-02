@@ -23,6 +23,10 @@ var gate := Rect2()
 var belfry := Rect2()
 var final_arena := false
 var treads: Array[AABB] = []
+var crossing: Array[AABB] = []
+var screens: Array[Rect2] = []
+var fonts: Array[Rect2] = []
+var stations: Array[Rect2] = []
 
 
 func _init(size: Vector2, landing: Vector2, variant: int, chamber: bool,
@@ -133,7 +137,7 @@ func _pier(point: Vector2) -> void:
 
 
 func blocks() -> Array[Rect2]:
-	var result := piers + wells + gaps + fittings
+	var result := piers + wells + gaps + fittings + screens + fonts + stations
 	if gate.has_area():
 		result.append(gate)
 	if belfry.has_area():
@@ -145,7 +149,10 @@ func floor_height(point: Vector2) -> float:
 	if bridge and Bridge.upper(point):
 		return Bridge.height(point)
 	var height := 0.0
-	for step in treads:
+	var steps := treads
+	if not crossing.is_empty() and crossing[0].has_point(Vector3(point.x, 0, point.y)):
+		steps = crossing
+	for step in steps:
 		if not step.has_point(Vector3(point.x, step.position.y, point.y)):
 			break
 		height = step.end.y

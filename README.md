@@ -189,6 +189,11 @@ Der Unterricht bei Jara bleibt freiwillig.
 
 ## In den Hallen
 
+In neuen Abstiegen führen [gewundene Gänge](docs/raumteile.md#gewundene-gänge)
+über fünf Stufen zwischen versetzten Mauern hindurch. Am Brunnen fallen
+acht Wasserstrahlen ins untere Becken. Schütze dich hinter
+einem Glockenschrein, einer Salzlore oder einem Gusstiegel vor Beschuss.
+
 Jeder Raum hat pro Abstieg eine [feste Besetzung](docs/gegner.md#feste-besetzung).
 Bei größeren Gruppen warten rund 70 Prozent der Gegner schon im Raum.
 Die übrigen steigen bei Alarm aus dem Boden. Besiegte Gruppen bleiben
@@ -219,7 +224,7 @@ Ist bereits ein Menü offen, schließt **Esc** zuerst dieses Menü.
 
 1. **Klicke auf ein Skelett**, um dich zu nähern und zuzuschlagen. Am Eingang
    stehen sechs Skelette in der ersten Reihe. In der großen Vorkrypta
-   warten insgesamt 25 Gegner, elf steigen aus dem Boden. Die Raute
+   warten 38 Gegner, weitere 16 steigen aus dem Boden. Die Raute
    markiert dein Ziel, das Ausrufezeichen den Angreifer. **Klicke auf den
    Boden**, um aus dem Kreis zu treten oder einem Stoß oder Pfeil seitlich
    auszuweichen.
@@ -280,7 +285,7 @@ Ist bereits ein Menü offen, schließt **Esc** zuerst dieses Menü.
    der Form. Eine Krone kennzeichnet seltene Stücke.
    Die Treppe führt in den Salzstollen zu Grubengnomen und einem Steintroll.
    In den großen Hallen haben der Grubengnom und der Vampir jeweils
-   30 Begleiter, darunter 20 Kreaturen aus dem
+   47 Begleiter, darunter 31 Kreaturen aus dem
    [Bestiarium mit ihren Stärken und Schwächen](docs/gegner.md#das-bestiarium).
    Achte bei Pfeilsalven auf beide Schützen.
    In der Glutgießerei entziehen dir Vampire Leben. Beim Ansturm am

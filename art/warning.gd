@@ -162,13 +162,16 @@ func fit_floor(room: Room, halo: PlaneMesh = null, goal: PlaneMesh = null) -> vo
 		_material.set_shader_parameter("blocks", blocks)
 	var hall := room.hall if room else null
 	var stairs := hall != null and not hall.treads.is_empty()
+	var raised := stairs or (hall != null and not hall.crossing.is_empty())
 	for plane: PlaneMesh in [_plane, halo, goal]:
 		if not plane:
 			continue
 		var divisions := 63 if plane == _plane else 15
-		plane.subdivide_width = divisions if stairs or (plane == _plane and hall and hall.bridge) else 0
+		plane.subdivide_width = divisions if raised or (plane == _plane and hall and hall.bridge) else 0
 		plane.subdivide_depth = plane.subdivide_width
 		var surface := plane.material as ShaderMaterial
+		preload("res://art/cloister.gd").fit_crossing(surface, hall)
+		surface.set_shader_parameter("gradient", Hall.RISE / Hall.RUN)
 		if not stairs:
 			surface.set_shader_parameter("landing_height", 0.0)
 			continue
@@ -176,7 +179,6 @@ func fit_floor(room: Room, halo: PlaneMesh = null, goal: PlaneMesh = null) -> vo
 		var p := top.get_center()
 		surface.set_shader_parameter("landing", Vector4(p.x, p.z, top.size.x * 0.5, top.size.z * 0.5))
 		surface.set_shader_parameter("landing_height", top.end.y)
-		surface.set_shader_parameter("gradient", Hall.RISE / Hall.RUN)
 
 
 func preview_wall(center: Vector2, axis: Vector2) -> void:

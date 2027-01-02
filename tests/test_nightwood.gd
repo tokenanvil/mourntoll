@@ -192,6 +192,7 @@ func _trip(check: Callable) -> void:
 		if descent.guarded() and not Pilgrim.fight(descent):
 			check.call(false, "Kampf im Nachtwald")
 			break
+		scene._add_figures()
 		scene._update_view(0.0)
 		await tree.process_frame
 	check.call(descent.ground().size() == 1 and descent.ground().keys()[0].id == "halberd"

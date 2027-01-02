@@ -25,6 +25,9 @@ func run(check: Callable) -> void:
 	for foe in game.enemies:
 		if foe.fighter.hp > 0 and foe.fighter != near:
 			far = foe.fighter
+			# Auch die Nachzügler müssen für diese Probe im Wirkbereich sein.
+			if foe.pos.distance_to(game.hero_pos) > wrath.radius:
+				foe.pos = game.hero_pos + Vector2.UP * 8.0
 	check.call(game.ring() and not game.ring(), "Acht schnelle Siege erlauben genau einen Schlag")
 	run.advance(0.13)
 	check.call(near.hp == 0 and far.hp > 0 and run.guarded(), "Die Welle trifft nahe Gegner zuerst")

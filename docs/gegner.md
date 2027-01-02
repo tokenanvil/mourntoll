@@ -2,8 +2,8 @@
 
 Am Eingang der Vorkrypta stehen je zwei Knochenwachen, Speerwachen und
 Hornschützen. Sobald du dich einer Wache näherst, stürmt die Horde
-los. In der großen Eingangshalle warten 25 von 36 Gegnern. Die
-ersten der übrigen elf steigen 0,3 Sekunden nach dem Alarm aus dem Boden.
+los. In der großen Eingangshalle warten 38 von 54 Gegnern. Die
+ersten der übrigen 16 steigen 0,3 Sekunden nach dem Alarm aus dem Boden.
 Auf den alten Grundrissen ohne Seitenschiffe bleiben es sechs Skelette.
 Mit der Startklinge fällt am Eingang jeder Gegner mit einem Treffer.
 Die Wache am Glockenschacht und die späteren Skelettwachen
@@ -55,7 +55,7 @@ an seiner Haltung und der Kampfanzeige erkennen, wie du ausweichst.
 
 In der Vorkrypta kämpfen neun Arten mit. Im Salzstollen begleiten
 zehn Arten den Grubengnom, zehn weitere den Vampir in der Glutgießerei.
-Von jeder dieser Arten sind dort zwei Gegner dabei. Dazu kommen
+Von jeder dieser Arten sind dort drei oder vier Gegner dabei. Dazu kommen
 Hinterhalte in den Ecken, die erste Gruppe der normalen Arenawellen
 ab Welle zwei und bis zu zwei Plätze der ersten Gruppe im zweiten
 Schacht. Eliten, Schutzgesänge und Bossplätze bleiben erhalten.
@@ -90,6 +90,11 @@ prüft alle Modelle beim Laufen, Ausholen, Zuschlagen und Fallen.
 
 ## Feste Besetzung
 
+Ab Generator 13 sind die festen Gruppen in neuen Abstiegen um die
+Hälfte größer. Die Zahl wird je Raum gerundet. Bei mehreren Wellen
+übernehmen die Begleiter den Zuwachs. Einzelne Bosse, zufällige
+Hinterhalte und die eigene Wellenfolge der Arena bleiben erhalten.
+
 Pro Abstieg hat jeder Raum eine feste Zahl von Gegnern. Warten und
 Zurückgehen bringen keine neuen Trupps. Bei den großen Wachgruppen
 und den [Rudeln an der Wegscheide](ebenen.md#rudel-an-der-wegscheide)
@@ -97,7 +102,7 @@ stehen rund 70 Prozent schon bereit. Die übrigen steigen bei Alarm aus
 dem Boden. Der Zähler der Verlieshorde umfasst beide Teile der Gruppe.
 
 In Durchgangshallen wie der Bogenhalle, der Galerie und der Kehre
-warten vier Wachen, zwei weitere steigen auf. Du kannst kämpfen oder
+warten sechs Wachen, drei weitere steigen auf. Du kannst kämpfen oder
 durch eine offene Tür weiterlaufen. Der Trupp verfolgt dich nur bis
 zum Ausgang und kehrt nach der Flucht nicht zurück. Er bringt keine
 zusätzliche Raumprämie, Erfahrung oder Heilung.
@@ -473,7 +478,7 @@ sobald die Figuren im Bild sind. Die Anzeige wurde bei 1280 × 800,
 1728 × 800 und 1280 × 1280 geprüft.
 
 Der [Szenentest](../tests/test_scene.gd) prüft alle sechs Klickziele am
-Eingang bei 1280 × 800, 720 × 1080 und 960 × 540. Mit den Verstärkungen zählt die große Vorkrypta 36 Gegner.
+Eingang bei 1280 × 800, 720 × 1080 und 960 × 540. Mit den Verstärkungen zählt die große Vorkrypta 54 Gegner.
 Die [Gruppentests](../tests/test_waves.gd)
 prüfen den Ansturm auch auf den älteren Kartenversionen.
 
@@ -531,7 +536,7 @@ beginnt kein normaler Angriff. Ein Bannschlag bricht die Warnung ab.
 
 In der Vorkrypta beginnt ein Hauptmann mit Feuer. Im Salzstollen
 warten drei Gruppen. Ab der Gießerei, auf den Ausflügen und im Schacht
-gibt es fünf Gruppen mit je zehn bis dreizehn Begleitern. Zwei benannte
+gibt es fünf Gruppen mit je 15 bis 20 Begleitern. Zwei benannte
 Anführer wechseln bei halber Kraft zur zweiten Fähigkeit. Feste
 Schichtbosse behalten ihre eigenen Angriffe. Nach dem gemeinsamen
 Sieg liegt an jedem geräumten Eliteposten einmal eine Waffe.
@@ -539,9 +544,9 @@ Sieg liegt an jedem geräumten Eliteposten einmal eine Waffe.
 Die [Hauptmannsprobe](../tests/test_captains.gd) erfasst alle zwölf
 geordneten Paare, echte Heilung, Unterbrechung und den zweiten Tod.
 Bei Seed 1873 verteilen sich vor dem Ansturm auf Ebene 1, 20 und 40
-insgesamt 281, 376 und 478 feste Gegner auf die Raumwachen, die Rudel
+insgesamt 423, 566 und 719 feste Gegner auf die Raumwachen, die Rudel
 und die Elitegruppen. Mit den [Angreifern am Tor](ebenen.md#der-ansturm-am-tor)
-sind es 325, 458 und 580.
+sind es 489, 689 und 872.
 
 Im Spieltest mit Klassenwaffe, gehaltener Maustaste, Startfähigkeit,
 Parade und Glockenklang überstanden Pilger, Eisenwacht und Dornläufer

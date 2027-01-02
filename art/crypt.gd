@@ -8,6 +8,7 @@ const Wilderness = preload("res://art/wilderness.gd")
 const Pumpworks = preload("res://art/pumpworks.gd")
 const VaultLight = preload("res://art/vault_light.gd")
 const Gallery = preload("res://art/gallery.gd")
+const Cloister = preload("res://art/cloister.gd")
 const Figure = preload("res://art/figure.gd")
 const Pouch = preload("res://art/pouch.gd")
 const FLAME = preload("res://art/flame.gdshader")
@@ -209,7 +210,9 @@ func build(room: Room, room_seed: int, stairs: Vector2, is_exit: bool, depth := 
 	_wall_base(Rect2(_area.end, Vector2(0.5, 0.5)))
 	if _hall:
 		_treads.assign(_hall.treads)
+		_treads.append_array(_hall.crossing)
 		Gallery.floor_details(self, room)
+		Cloister.floor_details(self, _hall)
 	elif stairs.is_finite():
 		_stairs(stairs, is_exit)
 	if chamber and not _hall:
@@ -226,6 +229,7 @@ func build(room: Room, room_seed: int, stairs: Vector2, is_exit: bool, depth := 
 	_dividers(room)
 	if _hall:
 		Gallery.build(self, _hall, is_exit)
+		Cloister.build(self, _hall)
 		_attack_light = SpotLight3D.new()
 		_attack_light.name = "AttackLight"
 		_attack_light.light_cull_mask = Figure.SHADOW_LAYER

@@ -58,7 +58,7 @@ func _halls(check: Callable) -> void:
 							and not run.game.room.path(foe.pos, run.game.hero_pos).is_empty(),
 							"Freier, erreichbarer Platz ohne Soforttreffer für " + foe.kind)
 				start = run.game.enemies.size()
-			check.call(count == (25 if depth == 0 else 20), "Große gemischte Gruppe auf Ebene %d" % (depth + 1))
+			check.call(count == (40 if depth == 0 else 31), "Große gemischte Gruppe auf Ebene %d" % (depth + 1))
 		check.call(seen.size() == 20, "Alle zwanzig Arten sind im normalen Abstieg erreichbar")
 
 
@@ -68,9 +68,9 @@ func _fixed_group(check: Callable) -> void:
 		var game := run.game
 		var positions := game.enemies.map(func(foe): return foe.pos)
 		run.advance(15.0)
-		check.call(not game.alert and game.living() == 25 and game.reserve == 11
+		check.call(not game.alert and game.living() == 38 and game.reserve == 16
 			and positions == game.enemies.map(func(foe): return foe.pos),
-			"25 von 36 Gegnern warten auch nach 15 Sekunden an ihren Plätzen")
+			"38 von 54 Gegnern warten auch nach 15 Sekunden an ihren Plätzen")
 		for foe in game.enemies:
 			foe.fighter.take_damage(999)
 		check.call(run.guarded() and not run.travel(Dungeon.HUB),
@@ -82,8 +82,8 @@ func _fixed_group(check: Callable) -> void:
 			for i in range(start, game.enemies.size()):
 				if game.enemies[i].emergence > 0:
 					rising += 1
-		check.call(rising == 11 and game.enemies.size() == 36 and game.reserve == 0,
-			"Genau elf Gegner steigen nach dem Alarm aus dem Boden")
+		check.call(rising == 16 and game.enemies.size() == 54 and game.reserve == 0,
+			"Genau sechzehn Gegner steigen nach dem Alarm aus dem Boden")
 		check.call(Pilgrim.fight(run), "Auch die zweite Reihe ist besiegbar")
 		run.advance(30.0)
 		check.call(not run.guarded() and game.living() == 0, "Die geräumte Halle bleibt leer")
@@ -100,8 +100,8 @@ func _early_clear(check: Callable) -> void:
 		"Ein früher Rundumschlag überspringt die laufende Verstärkung nicht")
 	run.advance(0.2)
 	check.call(game.warden.hp > 0 and game.enemies[game.target_index].creature
-		and game.enemies.size() + game.reserve == 36, "Das erste Rudel übernimmt den freien Zielplatz")
-	check.call(Pilgrim.fight(run) and game.enemies.size() == 36 and run.ground().size() == 1,
+		and game.enemies.size() + game.reserve == 54, "Das erste Rudel übernimmt den freien Zielplatz")
+	check.call(Pilgrim.fight(run) and game.enemies.size() == 54 and run.ground().size() == 1,
 		"Der letzte Nachzügler gibt genau eine Raumprämie frei")
 
 

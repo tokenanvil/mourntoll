@@ -43,6 +43,7 @@ var rush_remaining := 0.0
 var combo := 0
 var holding := false
 var steering := false
+var _pursuit := PackedVector2Array()
 var _hold_time := 0.0
 const HOLD_DELAY := 0.18
 var _direction := Vector2.ZERO
@@ -189,11 +190,16 @@ func deploy(company: Array[String]) -> void:
 	# Die erste Reihe zählt mit. Die übrigen Plätze bleiben auch nach einem
 	# Flächentreffer oder einem zusätzlichen Eckhinterhalt fest vergeben.
 	var waiting := posted_count(enemies.size() + company.size()) - enemies.size()
-	horde = true
+	# Einzelne Begleiter am Tor ändern weder die Knochenmodelle noch die
+	# Kampfweise der regulären Wache.
+	horde = enemies.size() + company.size() >= 6
 	# Räume die Treppe frei und verteile die Wachen auf mehrere Ringe.
 	var placed := 0
+	var forward := waiting
+	if not room.hall.screens.is_empty() and waiting > 6:
+		forward = ceili(waiting * 0.6)
 	for i in 96:
-		if placed == waiting:
+		if placed == forward:
 			break
 		var point := hero_pos + Vector2.UP.rotated(i * 11 * TAU / 32) * (8.5 + 2.2 * floori(i / 32.0))
 		if room.hall.gate.has_area() and point.distance_to(room.hall.gate.get_center()) < 8.5:
@@ -202,11 +208,26 @@ func deploy(company: Array[String]) -> void:
 			continue
 		if enemies.any(func(foe): return foe.pos.distance_to(point) < 1.8):
 			continue
-		_add_enemy(company[placed], point)
+		_add_enemy(company[placed], point, true)
 		placed += 1
+	if forward < waiting:
+		# Die hintere Reihe bewacht die Seitengänge. Die Kurven staffeln
+		# ihre Ankunft, ohne eine zweite Welle oder neue Gegner zu erzeugen.
+		for i in 96:
+			if placed == waiting:
+				break
+			var axis := Vector2.UP.rotated(i * 11 * TAU / 32)
+			var point := axis * room.bounds.end * (0.73 + 0.09 * floori(i / 32.0))
+			if not room.walkable(point) or room.hall.floor_height(point) > 0.0:
+				continue
+			if point.distance_to(hero_pos) < 8.5 or enemies.any(func(foe): return foe.pos.distance_to(point) < 2):
+				continue
+			if not room.path(point, hero_pos).is_empty():
+				_add_enemy(company[placed], point)
+				placed += 1
 	# Bei wenig Sicht am Hallenrand auch erreichbare Plätze hinter Deckung nutzen.
 	for i in range(placed, waiting):
-		_add_enemy(company[i], _spawn_position(Vector2.ZERO))
+		_add_enemy(company[i], _spawn_position(Vector2.ZERO), true)
 	_buried = company.slice(waiting)
 	reserve = _buried.size()
 
@@ -432,6 +453,7 @@ func attack(index := -1) -> void:
 
 
 func stop_actions() -> void:
+	_pursuit.clear()
 	container = Vector2.INF
 	hero.cancel_attack()
 	guarding = false
@@ -678,7 +700,12 @@ func _approach_target(step: float) -> void:
 	if hero.phase == Fighter.Phase.WINDUP:
 		return
 	if not _can_hit():
-		_follow(room.path(hero_pos, warden_pos), step)
+		# Bei zwei gleich langen Wegen um eine Mauer nicht an jeder
+		# Rastergrenze die Seite wechseln. Ein freier Weg hat immer Vorrang.
+		if (_pursuit.is_empty() or _pursuit[-1] != warden_pos or room.can_step(hero_pos, warden_pos)
+				or not room.can_step(hero_pos, _pursuit[0])):
+			_pursuit = room.path(hero_pos, warden_pos)
+		_follow(_pursuit, step)
 	elif hero.begin_attack(1.0 if hero.counter else 1.0 + rush_bonus() * 0.01):
 		combo = hero.sequence + 1 if holding and not hero.counter else 0
 		if combo > 0:
@@ -770,6 +797,10 @@ func _prepare_enemies(delta: float) -> void:
 func _circle(enemy: Enemy, index: int, delta: float) -> void:
 	# Nahkämpfer suchen seitlich Platz. Schützen halten ihre freie Schussposition.
 	# Eine feste Seite pro Wache verhindert Pendeln bei blockiertem Weg.
+	if enemy.waypoint.is_finite():
+		# Nach dem Anlaufen erst zum Stand kommen, dann seitlich eindrehen.
+		enemy.waypoint = Vector2.INF
+		return
 	var offset := enemy.pos - hero_pos
 	var side := 1.0 if index % 2 else -1.0
 	var angle := side * CIRCLE_SPEED * delta / maxf(offset.length(), HORDE_SPACING)
@@ -854,7 +885,7 @@ func _reinforce(delta: float) -> void:
 				continue
 			if room.path(point, hero_pos).is_empty():
 				continue
-			_add_enemy(kind, point)
+			_add_enemy(kind, point, true)
 			if warden.hp == 0:
 				target_index = enemies.size() - 1
 			enemies.back().emergence = 0.32
@@ -918,7 +949,7 @@ func _pursue(enemy: Enemy, delta: float) -> Vector2:
 	# Nur schräg nach vorn ausweichen. Reine Seitenschritte führen im
 	# Gedränge zu einem ständigen Richtungswechsel auf der Stelle.
 	var step := point - enemy.pos
-	if point == enemy.waypoint:
+	if point == enemy.waypoint or point.distance_squared_to(enemy.waypoint) < 0.04:
 		enemy.waypoint = Vector2.INF
 		return enemy.pos
 	for angle in DETOURS:

@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Loot = preload("res://game/loot.gd")
+const Menagerie = preload("res://game/menagerie.gd")
 const NAMES := ["Vergessene Krypta", "Schatzmine", "Rattenkeller"]
 const LEADERS := ["Nekromant", "Salzstachel", "Münzfresser"]
 const CENTERS := [Vector2(-68,-28), Vector2(68,28), Vector2(68,-28), Vector2(-68,28)]
@@ -16,11 +17,15 @@ var lid: Rect2
 var blocks: Array[Rect2] = []
 var value: int
 var depth: int
+var _guards: int
 
 
 func _init(road, id: int) -> void:
 	var first := 2 if road.number in [5,6,7,8] else (1 if road.depth == 1 else 0)
 	kind = (first + id) % 3
+	_guards = [81, 30, 40][kind]
+	if road.reinforced:
+		_guards = Menagerie.reinforced(_guards)
 	at = CENTERS[(id + posmod(road.seed_value, 4)) % 4]
 	var side := signf(at.x)
 	grip = at - Vector2.RIGHT * side * 4.65
@@ -49,7 +54,7 @@ func strike(run, point: Vector2) -> bool:
 
 
 func guard_count() -> int:
-	return [81, 30, 40][kind]
+	return _guards
 
 
 func _attach(hunt) -> void:

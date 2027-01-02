@@ -6,13 +6,23 @@ const Enemy = preload("res://game/enemy.gd")
 const STEP := 1.0 / 60
 
 
+# Für Szenentests die ganze Torwache in Reichweite eines einzelnen Stoßes stellen.
+static func gather_guards(game: Descent.Encounter) -> void:
+	game._reinforce(1.0)
+	for foe in game.enemies:
+		foe.fighter.hp = 1
+		foe.pos = game.hero_pos + Vector2.UP
+
+
 # Nur die zwei normalen Mausklick-Aktionen einsetzen. Keine Fähigkeiten oder Ausrüstung nötig.
-static func fight(run: Descent, rear_first := false) -> bool:
+static func fight(run: Descent, rear_first := false, single_wave := false) -> bool:
 	var game := run.game
 	for tick in 60 * 120:
 		run.advance(STEP)
 		if not run.guarded() or run.finished():
 			return not run.guarded() and game.hero.hp > 0
+		if single_wave and run._delay > 0.0:
+			return game.hero.hp > 0
 		if game.warden.hp == 0:
 			continue
 		if game.squad:
@@ -24,9 +34,9 @@ static func fight(run: Descent, rear_first := false) -> bool:
 			continue
 		var danger: Enemy
 		for foe in game.enemies:
-			if foe.fighter.phase == Fighter.Phase.WINDUP:
+			if foe.fighter.phase == Fighter.Phase.WINDUP and foe.contains(game.hero_pos):
 				danger = foe
-		if danger and danger.fighter.progress() > 0.35 and danger.contains(game.hero_pos):
+		if danger and danger.fighter.progress() > 0.35:
 			if game.attacking or game.route.is_empty():
 				_evade(run, danger)
 		elif not danger and not game.attacking and game.route.is_empty():
@@ -73,9 +83,12 @@ static func group_action(run: Descent, rear_first: bool) -> Variant:
 
 static func _evade(run: Descent, danger: Enemy) -> void:
 	var game := run.game
+	var axis := game.hero_pos.direction_to(danger.pos) if game.sentries else Vector2.RIGHT
+	if axis == Vector2.ZERO:
+		axis = Vector2.RIGHT
 	for i in 16:
-		var point := game.hero_pos + Vector2.RIGHT.rotated(TAU * i / 16) * 1.75
-		if not danger.contains(point) and game.room.clear(game.hero_pos, point) and run.move_to(point):
+		var point := game.hero_pos + axis.rotated(TAU * i / 16) * 1.75
+		if not danger.contains(point) and game.room.can_step(game.hero_pos, point) and run.move_to(point):
 			return
 
 
@@ -108,7 +121,7 @@ static func breakthrough(run: Descent, interval := STEP, interrupt := false) -> 
 			return run.guarded() and run.game.hero.hp > 0
 		if run.finished():
 			return false
-		if interrupt and run.game.streak >= 25:
+		if interrupt and run.game.streak >= run.finale.total / 2.0:
 			interrupt = false
 			run.game.release()
 			run.move_to(Vector2(-15, 9))

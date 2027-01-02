@@ -49,13 +49,16 @@ var arrivals: Array[Vector2] = []
 var _axis := Vector2.ZERO
 
 
-func _init(number: int, index: int, value := 0) -> void:
+func _init(number: int, index: int, value := 0, reinforced := false) -> void:
 	var level := ceili(number / 4.0)
 	var section := floori(index / 4.0)
 	var total := 14 + number + section
 	var entry := floori(total * 0.4)
 	var boss := number % 4 == 0 and index == 10
 	var count := entry if index % 4 == 0 else total - entry - int(boss)
+	var original := count
+	if reinforced:
+		count = Menagerie.reinforced(count + int(boss)) - int(boss)
 	# Die ersten drei Eliteplätze gehören je einem Abschnitt. Zusätzliche
 	# Plätze wechseln zwischen den sechs Kämpfen, auch über Levelgrenzen.
 	var rank := section + (3 if index % 4 == 2 else 0)
@@ -66,7 +69,7 @@ func _init(number: int, index: int, value := 0) -> void:
 	var assigned := 0
 	for i in count:
 		var type := 0
-		if assigned * count <= i * elite_count and assigned < elite_count:
+		if assigned * original <= i * elite_count and assigned < elite_count:
 			assigned += 1
 			type = level
 			var guests: Array = GUESTS[number - 1]

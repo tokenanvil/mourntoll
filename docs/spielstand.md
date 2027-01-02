@@ -102,11 +102,13 @@ speichert Vorlage, Zusatz und Bonus sowie
 Ausrüstungsplatz oder Rasterposition. Kampfwerte werden daraus berechnet.
 
 Version 27 speichert den Generator auch im zweiten Schacht. Frühere
-Schachtstände behalten Plan 11. Generator 12 merkt sich die entdeckten
+Schachtstände behalten Plan 11. Ab Generator 12 merkt sich das Spiel die entdeckten
 Bezirke pro Ebene in `reach.seen` und die sichere Position auf der
 Wegscheide. Die sechs Bits bestimmen auch den Zustand des Querriegels.
 Der Übergang zwischen Bezirken während eines Kampfes speichert keinen
-Zwischenstand.
+Zwischenstand. Generator 13 legt beim Aufbruch die gewundenen Gänge und
+die stärkere Besetzung fest. Ein laufender Abstieg behält beim Laden
+seine bisherigen Wege, Mannschaften und Kennungen der besiegten Gegner.
 
 Seit Version 26 gibt es je zwei Größen für [Heilung und Mana](beute.md#katalog-und-würfe).
 Beim Laden älterer Spielstände werden Rucksack, Bodenfunde und Schnellplätze
@@ -346,7 +348,7 @@ Das Hafenbuch wird nach der
 siebten Heimkehr aus den festen Banknummern aufgebaut. Es belegt keinen
 Inventarplatz und erzeugt beim Blättern keine weiteren Einträge.
 
-Bei Generator 12 kennzeichnet `reach.cleared` geräumte Reviere.
+Ab Generator 12 kennzeichnet `reach.cleared` geräumte Reviere.
 Fehlt das Feld, gilt noch kein Revier als besiegt. Ab Spielstandversion 28
 enthält `reach.fallen` nach einem Rückzug die Kennungen bereits besiegter
 Gegner. Nach dem vollständigen Sieg genügt wieder der Revierstatus.

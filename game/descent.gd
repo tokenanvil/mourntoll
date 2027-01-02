@@ -263,7 +263,11 @@ func _enter(index: int, spawn: Vector2, hero: Fighter, previous := NONE) -> void
 		_start_extra_fight()
 		var pair := _ambushers()
 		game.setup([pair[0]], Vector2.ZERO, [game._spawn_position(Vector2.ZERO)])
-		game.deploy([pair[1], pair[0], pair[1], pair[0], pair[1]])
+		var patrol_size := Menagerie.reinforced(6) if plan.version >= Dungeon.CLOISTER else 6
+		var guards: Array[String] = []
+		for i in range(1, patrol_size):
+			guards.append(pair[i % pair.size()])
+		game.deploy(guards)
 	else:
 		game.warden.hp = 0
 	if index not in visited:
@@ -318,6 +322,9 @@ func _setup_wave(formation: Array = []) -> void:
 		return
 	if not plan.expedition.is_empty():
 		hazard = Hazard.new(plan.expedition)
+		# Auf den Nebenpfaden verstärkt eine heimische Kreatur die Zweiergruppen.
+		if plan.version >= Dungeon.CLOISTER and _wave == 0 and (_waves.size() == 2 or game.enemies.size() == 2):
+			game.deploy([Hunt.SIGNS[plan.expedition][0]])
 		return
 	if completed and plan.version >= 6 and depth == DEPTHS - 1 and current == Dungeon.EXIT and _wave == 0:
 		# Ein eigener Wurf auf der letzten Ebene lässt Waffenfolge und Beute unverändert.
@@ -334,10 +341,17 @@ func _setup_wave(formation: Array = []) -> void:
 		count = Menagerie.DEEP_RESERVE
 	elif leader == "troll":
 		count = 9  # Einer der zehn Begleiter wacht schon beim Kantor.
+	if plan.version >= Dungeon.CLOISTER and (count or (current == Dungeon.EXIT and _wave == 0 and depth != 1)):
+		# Die Begleiter tragen den Zuwachs des ganzen Raums. So bleiben
+		# die angekündigten Wechsel und die Aufstellung am Tor erhalten.
+		var total := count
+		for wave: Array in _waves:
+			total += wave.size()
+		count += Menagerie.reinforced(total) - total
 	if count:
 		var company: Array[String] = []
 		for i in count:
-			company.append(Menagerie.reinforcement(leader, count - i))
+			company.append(Menagerie.reinforcement(leader, i))
 		game.deploy(company)
 
 
@@ -347,7 +361,8 @@ func _salt_hall() -> bool:
 
 func _roster() -> Array:
 	if shaft_story:
-		shaft_waves = ShaftWaves.new(shaft_floor(), current, plan.seed_value if plan.version >= Dungeon.OPEN else 0)
+		shaft_waves = ShaftWaves.new(shaft_floor(), current, plan.seed_value if plan.version >= Dungeon.OPEN else 0,
+			plan.version >= Dungeon.CLOISTER)
 		shaft_combat = ShaftCombat.new(shaft_floor(), game)
 		return shaft_waves.groups
 	if plan.mill:

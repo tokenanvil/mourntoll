@@ -68,6 +68,9 @@ func fit_floor(hall: Hall, stairs: Vector2, deck: Node3D) -> void:
 	var surface := _stains.material_override as ShaderMaterial
 	var bounds := Vector4.ZERO
 	var step := Vector3.ZERO
+	Crypt.Cloister.fit_crossing(surface, hall)
+	if hall and not hall.crossing.is_empty():
+		step = Vector3(Hall.RUN, Hall.RISE, 0)
 	if hall and not hall.treads.is_empty():
 		var base := hall.treads[0]
 		var center := base.get_center()

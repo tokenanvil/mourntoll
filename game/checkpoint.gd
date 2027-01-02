@@ -580,11 +580,11 @@ static func _restore_level(trip: Journey, level: Variant, version: int, grips: b
 		if version < 6 or not level.expedition is String:
 			return false
 		if mill:
-			if version < 15 or generator not in [Dungeon.Mill.GENERATOR, Dungeon.LARGE_ROOMS, Dungeon.OPEN] or not level.mill is Dictionary:
+			if version < 15 or generator not in [Dungeon.Mill.GENERATOR, Dungeon.LARGE_ROOMS, Dungeon.OPEN, Dungeon.CLOISTER] or not level.mill is Dictionary:
 				return false
 			if not level.mill.get("bank") is String or not level.mill.get("released") is bool:
 				return false
-		elif (generator not in [Dungeon.EXPEDITION_VERSION, Dungeon.LARGE_ROOMS, Dungeon.OPEN]
+		elif (generator not in [Dungeon.EXPEDITION_VERSION, Dungeon.LARGE_ROOMS, Dungeon.OPEN, Dungeon.CLOISTER]
 				or level.expedition not in Dungeon.Expedition.IDS):
 			return false
 		count = 1

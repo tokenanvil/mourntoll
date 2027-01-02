@@ -275,8 +275,8 @@ func _read(scene: Duel, check: Callable) -> void:
 		var foe := scene.game.enemies[0]
 		check.call(foe.kind.begins_with(kind),
 			"Skelettwache vor Magier")
-		foe.fighter.hp = 1
-		foe.pos = scene.game.hero_pos + Vector2.UP
+		Pilgrim.gather_guards(scene.game)
+		scene._add_figures()
 		scene._cast()
 		for i in 65:
 			scene._physics_process(Pilgrim.STEP)

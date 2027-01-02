@@ -19,13 +19,26 @@ func run(check: Callable) -> void:
 		var a = hunt.get_script().new(hall)
 		var b = hunt.get_script().new(hall)
 		check.call(a.packs == b.packs, "Gleiche Ausgangspositionen und Arten %d" % n)
-		var total := 45 + n * 3 + Descent.Finale.new(hall.reach, Vector2.ZERO).total
+		var old := Dungeon.new(1873, (n - 1) % 4, Dungeon.OPEN, "", n)
+		var before := old.room(old.reach_index())
+		var expected := 0
+		for pack in Descent.Hunt.new(before).packs:
+			expected += pack.kinds.size()
+		expected = roundi(1.5 * expected) + roundi(1.5 * Descent.Finale.new(before.reach, Vector2.ZERO).total)
+		var total := Descent.Finale.new(hall.reach, Vector2.ZERO).total
+		for index in range(0, 12, 2):
+			var count := 0
+			for wave in Descent.ShaftWaves.new(n, index, 1873).groups:
+				count += wave.kinds.size()
+			expected += roundi(1.5 * count)
+			for wave in Descent.ShaftWaves.new(n, index, 1873, true).groups:
+				total += wave.kinds.size()
 		for pack in a.packs:
 			total += pack.kinds.size()
 			check.call(hall.walkable(pack.at), "Erreichbarer Posten %d" % n)
 		if n in [1, 20, 40]:
 			print("Ebene ", n, " · ", total, " feste Wachen, Rudel und Finale")
-		check.call(total <= 600 and (n < 20 or total >= 200), "Besetzung der Ebene %d" % n)
+		check.call(total == expected, "Besetzung der Ebene %d mit Rundung je Raum" % n)
 	var game := run.game
 	game.hero_pos = hunt.packs[0].at
 	run.advance(0.1)

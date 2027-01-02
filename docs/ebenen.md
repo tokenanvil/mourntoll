@@ -8,18 +8,18 @@ die Glockenkammer.
 
 | Ebene | In der Umgebung sichtbar | Wachen am Eingang | Wachen am Ausgang | Gold pro Raumkampf |
 | --- | --- | --- | --- | ---: |
-| 1 · Vorkrypta | Steinplatten und goldene Intarsien | Je zwei Knochenwachen, Speerwachen und Hornschützen | Skelettwache, danach teuflischer Magier | 8 |
+| 1 · Vorkrypta | Steinplatten und goldene Intarsien | Je zwei Knochenwachen, Speerwachen und Hornschützen | Skelettwache mit Begleiter, danach teuflischer Magier | 8 |
 | 2 · Salzstollen | Felsinseln, Holzstützen und Schienen | Ascheschütze und Gratspieß als Paar, danach Magier und Grubengnom | Kantor mit Grubengnom, danach Magier und Steintroll | 12 |
-| 3 · Glutgießerei | Offene Mittelachse, seitliche Öfen und Gussrinnen | Wegschneider, Hetzer, Magier, Vampir | Skelett mit Grubengnom, danach Skelett mit ein oder zwei Begleitern | 16 |
+| 3 · Glutgießerei | Seitliche Öfen, Gusstiegel und Gussrinnen | Wegschneider, Hetzer, Magier, Vampir | Skelett und Grubengnom mit Verstärkung, danach Skelett mit ein oder zwei Begleitern | 16 |
 
 Jeder Magier bewacht ein anderes [Zauberbuch](beute.md#zauberbücher).
 In den großen Hallen kommen zu den sechs Skeletten in der Vorkrypta
-fünf Wachen und 25 Kreaturen hinzu. Im Lauf der drei Ebenen triffst du
+acht Wachen und 40 Kreaturen hinzu. Im Lauf der drei Ebenen triffst du
 auf [alle 20 Arten des Bestiariums](gegner.md#das-bestiarium). Der Grubengnom im
 Salzstollen und der Vampir am Eingang der Glutgießerei bekommen je
-30 Begleiter, davon je 20 aus dem Bestiarium. Am zweiten Glockenschacht wacht einer der zehn Begleiter
+47 Begleiter, davon je 31 aus dem Bestiarium. Am zweiten Glockenschacht wacht einer der 17 Begleiter
 des Steintrolls schon beim [Kantor](gegner.md#der-schutzgesang-des-kantors).
-Sechs warten beim Troll, drei steigen aus dem Boden. Auf alten Karten ohne große
+Elf warten beim Troll, fünf steigen aus dem Boden. Auf alten Karten ohne große
 Hallen bleibt der Kantor allein. Pro Raum gibt es eine Prämie.
 Der Seed bestimmt, welches Skelett
 am ersten Glockenschacht Wache hält. Bei Seed 1873 ist es die
@@ -229,6 +229,9 @@ zur Weggabelung nehmen. Von dort führen zwei Wege weiter.
 | Frostchor | Eisbruch mit Gratspieß und danach Kantor | Windkluft | Sternenschrein mit Speerwache und Grubengnom | Im Blauen Dom trägt der Eisuhu den seltenen Trauerflor. |
 | Nachtwald | Rotlaub mit Ascheschütze und Wegschneider | Pilzring | Blütenschrein mit Hetzer und Vampir | In der Purpurkrone bewacht der Nachtpfau eine seltene Hellebarde. |
 
+Die Zweiergruppen erhalten auf neuen Karten einen Begleiter. Im Erlenbruch
+ist es eine Moorunke, im Frostchor eine Frostnatter und im Nachtwald ein Dunkelwolf.
+
 **Nutze die Fallen gegen die Wachen.** Der Dornenkreis schließt sich am
 Ort deiner Figur. Die Eisspur wechselt zwischen zwei Richtungen.
 Das Sporenkreuz dreht sich von einem Angriff zum nächsten um 45 Grad.
@@ -436,7 +439,7 @@ gesamten Begegnung erhältst du einmal zwölf Leben und die übliche
 Manarückgabe. Festes Raumgold und Erfahrung bleiben an ihren Wachen.
 
 Bei Seed 1873 zählen die [Revierproben](../tests/test_hunt.gd) in den
-Schachtebenen 1, 20 und 40 insgesamt 325, 458 und 580 fest eingeplante
+Schachtebenen 1, 20 und 40 insgesamt 489, 689 und 872 fest eingeplante
 Gegner einschließlich Elitegruppen, Vorhof und Raumwachen. Invasionen,
 Geheimkammern und Brutstätten kommen je nach Spielweise hinzu.
 Die Belastungsprobe zählt 600 einzelne Ankünfte.
@@ -581,9 +584,9 @@ auch ohne diese Kämpfe erreichen.
 
 | Hinweis | Hinter der Mauer | Wachen |
 | --- | --- | --- |
-| Helles Kreuz im Stein | Vergessene Krypta | 80 Untote und ein Nekromant mit Totenruf |
-| Abgebrochene Schienen | Schatzmine | 29 Skorpione und Gnome unter Salzstachel |
-| Angenagte Säcke | Rattenkeller | 39 Ratten und Gnome unter dem Münzfresser |
+| Helles Kreuz im Stein | Vergessene Krypta | 121 Untote und ein Nekromant mit Totenruf |
+| Abgebrochene Schienen | Schatzmine | 44 Skorpione und Gnome unter Salzstachel |
+| Angenagte Säcke | Rattenkeller | 59 Ratten und Gnome unter dem Münzfresser |
 
 Über der Truhe steht, wie viele Wachen gerade aktiv sind. Die
 Truhe öffnet sich erst nach dem letzten Sieg in dieser Kammer. Klicke
@@ -607,13 +610,13 @@ am Kampfplatz auf, wenn du ihn im Ansturm nutzen willst.
 
 | Gebiet | Kampfplatz | Angriff | Gegner samt Torhauptmann |
 | --- | --- | --- | --- |
-| Vorkrypta | Säulenhof | Festungssturm | 24 mit Schwarzem Ritter |
-| Salzstollen | Südgleis | Brückendurchbruch | 32 mit Steintroll |
-| Glutgießerei | Lavarinne | Boss mit Gefolge | 40 mit Vampir |
-| Erlenbruch | Säulenhof | Festungssturm | 24 mit Wurzelgreis |
-| Frostchor | Südgleis | Brückendurchbruch | 24 mit Dunkelwolf |
-| Nachtwald | Ölkeller | Boss mit Gefolge | 24 mit Hetzer |
-| Schöpfwerk | Südgleis | Brückendurchbruch | 24 mit Riesenratte |
+| Vorkrypta | Säulenhof | Festungssturm | 36 mit Schwarzem Ritter |
+| Salzstollen | Südgleis | Brückendurchbruch | 48 mit Steintroll |
+| Glutgießerei | Lavarinne | Boss mit Gefolge | 60 mit Vampir |
+| Erlenbruch | Säulenhof | Festungssturm | 36 mit Wurzelgreis |
+| Frostchor | Südgleis | Brückendurchbruch | 36 mit Dunkelwolf |
+| Nachtwald | Ölkeller | Boss mit Gefolge | 36 mit Hetzer |
+| Schöpfwerk | Südgleis | Brückendurchbruch | 36 mit Riesenratte |
 
 * **Brückendurchbruch.** Folge den drei Angriffen auf dem Holzsteg nach
   Osten. Schick die Lore durch die Speerreihe und geh an den Schützen

@@ -1,5 +1,6 @@
 shader_type spatial;
 #include "res://art/hit_trajectory.gdshaderinc"
+#include "res://art/stairs.gdshaderinc"
 
 uniform float elapsed;
 uniform float dry_seconds;
@@ -16,6 +17,13 @@ varying vec2 local;
 
 // Das Podest steigt von allen Seiten an, die Kryptatreppe nur von vorn.
 float floor_height(vec2 point) {
+	if (crossing_height > 0.0) {
+		float steps = ceil(step_run(point, crossing) / step_shape.x);
+		float height = crossing_height - steps * step_shape.y;
+		if (height > 0.0) {
+			return height;
+		}
+	}
 	vec2 inside = stairs.zw - abs(point - stairs.xy);
 	if (step_shape.z == 0.0 || min(inside.x, inside.y) < 0.0) {
 		return 0.0;
@@ -33,12 +41,12 @@ void vertex() {
 	local = VERTEX.xz;
 	if (radius > 0.0) {
 		vec3 v = hit_velocity(vec3(UV.x, UV2.x, UV.y), MODEL_MATRIX[3].xz, INSTANCE_CUSTOM.x, height, power);
-		float landing = landing_time(v.y, height);
-		age -= landing;
+		float flight = landing_time(v.y, height);
+		age -= flight;
 		float spread = smoothstep(0.0, 0.055, age);
 		vec2 axis = normalize(v.xz);
 		VERTEX.x *= 1.0 + length(v.xz) * 0.24 * spread;
-		center = v.xz * (landing + 0.018 * spread);
+		center = v.xz * (flight + 0.018 * spread);
 		VERTEX.xz = center + mat2(axis, vec2(-axis.y, axis.x)) * VERTEX.xz
 			* radius * (1.0 + 1.6 * spread) * step(0.0, age);
 	} else {

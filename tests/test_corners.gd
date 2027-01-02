@@ -75,7 +75,7 @@ func _active_wave(check: Callable) -> void:
 	game.hero_pos = game.room.bounds.position + Vector2.ONE
 	run.advance(Pilgrim.STEP)
 	check.call(game.enemies.size() == original.size() + 2 and game.enemies[0] == original[0]
-		and game.hero.hp == 63 and game.reserve == 11, "Der Hinterhalt ergänzt die Wache ohne Heilung oder Wellenwechsel")
+		and game.hero.hp == 63 and game.reserve == 16, "Der Hinterhalt ergänzt die Wache ohne Heilung oder Wellenwechsel")
 	run = Descent.new(42)
 	run.depth = 1
 	run.restore(Dungeon.EXIT, [Dungeon.ENTRY, Dungeon.HUB], true, 100)
@@ -100,8 +100,7 @@ func _intermission(check: Callable) -> void:
 	var run := Descent.new(13)
 	run.restore(Dungeon.EXIT, [Dungeon.ENTRY, Dungeon.HUB], true, 100)
 	var game := run.game
-	game.warden.hp = 1
-	game.warden_pos = game.hero_pos + Vector2.UP
+	Pilgrim.gather_guards(game)
 	check.call(run.cast().is_empty() and run._delay > 0, "Nach der ersten Wache folgt die Wellenpause")
 	var corner := game.room.bounds.position + Vector2.ONE
 	game.hero_pos = corner

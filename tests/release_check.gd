@@ -78,7 +78,7 @@ func _start(short: bool) -> bool:
 	await _wait_frames(4)
 	_click_button(hud, "Restart")
 	await _wait_frames(4)
-	if duel.game.hero.hp != 100 or duel.game.enemies.size() != 25 or duel.game.reserve != 11:
+	if duel.game.hero.hp != 100 or duel.game.enemies.size() != 38 or duel.game.reserve != 16:
 		return false
 	if not duel.game.enemies.all(func(e): return e.fighter.hp == e.fighter.max_hp):
 		return false
@@ -120,7 +120,7 @@ func _won() -> bool:
 	var weapon = journey.inventory.equipped.get("weapon")
 	# Seed 13 mit gemischten Horden. Die Laufwege bestimmen, welche
 	# Kisten und Fässer aufbrechen. Die 134 festen Münzen bleiben gleich.
-	const EXPECTED_GOLD := 134 + 26
+	const EXPECTED_GOLD := 134 + 22
 	if journey.inventory.gold != EXPECTED_GOLD:
 		printerr("Gold nach dem Abstieg ", journey.inventory.gold, " erwartet ", EXPECTED_GOLD)
 	return journey.completed and journey.inventory.gold == EXPECTED_GOLD and journey.skills.xp == 500 \
@@ -212,13 +212,13 @@ func _fight() -> bool:
 		var target := 0
 		for i in game.enemies.size():
 			var foe := game.enemies[i]
-			if foe.fighter.phase == Fighter.Phase.WINDUP:
+			if foe.fighter.phase == Fighter.Phase.WINDUP and foe.contains(game.hero_pos):
 				danger = foe
 			var distance := foe.pos.distance_to(game.hero_pos)
 			if foe.fighter.hp > 0 and distance < closest:
 				closest = distance
 				target = i
-		if danger and danger.fighter.progress() > 0.35 and danger.contains(game.hero_pos):
+		if danger and danger.fighter.progress() > 0.35:
 			if game.attacking or game.route.is_empty():
 				_evade(danger)
 		elif not danger and not game.attacking and game.route.is_empty():
@@ -228,8 +228,11 @@ func _fight() -> bool:
 
 func _evade(danger: Enemy) -> void:
 	var hero := duel.game.hero_pos
+	var axis := hero.direction_to(danger.pos) if duel.game.sentries else Vector2.RIGHT
+	if axis == Vector2.ZERO:
+		axis = Vector2.RIGHT
 	for i in 16:
-		var point := hero + Vector2.RIGHT.rotated(TAU * i / 16) * 1.75
+		var point := hero + axis.rotated(TAU * i / 16) * 1.75
 		# Freie Sicht allein reicht an der Mauer nicht für den Körper des Pilgers.
 		if not danger.contains(point) and duel.game.room.path(hero, point).size() == 1:
 			var cursor := duel.camera.unproject_position(duel._world(point))

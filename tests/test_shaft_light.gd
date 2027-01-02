@@ -69,7 +69,8 @@ func _lamps(scene: Duel, depth: int, check: Callable) -> void:
 	for arch in crypt._spans:
 		for light in arch.get_children():
 			if light is SpotLight3D:
-				check.call(is_equal_approx(light.light_energy, lamp), "Enger Lichtkegel")
+				var visible := 1.0 - smoothstep(0.0, 1.0, crypt._fades.get(arch, 0.0))
+				check.call(is_equal_approx(light.light_energy, lamp * visible), "Enger Lichtkegel")
 				crypt._fade(arch, 0.5)
 				check.call(is_equal_approx(light.light_energy, lamp * 0.5), "Bogen blendet anteilig aus")
 				crypt._fade(arch, 0.0)

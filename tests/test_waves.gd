@@ -76,16 +76,16 @@ func _formations(check: Callable) -> void:
 		run._wave = run._waves.size() - 1
 		run._setup_wave()
 		run.game.alert = true
-		check.call(run.game.living() == 22 and run.game.reserve == 9, "22 von 31 Gegnern warten im Raum")
+		check.call(run.game.living() == 34 and run.game.reserve == 14, "34 von 48 Gegnern warten im Raum")
 		for i in 240:
 			run.advance(Pilgrim.STEP)
-		check.call(run.game.enemies.size() == 31 and run.game.reserve == 0
+		check.call(run.game.enemies.size() == 48 and run.game.reserve == 0
 			and run.game.enemies[0].fighter.max_hp > run.game.enemies[1].fighter.max_hp,
-			"Volle Stärke der Wache und 30 Begleiter auf Ebene %d" % (depth + 1))
+			"Volle Stärke der Wache und 47 Begleiter auf Ebene %d" % (depth + 1))
 		var kinds := run.game.enemies.slice(1).map(func(foe): return foe.kind)
-		check.call((kinds.count("archer") == 4 and kinds.count("gnome") == 6) if depth == 1
-			else (kinds.count("vampire") == 5 and kinds.count("hound") == 5),
-			"Zwanzig Kreaturen verstärken die zehn bisherigen Begleiter jeder Halle")
+		check.call((kinds.count("archer") == 4 and kinds.count("gnome") == 12) if depth == 1
+			else (kinds.count("vampire") == 8 and kinds.count("hound") == 8),
+			"31 Kreaturen verstärken die 16 Begleiter jeder Halle")
 
 
 func _horde(check: Callable) -> void:
@@ -104,8 +104,8 @@ func _horde(check: Callable) -> void:
 				"%s hat am Eingang %d Leben und fällt mit einem Treffer der Startklinge" % [foe.kind, hp])
 			positions.append(foe.pos)
 		run.advance(1.0)
-		check.call(positions.size() == (25 if game.room.hall else 6) and not game.alert, "Die Eingangsgruppe wartet")
-		check.call(game.reserve == (11 if game.room.hall else 0), "In der großen Halle rücken elf Gegner nach")
+		check.call(positions.size() == (38 if game.room.hall else 6) and not game.alert, "Die Eingangsgruppe wartet")
+		check.call(game.reserve == (16 if game.room.hall else 0), "In der großen Halle rücken sechzehn Gegner nach")
 		_charge(run, positions, check)
 
 
@@ -142,8 +142,8 @@ func _charge(run: Descent, positions: Array[Vector2], check: Callable) -> void:
 	check.call(not reversal, "Die hintere Reihe pendelt bei blockiertem Weg nicht hin und her")
 	if game.room.hall:
 		var living := game.enemies.filter(func(e): return e.fighter.hp > 0)
-		check.call(game.enemies.size() == 36 and game.reserve == 0,
-			"Der vollständige Ansturm umfasst 36 Gegner einschließlich besiegter Wachen")
+		check.call(game.enemies.size() == 54 and game.reserve == 0,
+			"Der vollständige Ansturm umfasst 54 Gegner einschließlich besiegter Wachen")
 		check.call(living.all(func(e): return not game.room.path(game.hero_pos, e.pos).is_empty()),
 			"Alle Nachzügler erreichen den Pilger")
 	check.call(warnings == 1 and closest >= 0.8, "Ansturm mit Abstand und einer Warnung zugleich")
@@ -201,7 +201,7 @@ func _room(run: Descent, waves: Array, check: Callable) -> void:
 			var total := game.enemies.size() + game.reserve
 			check.call(run.guarded() and run.fighting() and run.inventory.gold == gold
 				and not run.travel(Dungeon.HUB), "Ein früher Sieg über die Wache lässt die Reserve nachrücken")
-			var won := Pilgrim.fight(run)
+			var won := Pilgrim.fight(run, false, true)
 			var regular := game.enemies.filter(func(foe): return not foe.from_corner)
 			check.call(won and regular.size() == total and game.reserve == 0,
 				"Auch nach tödlichem Wuchtstoß erscheinen und kämpfen alle Begleiter")
@@ -261,11 +261,11 @@ func _choir(check: Callable) -> void:
 		and run.ground().keys()[0].id == "book_wall", "Der Magier behält das Buch der Flammenwand")
 	run._wave = 2
 	run._setup_wave()
-	check.call(game.living() == 7 and game.reserve == 3, "Sieben Gegner warten, drei steigen beim Troll auf")
+	check.call(game.living() == 12 and game.reserve == 5, "Zwölf Gegner warten, fünf steigen beim Troll auf")
 	game._reinforce(2.0)
 	var kinds := game.enemies.map(func(foe): return foe.kind)
-	check.call(kinds.count("archer") == 1 and kinds.count("gnome") == 8 and game.enemies.size() + 3 == 13,
-		"Ein Schütze und acht Gnome bleiben beim Troll, zusammen dreizehn Gegner im Raum")
+	check.call(kinds.count("archer") == 2 and kinds.count("gnome") == 14 and game.enemies.size() + 3 == 20,
+		"Zwei Schützen und vierzehn Gnome bleiben beim Troll, zusammen zwanzig Gegner im Raum")
 
 
 func _defense(check: Callable) -> void:
@@ -289,6 +289,7 @@ func _defense(check: Callable) -> void:
 		var gold := trip.inventory.gold
 		for wave in waves.size():
 			run.game.hero.hp = 35
+			run.game._reinforce(1.0)
 			for foe in run.game.enemies:
 				foe.fighter.take_damage(foe.fighter.hp)
 			run._finish_wave()
@@ -668,7 +669,8 @@ func _gate_squads(check: Callable) -> void:
 		run.victory.connect(func(gold, xp, _detail): victories.append([gold, xp]))
 		for wave in run._waves:
 			check.call(victories.is_empty() and run.guarded(), "Vor der letzten Gruppe keine Prämie")
-			for i in wave.size():
+			run.game._reinforce(1.0)
+			for i in run.game.enemies.size():
 				run.game.hero_pos = run.game.warden_pos
 				run.game.warden.hp = 1
 				run.skills.reset()

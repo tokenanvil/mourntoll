@@ -13,6 +13,7 @@ const ALL := 63
 const PACK_STRIDE := 1024
 
 var siege := false
+var reinforced: bool
 var secrets: Array[Vault] = []
 var chain := Chain.new()
 var nest: Brood
@@ -36,7 +37,8 @@ var region: String
 var depth: int
 
 
-func _init(value: int, floor_no: int, biome: String, layer: int, fallback: bool) -> void:
+func _init(value: int, floor_no: int, biome: String, layer: int, fallback: bool, more_guards := false) -> void:
+	reinforced = more_guards
 	number = floor_no
 	depth = layer
 	region = biome

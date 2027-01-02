@@ -132,6 +132,7 @@ func _crossing(district: Vector2, check: Callable) -> void:
 			if run.guarded() and not Pilgrim.fight(run):
 				check.call(false, "Kampf " + place)
 				break
+			scene._add_figures()
 			scene._update_view(0.1)
 			await tree.process_frame
 			await tree.process_frame

@@ -10,7 +10,8 @@ const Passages = preload("res://game/passages.gd")
 const FINAL_ARENA := 10
 const LARGE_ROOMS := 11
 const OPEN := 12
-const VERSION := OPEN
+const CLOISTER := 13
+const VERSION := CLOISTER
 const EXPEDITION_VERSION := 3
 const MAX_SEED := 999999999
 const ATTEMPTS := 16
@@ -162,7 +163,9 @@ func room(index: int) -> Room:
 	if not _rooms.has(index):
 		var place := _create_room(index)
 		if index == reach_index():
-			place.widen(Room.Reach.new(seed_value, shaft_floor, expedition, _depth, fallback))
+			place.widen(Room.Reach.new(seed_value, shaft_floor, expedition, _depth, fallback, version >= CLOISTER))
+		if version >= CLOISTER and expedition.is_empty():
+			preload("res://game/cloister.gd").arrange(place, seed_value + index + shaft_floor)
 	return _rooms[index]
 
 

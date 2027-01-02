@@ -63,6 +63,26 @@ den Rückweg, zwei Feuer markieren den Abstieg. Die Figur und der
 Die [Markierungen](../art/stairs.gdshaderinc) folgen den Stufenkanten.
 Die Beutel erkennt man am gebundenen Hals und zwei hellen Rauten.
 
+## Gewundene Gänge
+
+Ab Generator 13 führen die Türen der Gewölbe und des zweiten Schachts
+in [versetzte Mauergänge](../game/cloister.gd). Zwischen den 1,40 m
+starken Mauern bleiben 3,80 m frei. An der ersten Tür führen fünf
+Stufen je 12 cm hoch und wieder hinunter. Die Stufen sind auch von der
+Seite begehbar. Die große Wegscheide behält ihre sechs Bezirke samt
+Hochweg. Die Nebenpfade behalten ihre Ufer und Stege.
+
+Die [Blender-Modelle](blender/cloister.jpg) zeigen die Ausläufe des
+Brunnens, das Maßwerk der Mauerkronen, den Glockenschrein der Vorkrypta,
+die Lore des Salzstollens und den Gusstiegel der Glutgießerei. Der
+[Aufbau im Spiel](../art/cloister.gd) ergänzt beide Wasserflächen und
+die bewegten Strahlen. Bei verdeckter Sicht weicht nur das betroffene
+Mauerstück. Sowohl die Deckung als auch die Stufen bleiben wirksam.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P tools/cloister.py -- --preview
+```
+
 ## Spuren des Verfalls
 
 Die [4K-Galerie mit Vorher-Nachher-Vergleich](galerien/Verfall/Vergleich.html)
@@ -120,7 +140,8 @@ Die [Seitenschiffe](../art/gallery.gd) tragen Steinbögen, Grubenholz oder
 Eisenträger mit Hängelampen. Zwischen gebrochenen Pfeilern und Bannern
 zieht [Bodennebel](../art/mist.gdshader) über den Stein. Unter dem
 [Brunnenaufbau](../art/wellhead.gd) breiten sich [Wasserringe](../art/blackwater.gdshader) aus.
-Jede Wegscheide hat zwei Brunnen, die übrigen Hallen jeweils einen.
+Die Wegscheide hat zwei Ziehbrunnen, die übrigen Hallen jeweils einen.
+Ab Generator 13 kommen in freien Nischen die zweistufigen Brunnen hinzu.
 Der Schacht versperrt den Weg und schützt vor Angriffen.
 
 ## Motive der Ebenen
