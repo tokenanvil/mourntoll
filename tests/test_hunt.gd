@@ -7,6 +7,8 @@ const Checkpoint = preload("res://game/checkpoint.gd")
 
 
 func run(check: Callable) -> void:
+	_pressure(check)
+	_rats(check)
 	var run := Descent.new(1873)
 	run.restore(Dungeon.HUB, [0], false, 70)
 	var hunt = run.get("hunt")
@@ -72,6 +74,50 @@ func run(check: Callable) -> void:
 	_distribution(check)
 	_retreat(check)
 	_visible_posts(check)
+
+
+func _rats(check: Callable) -> void:
+	var run := Descent.new(1873, Descent.Inventory.new(), Descent.Skills.new(), Dungeon.VERSION, "", null, 2)
+	run.depth = 1
+	run.restore(run.plan.reach_index(), [0], false, 100)
+	var pack := run.hunt.packs[9]
+	run.game.hero_pos = pack.at + Vector2.RIGHT * 10
+	run.game.move_to(pack.at)
+	for step in 120:
+		run.advance(1.0 / 60)
+	check.call(run.shaft_floor() == 6 and pack.kinds.size() == 84 and run.game.living() == 24,
+		"Mäusegänge mit verstärkter Besetzung und 24 aktiven Verfolgern")
+
+
+func _pressure(check: Callable) -> void:
+	var run := Descent.new(1873)
+	run.restore(Dungeon.HUB, [0], false, 100)
+	var game := run.game
+	game.hero_pos = Vector2(-48, -12)
+	var posts := [game.hero_pos + Vector2.LEFT * 1.4, game.hero_pos + Vector2.RIGHT * 1.4]
+	var kinds := ["skeleton_pike", "skeleton_pike"]
+	for i in 6:
+		kinds.append("skeleton_sword")
+		posts.append(game.hero_pos + Vector2(i * 1.5 - 4, 6))
+	game.setup(kinds, Vector2.ZERO, posts)
+	var first := game.enemies[1]
+	var second := game.enemies[0]
+	first.begin_attack(game.hero_pos, game.hero_pos, game.room)
+	first.fighter.advance_attack(0.55, null, false)
+	game._prepare_enemies(0.01)
+	check.call(second.fighter.phase == second.Fighter.Phase.IDLE, "Kein zweiter Schlag innerhalb von 0,65 s")
+	first.fighter.advance_attack(0.15, null, false)
+	game._prepare_enemies(0.01)
+	check.call(second.fighter.phase == second.Fighter.Phase.WINDUP and game.parry_target() == 1,
+		"Zweite Flanke holt aus, der frühere Einschlag bleibt parierbar")
+	first.fighter.interrupt()
+	check.call(game.parry_target() == 0, "Nach Unterbrechung rückt der andere Angreifer nach")
+	second.fighter.advance_attack(0.7, null, false)
+	first.fighter.phase = first.Fighter.Phase.IDLE
+	var trapped := game.hero_pos - Vector2(2.5, 0.45)
+	game.room.bounds = Rect2(trapped, Vector2(5, 0.9))
+	game._prepare_enemies(0.01)
+	check.call(first.fighter.phase == first.Fighter.Phase.IDLE, "Im schmalen Gang bleibt der zweite Angriff aus")
 
 
 func _distribution(check: Callable) -> void:
@@ -212,7 +258,7 @@ func _load_test(check: Callable) -> void:
 				continue
 			alive += 1
 			foe.fighter.take_damage(999)
-		check.call(alive <= 18, "Gemeinsame Grenze")
+		check.call(alive <= 24 and (step != 0 or game.active_limit == 24), "Gemeinsame Grenze für alle Rudel")
 		if ids.size() == 600:
 			break
 	check.call(ids.size() == 600 and game.scored_ids.size() == 600 and not game.living(), "600 verschiedene besiegbare Gegner")

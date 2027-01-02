@@ -19,10 +19,14 @@ func run(check: Callable) -> void:
 	var large := _trial(check, 9.0)
 	check.call(small == large, "Gleiche Schäden, Reihenfolge und Durchbrüche")
 	var game := trip.run.game
+	var impacts: Array[int] = []
+	chain.impact.connect(func(_at, source := -1): impacts.append(source))
 	game.hero_pos = Vector2(9, 43)
 	game.container_hit.emit(Vector2(9, 42))
 	check.call(not room.can_step(Vector2(22, 42), Vector2(27, 42)), "Der Durchbruch beginnt geschlossen")
 	chain.advance(trip.run, 4)
+	check.call(impacts.count(chain.CART) == 6 and impacts.count(chain.POWDER) == 1
+		and impacts.count(chain.WALL) == 1, "Lore, Explosion und Durchbruch für die Darstellung unterscheiden")
 	check.call(room.can_step(Vector2(22, 42), Vector2(27, 42)) and game.hero.hp == 100,
 		"Lore sprengt die Wand und lässt einen seitlichen Fluchtweg")
 	var loaded := Checkpoint.decode(Checkpoint.encode(trip))

@@ -781,6 +781,15 @@ func _last_blast(check: Callable) -> void:
 
 
 func _arena(check: Callable) -> void:
+	for wave in [9, 10, 11, 15]:
+		var trial := Journey.new(1873)
+		trial.enter_arena(wave)
+		var match_run := trial.run
+		for i in 200:
+			match_run.advance(1.0 / 60.0)
+		var limit := 1 if wave % 5 == 0 else (18 if wave == 9 else 24)
+		check.call(match_run.game.living() == limit and (wave != 11 or match_run.game.reserve == 2),
+			"Volle Arena vor dem ersten Sieg · Welle %d" % wave)
 	var trip := Journey.new(1873)
 	var before := Checkpoint.encode(trip)
 	check.call(trip.enter_arena() and not trip.enter_arena(), "Nur ein Ansturm zur selben Zeit")
@@ -832,8 +841,8 @@ func _arena(check: Callable) -> void:
 			check.call(run.next_wave(true) and not run.next_wave(true) and trip.skills.mana == 85
 				and run.game.hero.hp == run.game.hero.max_hp and trip.skills.energy == Skills.MAX_ENERGY,
 				"Einmalige Erholung für Welle %d" % (wave + 1))
-	check.call(bosses == 20 and active <= 18 and largest < 4096,
-		"100 Wellen, 20 Bosse, höchstens 18 aktive Gegner, kompakter Spielstand")
+	check.call(bosses == 20 and active <= 24 and largest < 4096,
+		"100 Wellen, 20 Bosse, höchstens 24 aktive Gegner, kompakter Spielstand")
 	check.call(trip.leave_arena(true) and trip.run == null, "Freiwilliger Ausstieg")
 	before.gold = trip.inventory.gold
 	check.call(Checkpoint.encode(trip) == before, "Dorf und nächster Abstieg bleiben unverändert")

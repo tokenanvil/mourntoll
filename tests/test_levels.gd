@@ -13,12 +13,16 @@ func run(check: Callable) -> void:
 	levels.music = 0.0
 	levels.effects = 0.75
 	levels.muted = true
+	check.call(levels.get("blood") == true and levels.get("numbers") == true, "Trefferbild an beim ersten Start")
+	levels.set("blood", false)
+	levels.set("numbers", false)
 	check.call(levels.save_settings() and not FileAccess.file_exists(path + ".tmp"),
 		"Nach dem Speichern ist die temporäre Datei aufgeräumt")
 	var saved := FileAccess.get_file_as_string(path)
 	var other := Levels.new(path)
 	check.call(other.load_settings() and other.master == 0.25 and other.music == 0.0
 		and other.effects == 0.75 and other.muted, "Stummschalten bewahrt die drei unabhängigen Pegel")
+	check.call(other.get("blood") == false and other.get("numbers") == false, "Reduziertes Trefferbild bleibt erhalten")
 	other.master = 2.0
 	other.music = -0.5
 	other.effects = NAN
@@ -35,9 +39,12 @@ func run(check: Callable) -> void:
 	var old: Dictionary = JSON.parse_string(saved)
 	old.erase("bright")
 	old.erase("shake")
+	old.erase("blood")
+	old.erase("numbers")
 	_write(path, JSON.stringify(old))
 	check.call(other.load_settings() and other.bright and other.shake and other.muted,
 		"Frühere Tondateien erhalten beide Standardschalter")
+	check.call(other.get("blood") == true and other.get("numbers") == true, "Auch ältere Dateien erlauben Trefferbilder")
 	old.shake = "nein"
 	old.bright = 1
 	_write(path, JSON.stringify(old))

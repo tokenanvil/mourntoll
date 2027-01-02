@@ -752,6 +752,9 @@ func _chain(check: Callable) -> void:
 	game.hero_pos = fire.POINTS[0] + Vector2.LEFT * 2
 	game.warden_pos = fire.POINTS[4] + Vector2.LEFT * 2
 	var hp := game.warden.hp
+	var detonations: Array[float] = []
+	var timing := func(_point): detonations.append(fire.elapsed)
+	fire.exploded.connect(timing)
 	fire.light(0)
 	fire.light(0)
 	fire.advance(0.999, game)
@@ -760,6 +763,8 @@ func _chain(check: Callable) -> void:
 	check.call(game.hero.hp == 92 and fire.burning(1), "Am Rand einmal Eigenschaden und brennendes Öl")
 	fire.light(1)
 	fire.advance(7.0, game)
+	fire.exploded.disconnect(timing)
+	check.call(detonations == [1.0, 3.5], "Eine Explosion je Fass im richtigen Moment, keine bei Öltakten")
 	check.call(game.warden.hp == hp - 24 and fire.spent(4) and not fire.burning(1),
 		"Ein langer Schritt führt die Kette bis zum zweiten Fass")
 	fire.light(0)

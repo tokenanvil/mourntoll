@@ -13,7 +13,40 @@ func run(check: Callable) -> void:
 	_footwork(check)
 	_storm(check)
 	_stains(check)
+	_damage(check)
+	_walls(check)
 	await _duel(check)
+
+
+func _damage(check: Callable) -> void:
+	var fighter := Duel.Fighter.new(Duel.Fighter.HERO)
+	var lost := []
+	check.call(fighter.has_signal("health_lost"), "Effekt erfährt den wirklichen Lebensverlust")
+	if not fighter.has_signal("health_lost"):
+		return
+	fighter.connect("health_lost", func(amount, _origin, _cause, killed): lost.append([amount, killed]))
+	fighter.hp = 7
+	fighter.take_damage(5, true)
+	fighter.take_damage(0)
+	fighter.take_damage(12)
+	fighter.take_damage(3)
+	check.call(lost == [[3, false], [4, true]], "Schutz, Übermaß und Tod genau einmal")
+
+
+func _walls(check: Callable) -> void:
+	var fx := Effects.new()
+	fx.fit_floor(Duel.Encounter.Room.new(), Vector2.INF, null)
+	var at := Vector3(2.5, 0, -4)
+	for i in 33:
+		fx.impact("gnome", at, Vector3.RIGHT, true, 1.0, 1.25)
+	var walls := fx._impacts.get_node_or_null("Walls") as MultiMeshInstance3D
+	check.call(walls != null and walls.multimesh.visible_instance_count == 32, "Die 33. Wandspur ersetzt die erste")
+	if walls:
+		fx.reset()
+		fx.impact("skeleton_sword", at, Vector3.RIGHT, true)
+		fx.impact("gnome", at, Vector3.LEFT, true)
+		check.call(walls.multimesh.visible_instance_count == 0, "Nur Blut in Richtung Wand hinterlässt dort eine Spur")
+	fx.free()
 
 
 func _sway(kind: String, check: Callable) -> void:
@@ -163,18 +196,34 @@ func _duel(check: Callable) -> void:
 	foe.fighter.take_damage(1)
 	foe.fighter.take_damage(1)
 	scene._physics_process(DT)
+	var hud := scene.get_node("HUD")
+	var numbers = hud.get("numbers")
+	check.call(numbers != null and numbers.size() == 1 and numbers[0].amount == 2,
+		"Zwei Treffer derselben Wache ergeben eine Schadenszahl")
 	check.call(scene._figures[1]._recoil > 0.8, "Auch direkter Schaden erreicht die Figur")
 	var spray := scene.bursts._impacts
 	check.call(spray.multimesh.visible_instance_count == 2, "Ein Ausstoß je getroffener Figur und Takt")
 	var age := spray._clock
 	scene._open_pause()
+	var blood := scene.pause_menu.get_node_or_null("Blood") as Button
+	var figures := scene.pause_menu.get_node_or_null("Numbers") as Button
+	check.call(blood != null and figures != null, "Blut und Trefferzahlen haben eigene Schalter")
 	scene._physics_process(2.0)
 	check.call(spray._clock == age, "Die Pause hält Flugbahnen und Trocknung an")
 	scene.pause_menu.close()
+	if figures:
+		figures.pressed.emit()
+		check.call(numbers.is_empty() and not scene.sound.levels.numbers, "Trefferzahlen sofort aus")
+		figures.pressed.emit()
 	foe.fighter.health_floor = foe.fighter.hp
 	foe.fighter.take_damage(5)
 	scene._hit(1, &"hit", false)
 	check.call(spray.multimesh.visible_instance_count == 2, "Kein Bluten oder Splittern ohne Schaden")
+	if blood:
+		blood.pressed.emit()
+		scene.bursts.impact("gnome", Vector3.ZERO, Vector3.RIGHT, true)
+		check.call(spray._stains.multimesh.visible_instance_count == 0, "Bei ausgeschaltetem Blut bleiben keine Spuren")
+		blood.pressed.emit()
 	scene.descent.restore(Duel.Dungeon.HUB, [0], false, 100)
 	var surface := spray.get_node("Stains").material_override as ShaderMaterial
 	var top := Vector2(0, -84)
