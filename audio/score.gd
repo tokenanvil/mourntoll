@@ -1,11 +1,11 @@
 extends Node
 
 const CUES := [
-	preload("res://audio/music/village.mp3"),
-	preload("res://audio/music/crypt.mp3"),
-	preload("res://audio/music/salt.mp3"),
-	preload("res://audio/music/foundry.mp3"),
-	preload("res://audio/music/bell.mp3"),
+	preload("res://audio/music/village.wav"),
+	preload("res://audio/music/grabstrom.wav"),
+	preload("res://audio/music/salt.wav"),
+	preload("res://audio/music/foundry.wav"),
+	preload("res://audio/music/bell.wav"),
 ]
 const FADE := 1.4
 const PEAK := 0.12

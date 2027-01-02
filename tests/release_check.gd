@@ -65,6 +65,10 @@ func _start(short: bool) -> bool:
 	_click_button(duel.pause_menu, "Resume")
 	if not await _travel(Village.STAIRS):
 		return false
+	var music := duel.sound.score.current
+	if not music.playing or music.stream.resource_path != "res://audio/music/grabstrom.wav":
+		printerr("In der Vorkrypta läuft Grabstrom nicht.")
+		return false
 	if short:
 		return await _fight() and duel.journey.skills.xp == 100
 	# Der erste Kampf geht ohne Ausweichen verloren.

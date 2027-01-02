@@ -95,8 +95,9 @@ func _check_loop(stream: AudioStream, name: String, seconds: float, check: Calla
 	check.call(song.loop_mode == AudioStreamWAV.LOOP_FORWARD and song.loop_begin == 0
 		and song.loop_end == frames, "Exakte Schleifendauer für " + name)
 	var data := song.data
-	check.call(data.size() == (frames + 1) * 4 and data.slice(-4) == data.slice(0, 4),
-		"Am Schleifenende steht das erste Stereopaar von " + name)
+	var first := data.slice(0, 4)
+	check.call(data.size() == (frames + 1) * 4 and data.slice(-8) == first + first,
+		"Letztes Stereopaar und Interpolationswert schließen an den Anfang an bei " + name)
 	if name != "grabstrom":
 		return
 	var playback := song.instantiate_playback()

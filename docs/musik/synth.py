@@ -8,6 +8,8 @@ from pathlib import Path
 
 import numpy as np
 
+from soundtrack import encode
+
 pi = np.pi
 sr = 24000
 
@@ -225,14 +227,4 @@ def mix(base: Path, song: str, tempo: int, length: int, tracks, parts):
         write(name.with_suffix(".wav"), np.load(stem) * factor)
         stem.unlink()
     write(base / (song + ".wav"), total * factor)
-    ff(
-        "-i",
-        base / (song + ".wav"),
-        "-ar",
-        48000,
-        "-c:a",
-        "libmp3lame",
-        "-b:a",
-        "192k",
-        base / (song + ".mp3"),
-    )
+    encode(base / (song + ".wav"), base / (song + ".m4a"))

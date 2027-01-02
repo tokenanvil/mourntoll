@@ -30,6 +30,11 @@
 - Verwende eigene oder nachweislich lizenzierte Grafiken, Musik, Sounds und
   Schriften. Dokumentiere für fremde Inhalte Quelle, Urheber, Lizenz und
   nötige Namensnennung zusammen mit dem jeweiligen Inhalt.
+- Kodiere alle Soundtracks als **AAC-LC in M4A mit 256 kbit/s** aus
+  **44,1 kHz, Stereo, 16-Bit-PCM**. Das entspricht dem Eingabeformat einer
+  Audio-CD. AAC komprimiert verlustbehaftet. Erzeuge die
+  [Spielkopie](docs/klang.md#projekte-und-export) ohne weitere verlustbehaftete
+  Kodierung. Höre die Wiederholung im Spiel auf Pausen und Knackser ab.
 - Verwende portable relative Pfade und beachte Groß- und Kleinschreibung.
   Versioniere Quelldateien und nötige Importvorgaben. Lasse generierte Caches,
   temporäre Exporte und lokale Spielstände weg.

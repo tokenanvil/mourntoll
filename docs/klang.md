@@ -2,7 +2,15 @@
 
 ## Musik und Herkunft
 
-Im [Hauptthema](musik/theme.mp3) fällt der Ruf von **D über C nach A**.
+In der **Vorkrypta** spielt [Grabstrom](musik/grabstrom.m4a). Das für
+Mourntoll mit OpenAI Sound erzeugte Instrumental verbindet einen durchgehenden
+Techno-Beat mit verzerrten Gitarren. Die ersten 51,2 Sekunden gehen in eine
+eigens dafür erzeugte Fortsetzung über. Bei 1:42 bleibt ein dumpfer Puls,
+bei 1:55 kehrt das Riff zurück. Die letzten sechs Schläge gehen in den
+Anfangsrhythmus über. Der Schnitt liegt nahe einem Nulldurchgang beider
+Kanäle. Für den nächsten Raum ist **Knochenmarsch** mit drei Minuten geplant.
+
+Im [Hauptthema](musik/theme.m4a) fällt der Ruf von **D über C nach A**.
 Die Antwort springt zum **E** und kehrt zum **D** zurück. Auf eine punktierte
 Viertel und eine Achtel folgen zwei Viertel und der lange Schlusston.
 Die tiefe Stimme beginnt allein. In Takt 11 (0:30) antwortet die Querflöte
@@ -10,14 +18,14 @@ Die tiefe Stimme beginnt allein. In Takt 11 (0:30) antwortet die Querflöte
 Die [zweitaktige MIDI-Datei](musik/ruf.mid) enthält nur diesen Ruf in d-Moll
 bei 80 Vierteln pro Minute im 4/4-Takt.
 
-| Hörprobe | Dauer | Takt · Viertel/min | Wo der Ruf zu hören ist | Partitur |
+| Hörprobe | Dauer | Takt · Viertel/min | Hörmarken | Partitur |
 | --- | ---: | --- | --- | --- |
-| [Hauptthema](musik/theme.mp3) | 90 s | 4/4 · 80 | 0:00 Ruf, 0:30 Flöte, 1:00 Horn und Streicher | [MIDI](musik/theme.mid) |
-| [Dorf](../audio/music/village.mp3) | 48 s | 3/4 · 75 | 0:19,2 Cello unter der wiederkehrenden Flöte, 0:33,6 Flöte allein über der Begleitung | [MIDI](musik/village.mid) |
-| [Vorkrypta](../audio/music/crypt.mp3) | 60 s | 3/4 · 60 | 0:12 Bratsche über dem Bass und dem wortlosen Chor, 0:24 in doppelten Notenwerten | [MIDI](musik/crypt.mid) |
-| [Salzstollen](../audio/music/salt.mp3) | 38,4 s | 4/4 · 100 | 0:02,4 Cello, ab 0:04,2 gezupfte Antwort, ab 0:12 vertauschte Rollen | [MIDI](musik/salt.mid) |
-| [Glutgießerei](../audio/music/foundry.mp3) | 57,6 s | 4/4 · 75 | 0:06,4 Bratsche, 0:19,2 ohne Trommel, 0:38,4 mit beiden Geigenstimmen | [MIDI](musik/foundry.mid) |
-| [Glockenkammer](../audio/music/bell.mp3) | 72 s | 4/4 · 80 | 0:00 Horn und Cello, 0:24 leise im Cello, 0:48 im vollen Satz | [MIDI](musik/bell.mid) |
+| [Hauptthema](musik/theme.m4a) | 90 s | 4/4 · 80 | 0:00 Ruf, 0:30 Flöte, 1:00 Horn und Streicher | [MIDI](musik/theme.mid) |
+| [Dorf](musik/village.m4a) | 48 s | 3/4 · 75 | 0:19,2 Cello unter der wiederkehrenden Flöte, 0:33,6 Flöte allein über der Begleitung | [MIDI](musik/village.mid) |
+| [Vorkrypta · Grabstrom](musik/grabstrom.m4a) | 180 s | 4/4 · 150 | 0:06,4 Gitarren, 1:42 Puls, 1:55 Riff | – |
+| [Salzstollen](musik/salt.m4a) | 38,4 s | 4/4 · 100 | 0:02,4 Cello, ab 0:04,2 gezupfte Antwort, ab 0:12 vertauschte Rollen | [MIDI](musik/salt.mid) |
+| [Glutgießerei](musik/foundry.m4a) | 57,6 s | 4/4 · 75 | 0:06,4 Bratsche, 0:19,2 ohne Trommel, 0:38,4 mit beiden Geigenstimmen | [MIDI](musik/foundry.mid) |
+| [Glockenkammer](musik/bell.m4a) | 72 s | 4/4 · 80 | 0:00 Horn und Cello, 0:24 leise im Cello, 0:48 im vollen Satz | [MIDI](musik/bell.mid) |
 
 ### Notenausgaben und Bearbeitung
 
@@ -39,7 +47,7 @@ Es wurden keine fremden Aufnahmen, MIDI-Dateien oder modernen Bearbeitungen
   [IMSLP 00868](https://imslp.org/wiki/Special:ImagefromIndex/00868).
   II. Andantino, T. 13–20 (Scan S. 23–24). Die Laute löst die gebrochenen
   Harfenakkorde in kurze Antworten auf. Die Flöte lässt dazwischen Luft.
-- **Vorkrypta #101** · Johann Sebastian Bach, Passacaglia c-Moll BWV 582,
+- **Frühere Vorkrypta #101** ([MIDI](musik/crypt.mid)) · Johann Sebastian Bach, Passacaglia c-Moll BWV 582,
   hrsg. von Wilhelm Rust, Bach-Gesellschaft XV, Breitkopf & Härtel, 1867,
   [IMSLP 01337](https://imslp.org/wiki/Special:ImagefromIndex/01337).
   Pedalthema, Auftakt und T. 1–8 (Druck S. 289). Der auf vier Takte
@@ -69,7 +77,7 @@ Es wurden keine fremden Aufnahmen, MIDI-Dateien oder modernen Bearbeitungen
 
 ### Projekte und Export
 
-Die [sechs GarageBand-Projekte](musik/GarageBand.zip) enthalten pro Stimme
+Die [sechs GarageBand-Projekte](musik/GarageBand.zip) zu #105 enthalten pro Stimme
 eine getrennte Spur mit benannter MIDI-Region. Entpacke das Archiv und
 öffne etwa `village-final.band` in GarageBand für Mac 10.4.15. Über Solo lässt
 sich die erste Spur „Querfloete“ einzeln hören. GarageBand ordnet die
@@ -81,17 +89,41 @@ Für die Spielmischung verwendet dieselbe [Partitur](musik/score.py) einen
 [eigenen Synthesizer](musik/synth.py) mit Seed 1873. Deshalb können die
 Instrumente und Pegel in GarageBand anders klingen. Mit
 `python3 -B docs/musik/score.py` entstehen die MIDI-Dateien, einzelne
-Stereo-WAV-Spuren, die Summe und die sechs MP3s in einem neuen temporären
-Ordner. Der erste Ausgabewert ist der Pfad. Änderungen in GarageBand
+Stereo-WAV-Spuren, die Summe und die sechs M4A-Dateien in einem neuen temporären
+Ordner. Dazu gehört die frühere Vorkrypta. Grabstrom hat keine MIDI-Partitur.
+Der erste Ausgabewert ist der Pfad. Änderungen in GarageBand
 werden dabei nicht zurückgelesen. Für den geprüften Lauf kamen Python 3.15.3,
 NumPy 2.6.0 und FFmpeg 9.1 zum Einsatz. Spiel und Build benötigen diese
 Werkzeuge nicht.
 
 Die Synthese arbeitet mit 24 kHz. Bei den Ortsstücken läuft der Ausklang
-in den Schleifenanfang hinein. FFmpeg exportiert mit libmp3lame in Stereo
-bei 48 kHz und 192 kbit/s. Alle fünf MP3s messen −21,3 LUFS integriert.
-Nur sie liegen in [audio/music](../audio/music). Die Hörprobe hat keinen
-eigenen Einsatzort. Godot wiederholt die Stücke ab Sekunde null.
+in den Schleifenanfang hinein. Für Grabstrom wurde der 48-kHz-Mix um
+7,2 dB auf −21,3 LUFS abgesenkt. Die anderen Ortsstücke liegen bei
+−21,0 bis −21,1 LUFS. Das Hauptthema hat keinen eigenen Einsatzort.
+
+Der [Musikexport](musik/soundtrack.py) verwendet FFmpeg und FFprobe.
+Er bereitet die verlustfreie Quelle als Stereo-PCM mit 44,1 kHz und
+16 Bit auf und kodiert sie als AAC-LC mit 256 kbit/s in M4A.
+Die Standardausgabe von Godot 4.8 im Projekt hat keinen AAC-Decoder.
+Deshalb enthält [audio/music](../audio/music) die einmalig dekodierten
+PCM-Kopien für den Import. Mit diesen Befehlen erzeugst du eine Spielkopie
+in einem neuen Ordner und vergleichst sie mit der Projektdatei.
+
+```sh
+ordner=$(mktemp -d)
+python3 -B docs/musik/soundtrack.py docs/musik/grabstrom.m4a "$ordner/grabstrom.wav"
+cmp "$ordner/grabstrom.wav" audio/music/grabstrom.wav
+```
+
+Für neue Stücke zuerst das Skript mit WAV als Quelle und M4A als Ziel
+aufrufen. Dann die M4A-Datei wie oben dekodieren. In Godot Kompression,
+Trimmen und Normalisierung ausschalten, vorwärts ab Sample 0 wiederholen
+und den ausgegebenen Wert für `loop_end` setzen. Der Export gleicht den
+AAC-Restversatz in den letzten 96 Stereopaaren aus und hinterlegt am
+Endindex das erste Paar für Godots Interpolation. Dieses zusätzliche
+Paar liegt außerhalb der Schleife. Grabstrom spielt so exakt 7.938.000
+Stereopaare in 180 Sekunden.
+
 Der [Musikspieler](../audio/score.gd) wechselt die Musik über 1,4 Sekunden.
 Beim Ausholen eines Gegners senkt er sie kurzfristig auf 32 Prozent ab.
 
@@ -128,6 +160,14 @@ Start vorbereitet und teilen sich die Trefferstimme mit dem Geräusch für
 erlittenen Schaden. Die Warnung läuft dabei in unveränderter Lautstärke weiter.
 
 ## Manuelle Abnahme
+
+Beim Wechsel zu Grabstrom meldete der Mischpulttest zunächst zehn Fehler
+für die bisherigen MP3s. Nach der Umstellung bestanden alle 51 Prüfungen
+der [Mischpult-Suite](../tests/test_mix.gd), darunter der Umsprung im
+Godot-Mixer und die exakten Schleifengrenzen. In einer
+achtsekündigen Aufnahme von 2:56 bis 0:04 blieb der Puls ohne hörbare
+Pause oder Knacken erhalten. Die folgenden Proben zu #105 dokumentieren
+die frühere Musik.
 
 Die Bestätigung zu #20 und #11 gilt für die frühere Musik. **Die persönliche
 Kopfhörerprobe für #105 ist offen.** In der [Stereoaufnahme](musik/signals.mp3)

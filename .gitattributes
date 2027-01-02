@@ -8,6 +8,7 @@
 *.glb binary
 *.blend binary
 *.ogg binary
+*.m4a binary
 *.wav binary
 *.res binary
 *.scn binary

@@ -26,6 +26,12 @@ bewahren. Aufgabenbranch erst nach geprüftem Buildwechsel und bestätigtem
 Push löschen. Auf Deutsch auch Review, Build, Push und Gründe für ausgelassene
 Prüfungen nennen.
 
+## Soundtracks
+
+Alle Soundtracks als AAC-LC in M4A mit 256 kbit/s, 44,1 kHz und Stereo
+kodieren. Vor dem Kodieren auf 16-Bit-PCM bringen. Für Godot die
+[Spielkopie und Schleife](docs/klang.md#projekte-und-export) prüfen.
+
 ## ECC in Codex
 
 Nutze passende Skills aus `ecc@ecc`.
