@@ -37,7 +37,8 @@ func _explore(check: Callable) -> void:
 		if run.guarded():
 			break
 	check.call(run.fighting() and run.game.enemies.size() == 2 and not run.travel(Dungeon.ENTRY)
-		and not trip.portal().is_empty(), "Erst beim Betreten greifen zwei Gegner an und sperren Ausgänge")
+		and trip.portal().is_empty() and trip.portal().is_empty(),
+		"Der Hinterhalt sperrt die Ausgänge, das Zaubertor bleibt nutzbar")
 	if not run.guarded():
 		return
 	var first := run.game.enemies[0]
@@ -74,7 +75,7 @@ func _active_wave(check: Callable) -> void:
 	game.hero_pos = game.room.bounds.position + Vector2.ONE
 	run.advance(Pilgrim.STEP)
 	check.call(game.enemies.size() == original.size() + 2 and game.enemies[0] == original[0]
-		and game.hero.hp == 63 and game.reserve == 18, "Der Hinterhalt ergänzt die Wache ohne Heilung oder Wellenwechsel")
+		and game.hero.hp == 63 and game.reserve == 30, "Der Hinterhalt ergänzt die Wache ohne Heilung oder Wellenwechsel")
 	run = Descent.new(42)
 	run.depth = 1
 	run.restore(Dungeon.EXIT, [Dungeon.ENTRY, Dungeon.HUB], true, 100)

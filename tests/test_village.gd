@@ -184,10 +184,12 @@ func _trace(tree: SceneTree, check: Callable) -> void:
 			scene._continue()
 			_key(tree.root, KEY_0 + scene.journey.inventory.action_key("portal"))
 			_click(tree.root, hud.size * 0.5, MOUSE_BUTTON_RIGHT)
+			scene._physics_process(0.35)
 			check.call(scene.journey.visiting and scene.journey.keepsakes.is_empty(),
 				"Nach dem Laden führt das Tor ins Dorf ohne Andenken")
 			_key(tree.root, KEY_0 + scene.journey.inventory.action_key("portal"))
 			_click(tree.root, hud.size * 0.5, MOUSE_BUTTON_RIGHT)
+			scene._physics_process(0.35)
 			await tree.process_frame
 			await tree.process_frame
 			_click(tree.root, hud._screen(Tomb.FAR, scene.trace.HEIGHT))
@@ -285,7 +287,11 @@ func _arena(check: Callable) -> void:
 		check.call(Duel.Checkpoint.encode(scene.journey) == before, "Abbrechen lässt den Dorfstand unverändert")
 		tree.root.push_input(key)
 		chooser.get_node("Confirm").pressed.emit()
-		check.call(scene.descent.arena.wave == 1 and not scene.journey.portal().is_empty(), "Start ohne Zaubertor")
+		var battle: Duel.Encounter = scene.game
+		scene._portal()
+		check.call(scene.in_village() and scene.journey.visiting, "Tor auch in der laufenden Arena")
+		scene._portal()
+		check.call(scene.game == battle and scene.descent.arena.wave == 1, "Dieselbe Welle nach der Rückkehr")
 		scene.game.hero.take_damage(9999)
 		scene._physics_process(0.1)
 		key.keycode = KEY_R

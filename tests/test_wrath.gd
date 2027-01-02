@@ -9,7 +9,7 @@ func run(check: Callable) -> void:
 	var run := Descent.new(1873)
 	var game := run.game
 	var wrath = game.get("wrath")
-	check.call(wrath != null, "Die Horde lädt den Glockenzorn")
+	check.call(wrath != null, "Die Horde lädt den Glockenklang")
 	if not wrath:
 		return
 	game.warden.take_damage(100)
@@ -85,10 +85,12 @@ func _scene(check: Callable) -> void:
 	scene.game.wrath.charge = 8
 	click.double_click = false
 	tree.root.push_input(click)
-	click.double_click = true
+	scene._physics_process(0.10)
+	var hud := scene.get_node("HUD")
+	hud._alerts.append(Rect2(scene._right_position - Vector2.ONE * 8, Vector2.ONE * 16))
 	tree.root.push_input(click)
 	check.call(scene.game.wrath.charge == 0 and not scene.descent.fighting(),
-		"Auch ohne Gegner lässt sich die volle Glocke auslösen")
+		"Die Glocke wirkt auch ohne Gegner, wenn eine Anzeige unter den zweiten Klick rückt")
 	scene.sound.stop()
 	scene.queue_free()
 	await tree.process_frame
@@ -101,7 +103,7 @@ func _rush(check: Callable) -> void:
 		game.warden.take_damage(999)
 		check.call(game.rush_bonus() == (0 if i < 4 else 15), "Schwelle bei Sieg fünf")
 	game.warden_pos = game.hero_pos + Vector2.UP
-	check.call(game.ring() and game.rush_bonus() == 15, "G lässt das Angriffstempo unverändert")
+	check.call(game.ring() and game.rush_bonus() == 15, "Der Glockenklang lässt das Angriffstempo unverändert")
 	game.advance(0.13)
 	check.call(game.streak == 9 and game.wrath.charge == 0, "Nachhall erhöht nur die eigene Serie")
 	game.warden.take_damage(999)
@@ -137,7 +139,7 @@ func _series(check: Callable) -> void:
 			var expected := 14 if i < 24 else (16 if i < 49 else 18)
 			check.call(game.wrath.radius == expected and game.wrath.power == (60 if i < 49 else 80),
 				"Reichweite und Schaden am Übergang %d" % [i + 1])
-	check.call(game.ring() and game.streak == 99, "G erhält die Serie")
+	check.call(game.ring() and game.streak == 99, "Der Glockenklang erhält die Serie")
 	var bells := []
 	game.wrath.thunder.connect(func(): bells.append(game.wrath.power), CONNECT_ONE_SHOT)
 	game.enemies[99].fighter.hp = 1

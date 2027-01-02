@@ -16,14 +16,14 @@ const NAMES := {
 }
 const COST := {"fireball": 12, "ring": 20, "wall": 30, "frost": 24, "heal": 18, "portal": 15, "lure": 16, "anchor": 20}
 const HINTS := {
-	"anchor": "Im Kampf Ort merken. In 3 s bis zu 7 m auf freier Bahn zurück.",
-	"fireball": "Explodiert am Ziel und trifft Gegner in der Nähe.",
+	"anchor": "Ort merken. In 3 s bis zu 7 m auf freier Bahn zurück.",
+	"fireball": "Fliegt zum Gegner oder zum Mauszeiger und explodiert am Ziel.",
 	"ring": "Brennt drei Sekunden lang um dich herum und zieht mit dir.",
 	"wall": "Brennt vier Sekunden. Mit Rechtsklick auf freien Boden setzen.",
 	"frost": "Schickt gewundene Eisblitze über den Boden in alle Richtungen.",
 	"lure": "Lenkt bis zu drei Nahkämpfer im Umkreis von 6 m bis zu 2 s ab.",
 	"heal": "Heilt bis zu %d Leben.",
-	"portal": "Außerhalb des Kampfes ins Dorf reisen. Die Rückkehr ist kostenlos.",
+	"portal": "Auch im Kampf ins Dorf reisen. Die Rückkehr ist kostenlos.",
 }
 const FROST_FORMS := {"base": "Grundform", "steel": "Kalter Stahl", "steam": "Dampfschlag"}
 const HEAL := 40

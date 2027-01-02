@@ -14,7 +14,7 @@ die Glockenkammer.
 
 Jeder Magier bewacht ein anderes [Zauberbuch](beute.md#zauberbücher).
 In den großen Hallen kommen zu den sechs Skeletten in der Vorkrypta
-drei Wachen und 15 Kreaturen hinzu. Im Lauf der drei Ebenen triffst du
+fünf Wachen und 25 Kreaturen hinzu. Im Lauf der drei Ebenen triffst du
 auf [alle 20 Arten des Bestiariums](gegner.md#das-bestiarium). Der Grubengnom im
 Salzstollen und der Vampir am Eingang der Glutgießerei bekommen je
 30 Begleiter, davon je 20 aus dem Bestiarium. Am zweiten Glockenschacht wacht einer der zehn Begleiter
@@ -41,7 +41,7 @@ Salzstollen kannst du den Gratspieß einzeln anlocken. Auf alten Karten
 ohne große Hallen folgen die beiden Wachen weiter nacheinander.
 Zwischen den regulären Wachgruppen erholst du dich für die nächste
 Welle. Eine Waffe am Eingang und eine Rüstung in der freiwilligen
-Grabkammer sind garantiert. Bei der Rückkehr bleiben besiegte Wachen
+Grabkammer sind garantiert. Bei der Rückkehr bleiben besiegte Raumwachen
 und aufgehobene Funde verschwunden.
 In den [größeren Hallen](raumteile.md#maßstab-und-aufbau) können dir
 auch auf dem Rückweg [Streiftrupps](gegner.md#wiederkehrende-streiftrupps)
@@ -50,8 +50,7 @@ begegnen. Freie Ausgänge bleiben dabei benutzbar.
 ## Zwei Wege zum Tor
 
 Im Salzstollen und in der Glutgießerei hast du ab Generator 9 eine Wahl.
-Folge an der Wegscheide den glühenden Stiefelspuren und den gekreuzten
-Klingen zum bewachten Ausgang. Oder geh zuerst in die Grabkammer,
+Geh von der Wegscheide direkt zum bewachten Ausgang oder zuerst in die Grabkammer,
 hole die Rüstung und nähere dich über die Bogenhalle von der Seite.
 Die Wache wartet bei beiden Zugängen am selben Ort. Du erhältst die
 Raumprämie einmal, auch wenn du später auf dem anderen Weg zurückgehst.
@@ -66,25 +65,23 @@ Ein Lichtspalt im Boden der Grabkammer verrät einen weiteren Zugang.
 Klicke direkt auf den Spalt. Unterbrichst
 du den Anlauf, bleibt die Wand geschlossen. Erst beim Betreten erscheint
 die Lichtkammer auf der Karte. Im Stern liegt ein großer Heiltrank für
-bis zu 72 Leben. Den Weg zurück zur Grabkammer zeigen die Glockenwellen.
+bis zu 72 Leben.
 
 Die Karte wächst mit jedem besuchten Raum. Eine leere Raute zeigt
 den nächsten noch offenen Abzweig, eine gefüllte einen bekannten Raum.
 Treppen erscheinen erst, wenn du den zugehörigen Raum betreten hast.
 Du stehst im hellen Ring. Durchgezogene Linien
-zeigen begehbare Türen von hier aus. Die Wellen bleiben bis zum Sieg
-auch bei stummem Ton sichtbar.
+zeigen begehbare Türen von hier aus.
 
 ## Spuren in der Grabkammer
 
-In der Vorkrypta weisen leuchtende Kerben auf dem Boden der Wegscheide
-zur Grabkammer. Du kannst direkt hineingehen, auch ohne Gespräch im Dorf.
-In der Kammer gibt es keine Gegner. Die Rüstung liegt frei, und der
-Weg von der Wegscheide zum Schacht bleibt offen.
+Von der Wegscheide aus kannst du die Grabkammer der Vorkrypta auch
+ohne Gespräch im Dorf besuchen. Die Rüstung liegt frei. Bis du das Rätsel löst,
+bleibt die Kammer ruhig.
 
 | Spur | Was du in der Kammer tun kannst | Nach der Heimkehr |
 | --- | --- | --- |
-| **Die versiegte Rinne** bei geradem Seed | Folge den nassen Kerben zum Keil. Löse ihn und beobachte, wie das Wasser die Rinne entlang bis in die Steinschale fließt. | Ein gefülltes Handbecken steht bei Jara. |
+| **Die versiegte Rinne** bei geradem Seed | Löse den Keil und beobachte, wie das Wasser die Rinne entlang bis in die Steinschale fließt. | Ein gefülltes Handbecken steht bei Jara. |
 | **Die blinde Nische** bei ungeradem Seed | Drehe die beiden Spiegel, bis der Strahl die Kerbe über der Tafel trifft und die Inschrift erscheint. Ein weiterer Dreh macht einen Fehlversuch rückgängig. | Ivo zeigt einen Abdruck der Inschrift. |
 
 Klicke auf den Keil oder den Spiegel.
@@ -114,11 +111,9 @@ die Hälfte der ersten Gruppe jeder regulären Welle. Sie stehen sofort in
 der Arena. Es kommen Speere und Bögen hinzu, ab Welle sechs auch
 Grubengnome und Hetzer.
 Die Zahl der Angreifer steigt pro Welle um zwei bis auf 60. Höchstens 18
-greifen gleichzeitig an. Die Anzeige oben zählt die Reserven mit.
-
-Kreise mit Ausrufezeichen kündigen Nachrücker für 0,9 Sekunden an.
-Besetzt du den Zugang, suchen sie einen anderen. Vor jeder fünften Welle
-erscheint eine Warnung. Dann kämpfst du allein gegen den **Schatten des
+greifen gleichzeitig an. Die Anzeige zählt die aktiven Gegner.
+Nachrücker erscheinen auf freien Plätzen ohne Vorwarnung.
+In jeder fünften Welle kämpfst du allein gegen den **Schatten des
 Erzgießers**. Er trägt keine Tafel und wird mit jeder Begegnung zäher.
 Sein Fall hat keine Auswirkungen auf den Erzgießer oder die Glocke im Dorf.
 
@@ -550,7 +545,7 @@ Eine Klinge, ein Spurt und ein Stoß bleiben auf der eigenen Fläche.
 Beim Dauerangriff führt der Weg über den kürzeren freien Aufgang.
 Schützen und Feuerbälle können durch die Lücken in der Brüstung
 treffen. Die Flammenwand brennt auf dem angewählten Boden.
-Der Glockenzorn geht durch Pfeiler, bleibt aber im eigenen Stockwerk.
+Der Glockenklang geht durch Pfeiler, bleibt aber im eigenen Stockwerk.
 Beute und Tor behalten die Höhe auch beim Laden.
 
 ### Mit der Umgebung kämpfen
@@ -592,7 +587,7 @@ auch ohne diese Kämpfe erreichen.
 | Abgebrochene Schienen | Schatzmine | 29 Skorpione und Gnome unter Salzstachel |
 | Angenagte Säcke | Rattenkeller | 39 Ratten und Gnome unter dem Münzfresser |
 
-Über der Truhe steht, wie viele Wachen samt Nachschub noch leben. Die
+Über der Truhe steht, wie viele Wachen gerade aktiv sind. Die
 Truhe öffnet sich erst nach dem letzten Sieg in dieser Kammer. Klicke
 sie an, um [die Waffe zu bergen](beute.md#schätze-hinter-der-mauer).
 Wenn du dich weiter als 22 m vom Mittelpunkt entfernst, sammeln sich
@@ -608,8 +603,7 @@ zusätzlichen Totenruf.
 
 Wenn du das letzte bewachte Tor zum ersten Mal erreichst, beginnt auf
 der Wegscheide der Ansturm. Das Ziel steht unter der Lebensleiste.
-Die Gesamtzahl oben schließt den Nachschub ein. Auf der Karte siehst
-du getrennt, wie viele Angreifer schon da sind und wie viele noch kommen.
+Die Anzeige zählt nur die bereits eingetroffenen Angreifer.
 Invasionen, Späher und Brutstätten setzen aus. Heb dir den Auslöser
 am Kampfplatz auf, wenn du ihn im Ansturm nutzen willst.
 
@@ -645,7 +639,7 @@ fehlenden Ansturm vor dem Tor der Vorkrypta. In den Mäusegängen gewannen
 Pilger, Eisenwacht und Dornläufer
 mit Startausrüstung einmal mit 112 Siegen in Folge und einmal mit
 einer Laufpause von 4,5 Sekunden. Nur im ersten Fall ertönte der
-[große Glockenschlag](faehigkeiten.md#glockenzorn). In der Metal-Probe
+[große Glockenschlag](faehigkeiten.md#glockenklang). In der Metal-Probe
 mit gedämpftem Licht bei 960 × 540 waren auch die Stufen 25, 50 und 100
 sichtbar. Beide Zündfolgen liefen beim vorherigen Messlauf auf dem
 M2 Pro mit 60,0 FPS, 16,70 ms im 95. Perzentil und 17,32 ms im Maximum.

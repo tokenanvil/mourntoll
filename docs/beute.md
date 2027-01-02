@@ -34,7 +34,7 @@ Ausrüstung ins Raster passen. Die frei werdenden Felder zählen dabei mit.
 
 Ein Klick mit der linken Maustaste lässt dich zum Behälter laufen und zuschlagen.
 Ein anderes Laufziel bricht den Angriff ab. In den Kampfgebieten können auch
-Treffer in der Nähe und der Glockenzorn mehrere Behälter auf einmal zerschlagen.
+Treffer in der Nähe und der Glockenklang mehrere Behälter auf einmal zerschlagen.
 
 Jede Kiste und jedes Fass hat eine Chance von **50 % auf 1 bis 4 Gold** und
 unabhängig davon **15 % auf einen kleinen Heiltrank**. Du kannst beides finden oder

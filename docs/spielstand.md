@@ -23,7 +23,7 @@ neue Reise im Dorf den bisherigen Fortschritt ersetzt.
 | Spur der Vermissten | Nach dem Lesen jeder Platte, auch bei erneutem Besuch |
 | Grabkammer der Vorkrypta | Nach jedem Spiegeldreh und beim Lösen des Keils |
 | Nach einem Kampf | Auch Änderungen an Beute, Ausrüstung, Rucksack, Schnellauswahl, Fähigkeiten, Zaubern und Mana |
-| Besuch durchs Tor | Dorf mit offenem Tor, Rückkehrposition und vollständigem Abstieg einschließlich der Funde |
+| Torbesuch außerhalb von Kampf und Arena | Dorf mit offenem Tor, Rückkehrposition und vollständigem Abstieg einschließlich der Funde |
 | Rückkehr | Am Dorfbrunnen mit allem, was du trägst. Der nächste Abstieg hat einen neuen Seed. |
 
 Du kannst das Fenster schließen. Das Spiel schreibt bei den genannten
@@ -33,7 +33,7 @@ wieder her. Nach dem Beenden lädt **Fortsetzen** den letzten erfolgreich
 geschriebenen Stand. Bei mehreren Gegnergruppen beginnt der Kampf wieder
 mit der ersten Gruppe im Raum.
 
-Auf dem Rückweg durch die drei Ebenen bleiben besiegte Wachen fort.
+Auf dem Rückweg bleiben besiegte Raumwachen fort. Neue Streiftrupps können dir überall auf den freien Wegen begegnen.
 Noch unerforschte Ecken können beim ersten Betreten Gegner hervorlocken.
 Nach dem Sieg merkt sich das Spiel die erkundeten Ecken auch bei einem
 Raumwechsel, einem Torbesuch oder nach dem Laden.
@@ -43,7 +43,10 @@ den Raum während der Verfolgung, gilt der Eintritt in den nächsten
 Raum als neuer sicherer Stand.
 Liegen gelassene Funde kannst du später abholen, auch nach dem Laden.
 Ein Besuch durchs Tor unterbricht den Abstieg. Mit dem Torzauber oder über den Brunnen
-gelangst du an dieselbe Stelle zurück. Erst die reguläre Heimkehr beendet den Abstieg.
+gelangst du an dieselbe Stelle zurück. Bei einem Torbesuch während eines
+Kampfs oder aus der Arena bleibt die Begegnung im Arbeitsspeicher.
+Beim Laden gilt der letzte sichere Stand vor dem Besuch.
+Erst die reguläre Heimkehr beendet den Abstieg.
 Gegenstände am Boden bleiben dann im alten Gewölbe zurück.
 
 Nach einer Niederlage in der Glockenkammer beginnt der nächste Versuch
@@ -94,7 +97,7 @@ den Pilger fort. Die Klassenfähigkeit und die maximale Lebenszahl müssen
 zur Klasse passen. `quest` bezeichnet den Auftrag (`find_bell`). `completed` hält den Sieg
 über den Erzgießer fest. `returned` und `spoke` beschreiben Rückkehr und
 Gespräch. `xp` bestimmt die freigeschalteten Fähigkeiten. `active` ist die
-Fähigkeit auf **Q**. `gold` enthält den Goldbestand. Jeder Gegenstand
+Fähigkeit auf dem ersten Platz. `gold` enthält den Goldbestand. Jeder Gegenstand
 speichert Vorlage, Zusatz und Bonus sowie
 Ausrüstungsplatz oder Rasterposition. Kampfwerte werden daraus berechnet.
 
@@ -163,14 +166,14 @@ Bei Platzmangel vermerkt `pending` die Auftrags-ID des ausstehenden
 Einzelstücks. Ein freier Abstieg oder Torbesuch lässt es dort. Erst
 die Abholung entfernt den Eintrag. Ältere Stände haben beide Felder nicht.
 
-Seit Version 16 speichert `secondary` die Fähigkeit auf **W**. Das Feld
+Seit Version 16 speichert `secondary` die Fähigkeit auf dem zweiten Platz. Das Feld
 bleibt nur auf Stufe 1 leer. Beide Plätze müssen zur Klasse und zum
 Fortschritt passen und dürfen sich nicht wiederholen. `specialization`
 bleibt ohne Wahl leer. Für `harvest` braucht die Figur Entzug, für
 `counter` Urteil. Die Belegung darf auch nach der Wahl wechseln.
 Fehlende oder ungültige Angaben verhindern das Laden.
-Bis Version 15 bleibt die bisherige Fähigkeit auf **Q**. Ab Stufe 2
-liegt auf **W** der Bannschlag oder, falls dieser bereits belegt ist,
+Bis Version 15 bleibt die bisherige Fähigkeit auf dem ersten Platz. Ab Stufe 2
+liegt auf dem zweiten Platz der Bannschlag oder, falls dieser bereits belegt ist,
 die Klassenfähigkeit. Eine Spezialisierung wird erst im Dorf gewählt.
 Laufende Trefferfolgen und Zeitfenster gehören zum aktuellen Kampf.
 

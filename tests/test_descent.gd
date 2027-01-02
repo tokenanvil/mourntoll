@@ -252,6 +252,8 @@ func _detour(check: Callable) -> void:
 func _wait(run: Descent) -> void:
 	for i in 420:
 		run.advance(1.0 / 60)
+		if run.game.route.is_empty():
+			break
 
 
 func _visit(run: Descent, destination: int, check: Callable) -> void:

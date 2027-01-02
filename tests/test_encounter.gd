@@ -112,8 +112,9 @@ func _lure_chase(check: Callable) -> void:
 	game.enemies[15].pos = game.hero_pos + Vector2.UP
 	game.enemies[16].fighter.begin_attack()
 	game.enemies[17].fighter.take_damage(100)
-	check.call(not magic.cast("lure", game, skills).is_empty() and game.enemies[0].waiting
-		and skills.mana == 100, "Ruhende, Fernkämpfer, Hüter und Gegner in anderen Aktionen bleiben frei")
+	check.call(magic.cast("lure", game, skills).is_empty() and game.enemies[0].waiting
+		and magic.active[0].followers.is_empty(), "Ruhende, Fernkämpfer, Hüter und Gegner in anderen Aktionen bleiben frei")
+	magic.end_wave()
 	game.setup(["hound"], Vector2(4, 1))
 	game.warden_pos = Vector2(0, 3)
 	game.alert = true
@@ -126,8 +127,9 @@ func _lure_chase(check: Callable) -> void:
 	game.advance(0.1)
 	check.call(game.warden_pos.y > 3, "Schon bei Ankunft kehrt der Hetzer zur Verfolgung zurück")
 	magic.advance(2.0, game)
-	check.call(not magic.cast("lure", game, skills).is_empty() and skills.mana == 84,
+	check.call(magic.cast("lure", game, skills).is_empty() and magic.active[0].followers.is_empty(),
 		"Der Hetzer lässt sich in derselben Welle kein zweites Mal täuschen")
+	magic.end_wave()
 	game.setup(["hound"], Vector2(4, 1))
 	game.warden_pos = Vector2(-3, 3)
 	game.alert = true

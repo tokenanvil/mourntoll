@@ -226,7 +226,7 @@ func _chant_scene(check: Callable) -> void:
 		game.attack(1)
 		scene._cast(true)
 		check.call(game.warden == gnome.fighter and cantor.interrupted and run.skills.energy == 70,
-			"Bei gewähltem Gnom unterbricht W den Kantor und erhält die Zielraute")
+			"Bei gewähltem Gnom unterbricht Bannschlag den Kantor und erhält die Zielraute")
 		scene._physics_process(0.1)
 		check.call(not scene.threat.visible and hud._chant_thread().is_empty()
 			and not hud._enemy_score(gnome).contains("Geschützt"), "Unterbrechung beendet Ring und Faden")

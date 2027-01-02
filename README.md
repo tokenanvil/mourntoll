@@ -23,7 +23,7 @@ und die Rückkehr ins Dorf.
 Wähle **Neues Spiel**. Auf dem Dorfplatz hörst du den ersten Glockenschlag.
 Öffne **Klasse** mit **C** oder per Klick. Du kannst im Dorf jederzeit
 zwischen [Pilger, Eisenwacht und Dornläufer](docs/faehigkeiten.md) wechseln.
-Die Vorschau zeigt dir die Grundwaffe und die besondere Fähigkeit für **Q**.
+Die Vorschau zeigt dir die Grundwaffe und die erste Klassenfähigkeit.
 Klicke direkt auf die offene Treppe vor der Kirchruine. Bronzestaub
 markiert den Abstieg auch ohne Ton. Odo steht rechts an der Weggabelung.
 Im [Dorf](docs/dorf.md) führen die Karrenspuren links zur Mühle mit Jara
@@ -85,13 +85,14 @@ Ein heller Doppelring mit einer Raute oben zeigt deine aktuelle Auswahl.
 | Eingabe | Aktion |
 | --- | --- |
 | **1 2 3 4 5 6 7 8 9 0** oder Klick auf einen Platz | Einen Trank aus dem Vorrat nehmen, die Ausrüstung wechseln oder einen Zauber auswählen |
-| **Rechtsklick** | Den ausgewählten Zauber wirken. Er bleibt für den nächsten Rechtsklick ausgewählt. |
+| **Rechtsklick** | Den gewählten Zauber auch außerhalb eines Kampfes wirken. Er bleibt ausgewählt. |
+| **Doppelklick rechts** | Den aufgeladenen Glockenklang auslösen. Der gewählte Zauber bleibt unberührt. |
 | **Linksklick** | Zum Ziel laufen, durch ein Tor gehen, einen Fund aufheben oder einen Gegner angreifen |
 | **L** | Vor Ort lesen oder eine Beobachtung aufrufen |
-| **Leertaste** | Für 18 Mana bis zu 40 Leben heilen. Die Auswahl und der Trankvorrat bleiben erhalten. |
-| **F** | Parieren und kontern |
+| **Klick auf Heilung** oder **Leertaste** | Für 18 Mana bis zu 40 Leben heilen. Die Auswahl und der Trankvorrat bleiben erhalten. |
+| **Mausrad drücken** oder **F** | Parieren und kontern |
 | **E** | In der Grabkammer den Keil lösen oder den nächsten Spiegel drehen, in der Glutgießerei beim Vampirangriff den Zughebel ziehen, im Schöpfwerk das Wehr stellen oder die Radsperre lösen. |
-| **Q**, **W** | Erste oder zweite Fähigkeit einsetzen. Mit **K** wechselst du die Belegung. |
+| **Klick auf eine Klassenfähigkeit** | Die Fähigkeit einsetzen. Unter **Fähigkeiten** kannst du beide Plätze neu belegen. |
 
 Du startest mit **30 Gold**, **zwei kleinen Heiltränken** und **100 Mana**.
 Raban verkauft Ausrüstung. Nach der ersten regulären Heimkehr passt er unter
@@ -99,7 +100,7 @@ Raban verkauft Ausrüstung. Nach der ersten regulären Heimkehr passt er unter
 Rucksack kostenlos an. Ein langer Griff bringt mehr Reichweite, ein kurzer
 eine schnellere Schlagfolge. Bei Enna kosten kleine und große Heiltränke
 8 und 22 Gold, kleine und große Manatränke 10 und 18 Gold.
-Die Fähigkeiten auf **Q** und **W** kosten Kraft.
+Die beiden Klassenfähigkeiten kosten Kraft.
 
 ## Magie und Zauberbücher
 
@@ -128,14 +129,15 @@ Du kannst die Plätze auch unterwegs oder bei offenem Tor ändern.
 | **8** | Flammenring | 20 | Brennt 3 Sekunden lang im Umkreis von 2,65 m und bewegt sich mit dir. |
 | **9** | Flammenwand | 30 | Setzt am Ziel eine 8 m breite und 3,6 m tiefe Fläche für 4 Sekunden in Brand. |
 | **0** | Frostschuss | 24 | 14 Eisblitze schlängeln sich über den Boden und unterbrechen das Ausholen getroffener Gegner. |
-| **Leertaste** | Heilung | 18 | Stellt bis zu 40 Leben wieder her. |
-| **4** | Tor ins Dorf | 15 | Öffnet außerhalb eines laufenden Kampfes den Weg zum Dorfbrunnen. Der Rückweg ist kostenlos. |
+| **Heilung** oder **Leertaste** | Heilung | 18 | Stellt bis zu 40 Leben wieder her. |
+| **4** | Tor ins Dorf | 15 | Öffnet auch im Kampf den Weg zum Dorfbrunnen. Der Rückweg ist kostenlos. |
 | Frei wählbar | [Lockgeläut](docs/gegner.md#lockgeläut) | 16 | Jara lehrt dich nach der Rettung des Moorhirschs, bis zu drei Verfolger abzulenken. |
 | Frei wählbar | [Reifanker](docs/faehigkeiten.md#reifanker) | 20 | Ivo lehrt dich nach der Rettung des Eisuhus, einen Rückweg für drei Sekunden zu markieren. |
 
 Der Feuerball fliegt während eines Angriffs zum gewählten Gegner.
 Sonst trifft er den nächsten sichtbaren Gegner in bis zu 12 m
-Entfernung. Die blaue Zahl am Zauber zeigt seine Kosten. Ein **!** bedeutet,
+Entfernung. Ohne Gegner fliegt er in Richtung des Mauszeigers.
+Die blaue Zahl am Zauber zeigt seine Kosten. Ein **!** bedeutet,
 dass Mana fehlt. Pro gewonnenem Raumkampf erhältst du bis zu 15 Mana zurück.
 Am Ende eines Abstiegs füllt sich der Vorrat wieder auf 100.
 
@@ -144,8 +146,7 @@ Mit **Rechtsklick** setzt du sie auf freien, sichtbaren Boden in bis zu
 12 m Entfernung. **Linksklick** bewegt die Figur oder greift an. Eine
 gestrichelte Umrandung mit Kreuz zeigt ein ungültiges Ziel. Erst das Setzen
 kostet Mana. Hinter Deckung und auf unbetretbarem Boden brennt nichts.
-**Esc** oder ein Menü bricht das Zielen ab. Zwischen zwei Wellen ist die
-Flammenwand gesperrt.
+**Esc** oder ein Menü bricht das Zielen ab.
 
 Nach dem Lesen des Frostbuchs kannst du im Dorf unter **Fähigkeiten [K] →
 Kampfzauber → Frostformen** kostenlos zwischen der Grundform, **Kaltem Stahl**
@@ -155,7 +156,9 @@ erklären die gebrochene Raute über den Gegnern.
 
 Beim Besuch durch das Tor kannst du einkaufen und Ausrüstung wechseln.
 Wirke das Tor erneut per Rechtsklick oder klicke auf die Treppe am Brunnen.
-Der [Rückweg](docs/spielstand.md) bleibt auch nach dem Laden offen.
+Öffnest du das Tor im Kampf oder in der Arena, bleibt beim Laden der
+[letzte sichere Spielstand](docs/spielstand.md) erhalten. Sonst speichert
+das Spiel auch den Rückweg.
 Die Klasse und den nächsten Abstieg kannst du nach der regulären
 Heimkehr wählen.
 
@@ -186,6 +189,11 @@ Der Unterricht bei Jara bleibt freiwillig.
 
 ## In den Hallen
 
+Auch auf dem Rückweg erscheinen neue [Streiftrupps](docs/gegner.md#wiederkehrende-streiftrupps)
+auf freien Flächen. In den Hallen kommen bis zu sechs Gegner auf einmal,
+in den offenen Bezirken bis zu acht. Sie erscheinen ohne Vorwarnung.
+Offene Ausgänge kannst du auch während der Verfolgung nutzen.
+
 In neuen Abstiegen führt die [große Wegscheide](docs/ebenen.md#sechs-bezirke)
 durch sechs Bezirke. Du kannst mit gehaltener Maustaste durch die offenen
 Bögen kämpfen. Nach drei entdeckten Bezirken öffnet sich der Querweg.
@@ -209,15 +217,15 @@ Neustart erhalten. Auch bei schweren Treffern läuft der Kampf in Echtzeit weite
 Ist bereits ein Menü offen, schließt **Esc** zuerst dieses Menü.
 
 1. **Klicke auf ein Skelett**, um dich zu nähern und zuzuschlagen. Am Eingang
-   warten sechs Skelette. In der großen Vorkrypta folgen drei Wachen und
-   15 Kreaturen wie Dunkelwölfe, Riesenratten und Dornwitwen. Die Raute
+   warten sechs Skelette. In der großen Vorkrypta folgen fünf Wachen und
+   25 Kreaturen wie Dunkelwölfe, Riesenratten und Dornwitwen. Die Raute
    markiert dein Ziel, das Ausrufezeichen den Angreifer. **Klicke auf den
    Boden**, um aus dem Kreis zu treten oder einem Stoß oder Pfeil seitlich
    auszuweichen.
    Erscheint **F** über dem
-   Pilger, kannst du mit **F** [parieren und
+   Pilger, kannst du mit **Mausradklick** oder **F** [parieren und
    kontern](docs/faehigkeiten.md#parade-und-konter). So lenkst du sogar
-   Pfeile zum Schützen zurück. **Q** löst die erste Fähigkeit aus. **Halte die
+   Pfeile zum Schützen zurück. **Halte die
    linke Maustaste auf einem Gegner**, um nach jedem Sieg in Zeigerrichtung
    weiterzukämpfen. Bei der Zielwahl zählt auch der Laufweg um Hindernisse.
    Schon während der Erholung kannst du zum nächsten
@@ -225,9 +233,9 @@ Ist bereits ein Menü offen, schließt **Esc** zuerst dieses Menü.
    Zeiger zu folgen und Gegner auf dem Weg anzugreifen. Zum Rückzug
    lenke weg, zum Anhalten lass los. Ein kurzer Klick bindet dich an ein
    Ziel. Erst das letzte gibt den Weg und den Fund frei.
-   **Glockenzorn** lädt sich bei acht Siegen mit jeweils höchstens drei
-   Sekunden Abstand auf. Drücke **G** oder klicke auf **Glockenzorn**, um
-   die Schallwelle auszulösen. Die goldenen Rauten am Wappen zeigen den Stand.
+   Der **Glockenklang** lädt sich bei acht Siegen mit jeweils höchstens drei
+   Sekunden Abstand auf. Doppelklicke rechts oder klicke auf das Wappen.
+   Die goldenen Rauten am Wappen zeigen den Stand.
    Treffer und Schallwellen zerschlagen Fässer, Kisten, Grabsteine und
    Knochenhaufen. **Klicke auf eine Kiste oder ein Fass**, um hinzulaufen und
    gezielt zuzuschlagen. Darin können [Gold und Heiltränke](docs/beute.md#kisten-und-fässer)
@@ -240,15 +248,15 @@ Ist bereits ein Menü offen, schließt **Esc** zuerst dieses Menü.
    Gang und Schwung an. Für Zweihandwaffen hängt er den Schild auf den
    Rücken. **I** öffnet und schließt das Inventar. Solange es offen ist,
    pausiert das Spiel.
-3. **Drücke W, sobald das Skelett am Schacht ausholt.** Der Bannschlag
-   unterbricht seinen Angriff. Nach dem ersten Sieg liegt er automatisch auf
-   **W**. Beide Fähigkeiten kannst du auch anklicken. Mit **K** belegst du die
+3. **Klicke auf Bannschlag, sobald das Skelett am Schacht ausholt.**
+   Die Fähigkeit unterbricht seinen Angriff. Nach dem ersten Sieg liegt
+   sie auf dem zweiten Platz. Mit **K** belegst du die
    Plätze neu. Im Dorf findest du dort ab Stufe 5 freiwillige
    [Spezialisierungen](docs/faehigkeiten.md#spezialisierungen).
 4. **Klicke auf den Torbogen.** Liegt ein Fund auf der Schwelle, klicke
    oberhalb des Fundes, um hindurchzugehen. An der Wegscheide kannst du
    in der Grabkammer eine Rüstung holen oder direkt zum Glockenschacht gehen.
-   In der Vorkrypta führen nasse Kerben oder Lichtzeichen zu einer
+   In der Grabkammer der Vorkrypta findest du eine
    [Spur aus dem Dorf](docs/ebenen.md#spuren-in-der-grabkammer).
    Löse den Keil oder richte beide Spiegel aus. Für die Rüstung kannst
    du die Aufgabe überspringen.
@@ -256,13 +264,12 @@ Ist bereits ein Menü offen, schließt **Esc** zuerst dieses Menü.
    zeigen besuchte Räume, leere Rauten die nächsten Abzweige.
    Stufen markieren bereits entdeckte Treppen.
    Durchgezogene Linien zeigen, wohin du jetzt gehen kannst.
-   Ab dem Salzstollen führen glühende Fußspuren direkt zu den Wachen.
    Über die Grabkammer erreichst du das Tor [von der Seite](docs/ebenen.md#zwei-wege-zum-tor).
    Halte in der Grabkammer nach einem Lichtspalt Ausschau.
-   Vor jedem neuen Kampf füllt sich dein Leben. **M** schaltet den Ton um.
+   Vor jedem regulären Raumkampf füllt sich dein Leben. **M** schaltet den Ton um.
    Mit **T** regelst du Gesamtlautstärke, Musik und Geräusche getrennt.
    **Esc** schließt das Tonmenü. Die Einstellungen bleiben beim nächsten Start
-   erhalten. Sichtbare Wellen zeigen auch stumm die Richtung der Glocke.
+   erhalten.
 5. **Besiege das Skelett am Glockenschacht.** Achte auf seine Waffe.
    Beim Zweihänder tritt aus dem Kreis. Beim Speer oder Langbogen
    achte auf die Zielrichtung und weiche seitlich aus. Beim letzten Treffer

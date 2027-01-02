@@ -34,9 +34,6 @@ func open(action: String, arena: Arena = null, drops := 0) -> void:
 		_lines.append("Nach jeder Welle kannst du mit deiner Beute ins Dorf zurück.")
 	else:
 		$Confirm.text = "Zum Dorf" if action == "leave" else "Weiter zu Welle %d" % (arena.wave + 1)
-		if action == "next" and arena.wave + 1 == arena.next_boss():
-			_lines.append("Bosswelle %d  ·  Schatten des Erzgießers ohne Tafel" % arena.next_boss())
-			_lines.append("Ein Ausrüstungsfund  ·  %d %% Chance auf seltene Beute" % arena.chance(true))
 		if drops > 0:
 			_lines.append("Du lässt alle Bodenfunde zurück (%d)." % drops)
 			_lines.append("Mit Esc kannst du vorher deinen Rucksack ordnen.")

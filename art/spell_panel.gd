@@ -211,5 +211,5 @@ func _draw() -> void:
 		draw_string(font, Vector2(252, y + 19), cost, HORIZONTAL_ALIGNMENT_LEFT, 580, 16, tint)
 		draw_string(font, Vector2(252, y + 39), _hint(id), HORIZONTAL_ALIGNMENT_LEFT, 592, 16, PAPER)
 		y += 50
-	draw_string(font, Vector2(44, 661), "Rechtsklick wirkt den ausgewählten Zauber. Leertaste heilt. Plätze leeren im Inventar [I].",
+	draw_string(font, Vector2(44, 661), "Rechtsklick wirkt den gewählten Zauber. Ein rechter Doppelklick löst den geladenen Glockenklang aus.",
 		HORIZONTAL_ALIGNMENT_LEFT, 992, 17, MUTED)

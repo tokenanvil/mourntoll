@@ -696,6 +696,8 @@ func _journey(trip: Journey, check: Callable) -> void:
 func _wait(trip: Journey) -> void:
 	for i in 360:
 		trip.run.advance(1.0 / 60)
+		if trip.run.game.route.is_empty():
+			break
 
 
 func _bad_records(data: Dictionary, check: Callable) -> void:

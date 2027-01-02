@@ -3,7 +3,7 @@
 Am Eingang der Vorkrypta stehen je zwei Knochenwachen, Speerwachen und
 Hornschützen. Sobald du dich einer Wache näherst, stürmt die Horde
 los. In der großen Eingangshalle rücken nach 0,3 Sekunden
-drei Wachen und 15 Kreaturen nach. Sie kommen von mehreren Seiten.
+fünf Wachen und 25 Kreaturen nach. Sie kommen von mehreren Seiten.
 Auf den alten Grundrissen ohne Seitenschiffe bleiben es sechs Skelette.
 Mit der Startklinge fällt am Eingang jeder Gegner mit einem Treffer.
 Die Wache am Glockenschacht und die späteren Skelettwachen
@@ -44,8 +44,8 @@ anläuft. Locke ihn ein Stück zurück zur Treppe, damit der Fels dich vor
 dem Schützen verbirgt. Läufst du über die Felsecke hinaus, sehen dich
 beide. Der Dauerangriff lässt einen wartenden Posten in Ruhe. Klicke ihn
 an, um ihn anzugreifen. Erst nach beiden Siegen erholst du dich vor dem
-Magier. Ab dem ersten Alarm bleibt das Tor bis zum Ende des Raumkampfs
-gesperrt. Mit **R** nach einer Niederlage stehen beide wieder am Eingang.
+Magier. Die Ausgänge bleiben während des Raumkampfs gesperrt.
+Das Zaubertor ins Dorf kannst du jederzeit öffnen. Mit **R** nach einer Niederlage stehen beide wieder am Eingang.
 
 ## Das Bestiarium
 
@@ -91,18 +91,16 @@ prüft alle Modelle beim Laufen, Ausholen, Zuschlagen und Fallen.
 
 ## Wiederkehrende Streiftrupps
 
-Ab Generator 11 kann nach einem Sieg wieder Bewegung in die Halle kommen.
-An der Wegscheide, in der Bogenhalle, der Galerie und der Kehre erscheint
-die erste Warnung nach drei Sekunden. In den übrigen freien Räumen und
-nach jedem Kampf hast du zehn Sekunden Zeit, etwa um Beute einzusammeln.
+In den großen Hallen tauchen auf freien Wegen immer wieder neue Gegner
+auf, auch an Orten, die du schon besucht hast. An der Wegscheide, in
+der Bogenhalle, der Galerie und der Kehre kann der erste Trupp nach
+drei Sekunden eintreffen. In den übrigen Räumen und nach einem Sieg
+dauert es fünf Sekunden.
 
-**Streiftrupp naht** und ein oder zwei Kreise mit Ausrufezeichen kündigen
-die Gegner 1,1 Sekunden vorher an. Unterwegs suchen sie zuerst Platz
-seitlich vor dir. Bleibt ein Kreis frei, steigt dort ein Gegner aus dem
-Boden. Er braucht mindestens drei Meter Abstand zu dir und eine freie
-Laufbahn. Versperrst du die Stelle, braucht der nächste Versuch eine
-eigene Warnung. Auf den Nebenpfaden und im Schöpfwerk bleiben die
-Gegner auf trockenem Boden.
+Bis zu sechs Gegner erscheinen ohne Vorwarnung, in den offenen Bezirken
+bis zu acht. Sie brauchen mindestens drei Meter Abstand zu dir und eine
+freie Laufbahn. Türen, Beute und Hindernisse bleiben frei. Auf den
+Nebenpfaden und im Schöpfwerk bleiben die Gegner auf trockenem Boden.
 
 Du kannst kämpfen oder durch eine offene Tür weiterlaufen. Die Verfolger
 bleiben im Raum. Der nächste Trupp wartet, bis der Kampf vorbei ist.
@@ -267,7 +265,7 @@ Bis zu drei bereits alarmierte Nahkämpfer in freier Sicht und höchstens
 gelingt bei Knochenwache, Speerwache, Gratspieß, Hetzer, Grubengnom und
 Steintroll während der Verfolgung, solange sie dich noch nicht erreichen
 können. Ein begonnener Angriff trifft weiterhin die angekündigte Stelle.
-Ohne passenden Verfolger behältst du dein Mana.
+Fehlt ein passender Verfolger, bleibt das Echo bis zu zwei Sekunden für neu eintreffende Gegner aktiv.
 
 Sobald eine Wache das Echo erreicht, spätestens nach **zwei Sekunden**,
 verfolgt sie dich wieder. Jede Wache fällt pro Welle nur einmal darauf
@@ -484,9 +482,7 @@ sobald die Figuren im Bild sind. Die Anzeige wurde bei 1280 × 800,
 1728 × 800 und 1280 × 1280 geprüft.
 
 Der [Szenentest](../tests/test_scene.gd) prüft alle sechs Klickziele am
-Eingang bei 1280 × 800, 720 × 1080 und 960 × 540. Im Metal-Fenster bei
-1440 × 900 und Seed 1873 waren nach 126 Physikschritten 24 Gegner
-in der Vorkrypta. Das entspricht 2,1 Sekunden ab dem ersten Alarm.
+Eingang bei 1280 × 800, 720 × 1080 und 960 × 540. Mit den Verstärkungen zählt die große Vorkrypta 36 Gegner.
 Die [Gruppentests](../tests/test_waves.gd)
 prüfen den Ansturm auch auf den älteren Kartenversionen.
 
@@ -505,7 +501,7 @@ Knöchels sank von 8,5 cm auf unter 1 mm.
 
 Auf der Wegscheide verrät ein Lebensbalken das Nest. Klicke auf den Sockel
 und schlage zweimal zu. Auch Feuerring, Feuerball, Flammenwand und
-Glockenzorn erreichen das Nest. Ab 14 Metern Entfernung schläft es
+Glockenklang erreichen das Nest. Ab 14 Metern Entfernung schläft es
 wieder ein. Bereits geschlüpfte Gegner verfolgen dich weiter.
 
 | Ort | Erkennungszeichen | Gegner |
@@ -516,15 +512,15 @@ wieder ein. Bereits geschlüpfte Gegner verfolgen dich weiter.
 | Glutgießerei | Glutgitter | Hetzer, jede dritte Gruppe mit Magier |
 | Schacht 25–40 | Sarg mit Fangzähnen | Ein Vampir, danach Fledermäuse |
 
-Alle sechs Sekunden melden Bodenzeichen drei bis sechs Ankünfte
-mindestens 1,15 Sekunden vorher an. Blockierte Plätze werden neu
-angekündigt. Der letzte Hieb stoppt die gesamte ausstehende Gruppe.
+Alle sechs Sekunden sucht die Brutstätte freie Plätze für drei bis
+sechs Gegner. Die Gruppe erscheint ohne Vorwarnung. Der letzte Hieb
+auf das Nest stoppt auch die noch ausstehende Gruppe.
 An der Ruine liegt einmalig eine Waffe oder ein großer Heiltrank.
 Bei belegtem Schachtboden bleibt der Fund ausstehend.
 
 Die [Brutprobe](../tests/test_broods.gd) erfasst Auslastung, Angriffe,
 Rückzug, Zaubertor und die gemeinsame Rückkehr von Nest und Fund.
-Sie deckte auch eine zunächst fehlende Auslösung des Glockenzorns
+Sie deckte auch eine zunächst fehlende Auslösung des Glockenklangs
 am letzten Nest auf.
 
 ## Hauptleute und Zwischenbosse
@@ -556,7 +552,7 @@ und die Elitegruppen. Mit den [Angreifern am Tor](ebenen.md#der-ansturm-am-tor)
 sind es 325, 458 und 580.
 
 Im Spieltest mit Klassenwaffe, gehaltener Maustaste, Startfähigkeit,
-Parade und Glockenzorn überstanden Pilger, Eisenwacht und Dornläufer
+Parade und Glockenklang überstanden Pilger, Eisenwacht und Dornläufer
 das erste Eliterudel in der Vorkrypta und auf 06 und 40. Die neun
 Kämpfe dauerten bei 1873 rund 3,4 bis 6,7 Sekunden.
 
@@ -565,15 +561,14 @@ Kämpfe dauerten bei 1873 rund 3,4 bis 6,7 Sekunden.
 In jeder Wegscheide liegen ein bis drei Auslöser. Zum Ausprobieren
 in der Vorkrypta von der Mitte aus durch den westlichen Bogen und
 dann nach Norden gehen. Der erste Auslöser liegt bei (−56, −11).
-Ein Glockenschlag und ein Zeichen mit Countdown geben dir mindestens
-drei Sekunden Vorlauf. Die Pfeile zeigen die anlaufenden Flanken.
+Sobald die ersten Angreifer eintreffen, erscheint das Kampfziel.
 
 | Seed | Ereignis | Ziel |
 | --- | --- | --- |
 | 1873 | Knochenflut | Alle Reihen einschließlich des Hauptmanns bezwingen. Je nach Tiefe bis zu 200 Skelette. |
 | 1874 | Blutmond | Beide Blutgrafen zwischen den Fledermäusen ausschalten. |
 | 1875 | Wilde Jagd | Das Leittier der Zange besiegen. Der Rest flieht. |
-| 1876 | Erwachen der Tiefe | Aus dem schraffierten Streifen treten und den Riesen des Gebiets töten. |
+| 1876 | Erwachen der Tiefe | Den Riesen des Gebiets töten. |
 
 Bei mehr als 34 Metern Abstand, beim Blutmond 62 Metern, oder beim
 Wechsel durch ein äußeres Tor endet die Jagd ohne Prämie. Eine Raute
@@ -582,6 +577,5 @@ liegt einmalig eine geschärfte Waffe am Ausgangspunkt. Ist der Boden
 voll, bleibt der Anspruch erhalten. Die Dorfgeschichte bleibt unberührt.
 
 Die [Invasionsprobe](../tests/test_raids.gd) prüft alle vier Varianten,
-die Meldung vor dem Angriff, Rückzug, Speichern, volle Besetzung und
-die letzte Reihe der großen Flut. Beim ersten Anlauf verhinderte ein
-Rundungsrest die Ankunft am Ende der Vorwarnung.
+den Beginn ohne Vorwarnung, Rückzug, Speichern, volle Besetzung und
+die letzte Reihe der großen Flut.

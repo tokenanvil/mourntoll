@@ -109,7 +109,7 @@ In Räumen mit [Streiftrupps](gegner.md#wiederkehrende-streiftrupps)
 bleiben die Überreste der letzten 32 zerfallenen Skelette liegen.
 
 Gewöhnliche Treffer wirken nur auf Gegenstände mit freier Sicht zum
-Trefferort. Die Welle des [Glockenzorns](faehigkeiten.md#glockenzorn)
+Trefferort. Die Welle des [Glockenklangs](faehigkeiten.md#glockenklang)
 erreicht auch die andere Seite einer Mauer. Schläge an Pfeilern lösen
 Splitter, bei Feuerschalen wirbeln Funken auf. Das Mauerwerk bleibt als
 Deckung erhalten. Im [Szenentest](../tests/test_breakables.gd) werden
@@ -165,11 +165,10 @@ Die [Flammen](../art/flame.gdshader) flackern in zwei übereinander aufsteigende
 Schichten. Ein kühles Licht folgt dem Pilger. In diesem Licht werfen
 nur die Figuren Schatten, damit Mauern neben dem Pilger ihn nicht
 verdunkeln. Mit einem verdeckenden Aufbau
-verschwindet dessen eigenes Licht. Jeder Raum hat ein gerichtetes Licht über der nächsten
-Schwelle. Die Position folgt demselben Ziel wie das sichtbare Glockensignal.
+verschwindet dessen eigenes Licht. Die Beleuchtung hebt keinen Weg zum nächsten Raum hervor.
 Weiche Kontaktschatten folgen der Tritthöhe des Pilgers und der zwölf
 nächsten Gegner im Gewölbe. Auf den Nebenpfaden genügen zwei Gegner.
-Beutel und Laufziele lösen nur die Sichtfreigabe aus. Nach oben gewandte
+Beutel lösen nur die Sichtfreigabe aus. Nach oben gewandte
 Metallkanten fangen mehr vom kühlen Streiflicht ein.
 Ein schmaler Lichtkegel in den großen Hallen hebt beim Ausholen die
 Figur hervor, deren Angriff die Warnung zeigt. Er trifft nur die Ebene

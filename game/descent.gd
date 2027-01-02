@@ -221,8 +221,8 @@ func _enter(index: int, spawn: Vector2, hero: Fighter, previous := NONE) -> void
 	if shaft_story:
 		shaft_waves = null
 		shaft_combat = null
-		if index % 4 == 1:
-			patrol = Patrol.new(floors[depth].loot_seed(index), true)
+		if index % 4 == 1 or (plan.guarded(index) and index != ShaftPlan.LAST):
+			patrol = Patrol.new(floors[depth].loot_seed(index), index % 4 == 1)
 	elif plan.version >= Dungeon.LARGE_ROOMS and index != Dungeon.CHAMBER:
 		var passage := index in [Dungeon.HUB, Dungeon.ARCH, Dungeon.GALLERY, Dungeon.BEND]
 		patrol = Patrol.new(floors[depth].loot_seed(index), passage)
@@ -266,7 +266,8 @@ func _enter(index: int, spawn: Vector2, hero: Fighter, previous := NONE) -> void
 	if index not in visited:
 		visited.append(index)
 	if game.room.reach:
-		patrol = null
+		if finale:
+			patrol = null
 		game.room.reach.discover(game.hero_pos)
 		game.room.rebuild()
 	entered.emit()
@@ -279,7 +280,7 @@ func _clear_magic() -> void:
 
 
 func _setup_wave(formation: Array = []) -> void:
-	_clear_magic()
+	magic.next_group()
 	if shaft_waves:
 		var group: Dictionary = _waves[_wave]
 		if _wave == 0:
@@ -287,7 +288,7 @@ func _setup_wave(formation: Array = []) -> void:
 		var points := shaft_waves.arrivals
 		game.setup(group.kinds, points[0], [] if group.boss else points)
 		if group.boss:
-			# Die vereinzelte Wache nutzt exakt den angekündigten Platz.
+			# Die vereinzelte Wache nutzt exakt den geprüften Platz.
 			game.warden_pos = points[0]
 		shaft_combat.side_used = shaft_story.side_used(shaft_floor()) and (shaft_floor() != 14 or current == ShaftPlan.LAST)
 		shaft_combat.setup(group.elites, group.boss)
@@ -817,12 +818,19 @@ func _discover_corner(wait_for_wave := false) -> void:
 func _start_extra_fight() -> void:
 	_ambush_only = true
 	guardian_bonus = 0
-	_clear_magic()
+	magic.next_group()
 
 
 func _patrol_site(point: Vector2) -> bool:
 	if game.room.hall.floor_height(point) > 0.0:
 		return false
+	if hunt:
+		var road := game.room.reach
+		if road.nest and road.nest.at.distance_to(point) < 2.0:
+			return false
+		for vault in road.secrets:
+			if minf(vault.chest.distance_to(point), vault.grip.distance_to(point)) < 1.5:
+				return false
 	for door in game.room.doors:
 		if game.room.door_point(door).distance_to(point) < 2.0:
 			return false
@@ -834,8 +842,12 @@ func _patrol_site(point: Vector2) -> bool:
 func _advance_patrol(delta: float) -> void:
 	if not patrol or guarded():
 		return
+	if hunt:
+		var road := game.room.reach
+		if not hunt.active.is_empty() or raid.slot >= 0 or road.chain.busy() or (road.nest and road.nest.awake):
+			return
 	# Die Erkundung eines Verstecks und gezielte Interaktionen haben Vorrang.
-	var corner := 0 if game.route.is_empty() else game.room.corner_at(game.route[-1])
+	var corner := 0 if hunt or game.route.is_empty() else game.room.corner_at(game.route[-1])
 	var known: int = floors[depth].corners.get(current, 0)
 	var exploring := corner != 0 and (known & corner) == 0
 	if (exploring or _target or game.container.is_finite() or _destination == INSCRIPTION or _destination >= MILL_DEVICE
@@ -846,7 +858,11 @@ func _advance_patrol(delta: float) -> void:
 	if points.is_empty():
 		return
 	_start_extra_fight()
-	game.start_patrol(_ambushers(), points)
+	var roster := hunt.locals if hunt else _ambushers()
+	var kinds := []
+	for i in points.size():
+		kinds.append(roster[i % roster.size()])
+	game.start_patrol(kinds, points)
 	ambush_started.emit(true)
 
 
@@ -1031,8 +1047,6 @@ func _keep_hits(hits: Array[int], earlier: Array[int]) -> void:
 func cast_spell(id: String, point := Vector2.INF) -> String:
 	if finished():
 		return "Diese Reise ist beendet."
-	if id == "anchor" and (not fighting() or _delay > 0.0):
-		return "Der Reifanker braucht einen laufenden Kampf."
 	var failure := magic.cast(id, game, skills, point)
 	if id == "anchor" and not failure and magic.anchor_remaining() == 0.0:
 		_destination = NONE
@@ -1044,15 +1058,16 @@ func prepare_portal() -> void:
 	# Ein noch anstehender Klick auf einen Ausgang darf nach Rückkehr nicht auslösen.
 	_destination = NONE
 	_target = null
-	if patrol:
+	if patrol and not patrol.active:
 		patrol.rest()
 	game.stop_actions()
 	_clear_magic()
 
 
 func cast(second := false) -> String:
+	var was_guarded := guarded()
 	var failure := skills.use(game, second)
-	if failure.is_empty() and not guarded():
+	if failure.is_empty() and was_guarded and not guarded():
 		_finish_wave()
 	return failure
 

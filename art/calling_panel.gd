@@ -109,7 +109,7 @@ func _card(id: String, x: int) -> void:
 		draw_texture_rect(_portraits[id].get_texture(), Rect2(at - PORTRAIT * 0.5, PORTRAIT), false)
 	_center(Calling.NAMES[id], center, 411, 34, tint, _heading)
 	_center("%d Leben · %s" % [profile.life, HINT[id][0]], center, 442, 17, PAPER)
-	_center("%s   [Q]" % Skills.NAMES[profile.skill], center, 478, 21, GOLD, _serif)
+	_center(Skills.NAMES[profile.skill], center, 478, 21, GOLD, _serif)
 	_center(HINT[id][1], center, 506, 17, PAPER)
 	_center(HINT[id][2], center, 529, 17, PAPER)
 

@@ -6,6 +6,7 @@ signal bag_requested
 signal sound_requested
 signal skills_requested
 signal cast_requested(second: bool)
+signal heal_requested
 signal wrath_requested
 signal calling_requested
 signal pause_requested
@@ -72,6 +73,7 @@ var rejected_wall := Vector2.INF
 var _wrath: Button
 var _calling: Button
 var _pause: ActionButton
+@onready var _heal := Button.new()
 @onready var _read := Button.new()
 @onready var _life := Globe.new("Life")
 @onready var _mana := Globe.new("Mana")
@@ -156,12 +158,23 @@ func _ready() -> void:
 	_sound.pressed.connect(func(): sound_requested.emit())
 	_pause = _control("Pause", "Esc", KEY_SIZE)
 	_pause.pressed.connect(func(): pause_requested.emit())
-	_cast = _control("Cast", "Q", Vector2(54, 46))
+	_cast = _control("Cast", "", Vector2(54, 46))
 	_cast.pressed.connect(cast_requested.emit.bind(false))
-	_second = _control("CastSecond", "W", _cast.size)
+	_second = _control("CastSecond", "", _cast.size)
 	_second.pressed.connect(cast_requested.emit.bind(true))
 	_second.hide()
-	_wrath = _control("Wrath", "[G]   Glockenzorn", Vector2(231, 44))
+	_heal.name = "Heal"
+	_heal.text = "Heilung · %d Mana" % Spells.COST.heal
+	_heal.tooltip_text = "Bis zu %d Leben heilen · Klick oder Leertaste" % Spells.HEAL
+	_heal.accessibility_description = _heal.tooltip_text
+	_heal.size = Vector2(192, 46)
+	Dialog.style_button(_heal)
+	_heal.pressed.connect(heal_requested.emit)
+	add_child(_heal)
+	_wrath = _control("Wrath", "Glockenklang · 2× rechts", Vector2(231, 44))
+	_wrath.add_theme_font_size_override("font_size", 16)
+	_wrath.tooltip_text = "Glockenklang mit einem rechten Doppelklick oder hier per Klick auslösen."
+	_wrath.accessibility_name = _wrath.tooltip_text
 	_wrath.pressed.connect(func(): wrath_requested.emit())
 	_calling = _control("Calling", "", Vector2(111, 46))
 	_calling.add_theme_font_size_override("font_size", 16)
@@ -206,6 +219,7 @@ func _layout() -> void:
 		cursor.x += button.size.x + 7
 	_calling.position = bottom + Vector2(-626, -48)
 	_sound.position = bottom + Vector2(403, -48)
+	_heal.position = _sound.position - Vector2(_heal.size.x + 7, 0)
 	_pause.position = bottom + Vector2(456, -48)
 	_backdrop.queue_redraw()
 	queue_redraw()
@@ -264,7 +278,8 @@ func _show_actions() -> void:
 	var resting := _run != null and _run.arena != null and _run.arena.resting
 	_next_wave.visible = resting
 	_leave.visible = resting
-	_cast.visible = _run != null and _run.guarded()
+	_cast.visible = _run != null and not _run.finished()
+	_heal.visible = _cast.visible
 	var dual := _cast.visible and not _journey.skills.secondary.is_empty()
 	if _second.visible != dual:
 		_second.visible = dual
@@ -319,14 +334,14 @@ func block_controls(blocked: bool, assigning := false, conversation := false) ->
 		action.visible = not blocked
 	_calling.visible = not blocked and not _run
 	if blocked:
-		for action in [_read, _cast, _second, _wrath]:
+		for action in [_read, _cast, _second, _heal, _wrath]:
 			action.hide()
 	elif _journey:
 		_show_actions()
 	_layout()
 	_next_wave.disabled = blocked
 	_leave.disabled = blocked
-	for button in [_bag, _skills, _cast, _second, _wrath, _sound, _pause, _calling, _read]:
+	for button in [_bag, _skills, _cast, _second, _heal, _wrath, _sound, _pause, _calling, _read]:
 		button.focus_mode = FOCUS_NONE if blocked else FOCUS_ALL
 	# Die Leiste liegt zum Belegen über den Dialogen und erhält deren Schatten separat.
 	var tint := Color("b1c1cd") if blocked and not assigning and not conversation else Color.WHITE
@@ -495,10 +510,6 @@ func _draw() -> void:
 		_map()
 		if _run.hunt:
 			_road_warnings()
-		if _run.shaft_waves and not _run.shaft_waves.arrivals.is_empty():
-			_arrival_marks(_run.shaft_waves.arrivals, 1.0 - _run._delay / Descent.ShaftWaves.WARNING)
-		if _run.patrol and not _run.patrol.arrivals.is_empty():
-			_arrival_marks(_run.patrol.arrivals, 1.0 - _run.patrol.remaining / Descent.Patrol.WARNING)
 		if _run.guarded():
 			_enemy()
 		_landmarks()
@@ -651,46 +662,29 @@ func _arena_status() -> void:
 	var arena := _run.arena
 	var p := Vector2(size.x - 156, 42)
 	Tracery.bevel(self, Rect2(size.x - 296, -20, 280, 141), 18, INK, Dialog.BASE, Dialog.EDGE)
-	var text := "%d in Reserve" % _game.reserve if _game.reserve else "Alle Gegner in der Halle"
+	var text := "%d aktiv" % _game.living()
 	if arena.resting:
 		text = "Zeit zum Ausrüsten"
 	elif arena.boss():
 		text = "Schatten des Erzgießers"
 	_text(p, text, 19, PAPER)
-	_text(p + Vector2.DOWN * 27, "Welle %d  ·  Nächster Boss %d" % [arena.wave, arena.next_boss()], 17, GOLD)
+	_text(p + Vector2.DOWN * 27, "Welle %d" % arena.wave, 17, GOLD)
 	var chance := "Bossfund  ·  %d %% selten" % arena.chance(arena.resting)
 	if arena.boss() and not arena.resting:
 		chance = "Jetzt  ·  %d %% selten" % arena.chance()
 	_text(p + Vector2.DOWN * 52, chance, 16, MINT)
-	_arrival_marks(arena.arrivals, 1.0 - arena.remaining / Descent.Arena.WARNING)
-
-
-func _arrival_marks(points: Array[Vector2], progress: float) -> void:
-	for point in points:
-		var center := _screen(point)
-		var radius := maxf(20.0, center.distance_to(_screen(point + Vector2(0.55, -0.55))))
-		var grip := radius * progress
-		for r in [radius, grip]:
-			draw_set_transform(center, 0, Vector2(1, 0.5))
-			draw_arc(Vector2.ZERO, r, 0, TAU, 28, INK, 5, true)
-			draw_arc(Vector2.ZERO, r, 0, TAU, 28, GOLD, 2, true)
-		draw_set_transform(Vector2.ZERO)
-		_text(center + Vector2.DOWN * 6, "!", 18, PAPER)
 
 
 func _invasion(raid: Descent.Raid) -> void:
 	var p := Vector2(size.x * 0.5, 108)
-	var progress := 1.0 - raid.warning / raid.WARNING
 	var title: String = raid.NAMES[raid.kind]
 	var note: String = raid.OBJECTIVES[raid.kind]
-	if raid.warning > 0:
-		note = "Ankunft in %.1f s" % raid.warning
 	var plate := Rect2(p - Vector2(158, 22), Vector2(316, 52))
 	Tracery.bevel(self, plate, 8, INK, Dialog.BASE, Dialog.EDGE)
 	_text(p, title, 19, GOLD)
 	_text(p + Vector2.DOWN * 20, note, 16, PAPER)
 	var badge := p + Vector2(-133, 4)
-	draw_arc(badge, 15, -PI / 2, TAU * progress - PI / 2, 32, GOLD, 2, true)
+	draw_arc(badge, 15, -PI / 2, TAU - PI / 2, 32, GOLD, 2, true)
 	match raid.kind:
 		0:
 			for i in 3:
@@ -705,18 +699,6 @@ func _invasion(raid: Descent.Raid) -> void:
 		3:
 			draw_polyline(PackedVector2Array([badge + Vector2(-9, 6), badge + Vector2(0, -9),
 				badge + Vector2(9, 6)]), PAPER, 3)
-	if raid.warning <= 0:
-		return
-	_arrival_marks(raid.entry, progress)
-	for point in raid.entry:
-		var ray := _screen(point) - _screen(_game.hero_pos)
-		var tip := _screen(_game.hero_pos) + ray.limit_length(120)
-		var step := ray.normalized() * 12
-		draw_polyline(PackedVector2Array([tip - step.orthogonal(), tip - step, tip + step.orthogonal()]), PAPER, 3)
-	if raid.kind == 3:
-		for i in range(-9, 10):
-			var at := raid.start + Vector2.RIGHT * i
-			draw_line(_screen(at - Vector2(0.35, 1.3)), _screen(at + Vector2(0.35, 1.3)), PAPER, 2)
 
 
 func _traps(chain: Descent.Dungeon.Room.Reach.Chain) -> void:
@@ -757,27 +739,28 @@ func _traps(chain: Descent.Dungeon.Room.Reach.Chain) -> void:
 func _road_warnings() -> void:
 	_traps(_game.room.reach.chain)
 	if _run.finale:
+		if _game.warden.hp == 0:
+			return
 		var battle := _run.finale
 		var title := "%s · %d" % [battle.NAMES[battle.mode], battle.wave + 1]
 		var origin := Vector2(size.x * 0.5, 136 if save_failed else 96)
 		_text(origin, title, 19, GOLD)
 		_text(origin + Vector2.DOWN * 22, battle.AIM[battle.mode], 16, PAPER)
-		if battle.timer > 0.32:
-			_arrival_marks([battle.point], 1.0 - battle.timer / battle.WARNING)
 		return
 	for vault in _game.room.reach.secrets:
 		if vault.state == vault.HIDDEN or _game.hero_pos.distance_to(vault.chest) > 14:
 			continue
 		var text: String = ["", "Verriegelt", "Truhe öffnen", "Geborgen"][vault.state]
 		if vault.state == vault.OPEN and _run.hunt.active.has(vault.slot):
-			var count: int = _run.hunt.packs[vault.slot].kinds.size() - _run.hunt.active[vault.slot]
+			var count := 0
 			for enemy in _game.enemies:
 				if enemy.fighter.hp and enemy.pack == vault.slot:
 					count += 1
-			text = "%d Wachen" % count
+			if count > 0:
+				text = "%d Wachen" % count
 		var tag := _screen(vault.chest, 1.6).clamp(Vector2(143, 125), size - Vector2(143, 152))
 		_text(tag, vault.NAMES[vault.kind] + " · " + text, 15, PAPER)
-	if _run.raid.slot >= 0:
+	if _run.raid.slot >= 0 and _run.raid.sent > 0:
 		_invasion(_run.raid)
 	var road := _game.room.reach
 	for foe in _game.enemies:
@@ -789,8 +772,6 @@ func _road_warnings() -> void:
 		var hp := "%s · %d" % [nest.title, nest.hp]
 		_text(p, hp, 16, PAPER)
 		_meter(p + Vector2.DOWN * 7, 114, 4, float(nest.hp) / nest.HEALTH, GOLD)
-		if not nest.points.is_empty():
-			_arrival_marks(nest.points, 1.0 - nest.remaining / nest.WARNING)
 
 
 func _chief(foe: Enemy) -> void:
@@ -875,27 +856,9 @@ func _road_map() -> void:
 	var here := _road_point(center, _game.hero_pos)
 	draw_circle(here, 6, INK)
 	draw_arc(here, 6, 0, TAU, 20, PAPER, 2)
-	if _run.finale:
-		_diamond(_road_point(center, _run.finale.point), 6, GOLD)
-	elif _run.hunt:
-		for i in _run.hunt.packs.size():
-			var pack := _run.hunt.packs[i]
-			if _run.hunt.asleep(i) and pack.role in ["line", "elite"] and road.seen & (1 << road.zone(pack.at)):
-				var mark := _road_point(center, pack.at)
-				if pack.role == "elite":
-					_diamond(mark, 7, GOLD)
-				draw_circle(mark, 3, INK)
-				draw_arc(mark, 3, 0, TAU, 8, PAPER, 1)
 	var status := "Querweg offen" if road.opened else "3 Bezirke öffnen den Querweg"
-	if _run.hunt and _run.guarded():
-		var reserve := _run.hunt.reserves()
-		var raid := _run.raid
-		if _run.finale:
-			reserve = _run.finale.total - _run.finale.sent
-		if raid.slot >= 0:
-			reserve += raid.sites[raid.slot].total - raid.sent
-		var action := "rückt nach" if reserve == 1 else "rücken nach"
-		status = "%d aktiv · %d %s" % [_game.living(), reserve, action]
+	if _run.hunt and _game.warden.hp > 0:
+		status = "%d aktiv" % _game.living()
 	_text(center + Vector2.DOWN * 68, status, 15, PAPER)
 
 
@@ -945,9 +908,7 @@ func _shaft_map() -> void:
 	_chart(center)
 	_text(center + Vector2(0, 60), "Ebene %d von %d" % [_run.shaft_floor(), ShaftBook.FLOORS.size()], 17, PAPER)
 	var hint := ""
-	if _run.shaft_waves and _run._delay > 0.0:
-		hint = "Nachschub · Meide die markierten Zugänge."
-	elif _run.shaft_combat:
+	if _run.shaft_combat and _run._delay <= 0.0:
 		hint = _run.shaft_combat.hint()
 	elif not _run.guarded() and _run.current in Descent.ShaftStory.HALLS:
 		hint = _run.shaft_story.objective(_run.shaft_floor(), _run.current)
@@ -1082,9 +1043,8 @@ func _waves(source: Vector2) -> void:
 
 
 func _landmarks() -> void:
-	if not _run.completed and not _run.arena:
-		var source := _game.warden_pos if _run.current == Dungeon.CHAMBER else _run.threshold(_run.guide())
-		_waves(_game.toll.source if _game.toll and _game.toll.remaining > 0 else source)
+	if _game.toll and _game.toll.remaining > 0:
+		_waves(_game.toll.source)
 	if _game.powder:
 		for i in Encounter.Powder.CASKS:
 			if not _game.powder.spent(i):
@@ -1137,7 +1097,7 @@ func _banner(message: String, width: float, height: float) -> void:
 
 
 func _notice_height() -> float:
-	# Glockenzorn sitzt links neben der zentrierten Leiste, auch im Breitbild.
+	# Glockenklang sitzt links neben der zentrierten Leiste, auch im Breitbild.
 	if _message_width + NOTICE_PADDING <= BAR_WIDTH:
 		return 220
 	# Lange Meldungen stehen oberhalb von Paradefenster und Blutrausch.
@@ -1190,7 +1150,7 @@ func _player() -> void:
 	if _run and _run.finished():
 		return
 	var line := center + Vector2.UP * (184 if _run else 12)
-	if combat:
+	if _run:
 		var energy_at := line - Vector2(351, 2)
 		_skill_status(energy_at)
 		_meter(energy_at + Vector2.DOWN * 10, 230, 4, _journey.skills.energy / Skills.MAX_ENERGY, GOLD)
@@ -1199,19 +1159,14 @@ func _player() -> void:
 			_text(line + Vector2.RIGHT * 74, _second.caption, 14, PAPER)
 		else:
 			_attack_status(line + Vector2.RIGHT * 74)
-		_text(line + Vector2.RIGHT * 312, "[Leertaste]   Heilung · %d Mana" % Spells.COST.heal, 14, MINT)
+		_text(line + Vector2.RIGHT * 312, "Zauber · Rechtsklick", 14, MINT)
 	else:
 		_text(line - Vector2(260, 0), Journey.Calling.NAMES[_journey.inventory.calling], 18, GOLD, _serif)
 		_attack_status(line)
 		_text(line + Vector2.RIGHT * 260, "Zauber · Rechtsklick", 17, PAPER, _serif)
 	if not _run:
 		return
-	# Die Warnung steht dort, wo anschließend der Truppzähler erscheint.
-	# Rechts unten bleibt der Boden für die beiden Markierungen frei.
-	var tip := center + Vector2(460, -237)
-	if _run.patrol and not _run.patrol.arrivals.is_empty():
-		tip = Vector2(center.x, 76 if save_failed else 36)
-	_tips(tip)
+	_tips(center + Vector2(460, -237))
 
 
 func _resource(orb: Globe, title: String, current: int, maximum: int) -> void:
@@ -1222,8 +1177,7 @@ func _resource(orb: Globe, title: String, current: int, maximum: int) -> void:
 
 func _wrath_status(combat: bool) -> void:
 	var wrath := _game.wrath
-	var nest := _game.room.reach and not _run.finale and _game.room.reach.nest and _game.room.reach.nest.hp > 0
-	_wrath.visible = (combat or nest) and wrath.charge == wrath.REQUIRED
+	_wrath.visible = _run != null and not _run.finished() and wrath.charge == wrath.REQUIRED
 	if _game.room.reach and _game.streak:
 		var at := _wrath.position + Vector2(115, -54)
 		# Ein bereits ausgelöster Schlag behält seine Stärke bis zum Ende.
@@ -1236,8 +1190,8 @@ func _wrath_status(combat: bool) -> void:
 		_text(rush.get_center() + Vector2.DOWN * 4, "»  Blutrausch  +%d %%" % _game.rush_bonus(), 17, PAPER)
 		_meter(rush.get_center() + Vector2.DOWN * 13, 217, 3,
 			maxf(0, _game.rush_remaining) / Encounter.RUSH_TIME, GOLD)
-	if combat and wrath.charge > 0 and not _wrath.visible:
-		var label := "Glockenzorn   %d/%d" % [wrath.charge, wrath.REQUIRED]
+	if _run and not _run.finished() and wrath.charge > 0 and not _wrath.visible:
+		var label := "Glockenklang   %d/%d" % [wrath.charge, wrath.REQUIRED]
 		var center := _wrath.position + _wrath.size * 0.5
 		Dialog.inset(self, _wrath.get_rect())
 		_text(center + Vector2.DOWN * 5, label, 17, GOLD)
@@ -1272,8 +1226,7 @@ func _attack_status(at: Vector2) -> void:
 
 func _tips(right: Vector2) -> void:
 	var combat := _run.guarded()
-	var incoming := _run.patrol != null and not _run.patrol.arrivals.is_empty()
-	if not combat and not (incoming or _run.arena or _run.contract or _run.shaft_story):
+	if not combat and not (_run.arena or _run.contract or _run.shaft_story):
 		return
 	var parry := _game.parry_target() if combat else -1
 	if not combat or not _game.alert or parry >= 0 or (_run.patrol and _run.patrol.active):
@@ -1283,9 +1236,6 @@ func _tips(right: Vector2) -> void:
 	if _run.arena and _run.arena.resting:
 		_text(right, "Weiter mit vollem Leben und Kraft", 17, GOLD)
 		_text(right + Vector2.DOWN * 26, "Bis zu +%d Mana" % Descent.Arena.MANA, 17, PAPER)
-	elif incoming:
-		_text(right, "Streiftrupp naht", 19, GOLD)
-		_text(right + Vector2.DOWN * 26, "Meide die markierten Stellen.", 16, PAPER)
 	elif _run.patrol and _run.patrol.active:
 		if parry >= 0:
 			_combat_tip(right, parry)
@@ -1316,23 +1266,22 @@ func _tips(right: Vector2) -> void:
 func _skill_status(at: Vector2) -> void:
 	var skill := _journey.skills
 	var state := skill.readiness(_game)
-	var hint := _action_status(_cast, "Q", skill.active, state)
+	var hint := _action_status(_cast, skill.active, state)
 	var ink := MINT if state == State.READY else GOLD
 	if skill.secondary:
 		var second := skill.readiness(_game, true)
-		_action_status(_second, "W", skill.secondary, second)
+		_action_status(_second, skill.secondary, second)
 		if second == State.READY and state != State.READY:
-			hint = "W bereit"
+			hint = "Platz 2 bereit"
 			ink = MINT
 	if skill.mark_time() > 0:
 		var next: String = Skills.SPECIALIZATIONS[skill.specialization].next
-		var key := "Q" if skill.active == next else ("W" if skill.secondary == next else "")
-		hint = ("%s %s · %.1f s" % [key, Skills.NAMES[next], ceilf(skill.mark_time() * 10) / 10]).replace(".", ",")
+		hint = ("%s · %.1f s" % [Skills.NAMES[next], ceilf(skill.mark_time() * 10) / 10]).replace(".", ",")
 		ink = MINT
 	_text(at, "%d Kraft   ·   %s" % [int(skill.energy), hint], 16, ink)
 
 
-func _action_status(button: ActionButton, key: String, id: String, state: State) -> String:
+func _action_status(button: ActionButton, id: String, state: State) -> String:
 	var skill := _journey.skills
 	var cost: int = Skills.ACTIONS[id].cost
 	var fill := 1.0 - skill.cooldown / Skills.WAIT if state == State.COOLDOWN else minf(1.0, skill.energy / cost)
@@ -1360,12 +1309,12 @@ func _action_status(button: ActionButton, key: String, id: String, state: State)
 		detail = hint.trim_prefix("Noch ")
 	elif state == State.ENERGY:
 		detail = "−%d" % (cost - int(skill.energy))
-	var caption := "[%s] %s · %s" % [key, Skills.NAMES[id], detail]
+	var caption := "%s · %s" % [Skills.NAMES[id], detail]
 	var lines := PackedStringArray([Skills.NAMES[id] + " · " + Skills.details(id), Skills.effect(id)])
 	var weapon: Loot = _journey.inventory.equipped.get(Loot.WEAPON)
 	if weapon and Loot.TRAITS.get(_game.hero.weapon_affix, {}).get("skill", "") == id:
 		lines.append(weapon.effect())
-	lines.append(hint + " · Klick oder " + key + " · Übersicht [K]")
+	lines.append(hint + " · Zum Einsetzen anklicken · Übersicht [K]")
 	button.caption = caption
 	button.tooltip_text = "\n".join(lines)
 	button.accessibility_name = caption + "\n" + button.tooltip_text
@@ -1490,7 +1439,7 @@ func _combat_tip(right: Vector2, index: int) -> void:
 		return
 	if not _game.alert:
 		_text(right, "Gegner zum Angriff anklicken", 18, PAPER)
-		_text(right + Vector2(0, 26), "Boden zum Ausweichen · [F] Parade", 17, PAPER)
+		_text(right + Vector2(0, 26), "Parade · Mausrad drücken oder [F]", 17, PAPER)
 
 
 func _escape_hint(foe: Enemy) -> String:
@@ -1670,14 +1619,11 @@ func _horde() -> void:
 	if _offscreen(body):
 		_distant_enemies[_game.target_index] = panel
 		_arrow(panel, body, GOLD)
-	if _run.arena:
-		count += _game.reserve
 	var title := "Verlieshorde" if _game.enemies[0].kind.begins_with("skeleton") else "Ansturm"
 	if _run.finale:
-		count += _run.finale.total - _run.finale.sent
 		title = "Ansturm"
 	elif _run.shaft_waves:
-		title = "Gruppe %d/%d" % [_run._wave + 1, _run.shaft_waves.groups.size()]
+		title = "Gruppe %d" % (_run._wave + 1)
 	if _game.ambushed:
 		title = "Hinterhalt"
 	elif _run.patrol and _run.patrol.active:
@@ -1750,8 +1696,6 @@ func _enemy_name(foe: Enemy) -> String:
 
 func _enemy() -> void:
 	if _game.warden.hp == 0:
-		if _run.arena and _game.reserve > 0:
-			_text(Vector2(size.x * 0.5, 58), "Nachschub  ·  %d übrig" % _game.reserve, 21, GOLD)
 		return
 	if _game.squad:
 		_squad()
@@ -1863,7 +1807,7 @@ func _meter(center: Vector2, width: float, height: float, fraction: float, color
 
 
 func defeat() -> void:
-	for control in [_bag, _sound, _skills, _cast, _second, _wrath, _pause, _read]:
+	for control in [_bag, _sound, _skills, _cast, _second, _heal, _wrath, _pause, _read]:
 		control.hide()
 	block_controls(true)
 	_button.show()

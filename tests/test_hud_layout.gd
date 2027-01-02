@@ -92,7 +92,7 @@ func run(check: Callable) -> void:
 		check.call(hud.lines.has("Mana") and hud.lines.has("100 / 100"),
 			"Mana und Maximalwert sind auch im Kampf sichtbar")
 		var cast: Button = hud.get_node("Cast")
-		check.call(cast.visible and cast.text == "Q" and cast.caption.contains(trip.skills.title())
+		check.call(cast.visible and cast.text.is_empty() and cast.caption.contains(trip.skills.title())
 			and hud.lines.has(cast.caption), "Aktive Fähigkeit bleibt über der Tastenreihe lesbar")
 		var score := hud.lines[hud._score(trip.run.game.warden)]
 		check.call(score.end.y < cast.position.y,
@@ -131,10 +131,10 @@ func _notice_space(hud: Probe, viewport: SubViewport, camera: Camera3D, check: C
 		await hud.get_tree().process_frame
 		await hud.get_tree().process_frame
 		var notice := hud.lines[message].grow_individual(29, 6, 29, 6)
-		check.call(not notice.intersects(hud.lines["[Leertaste]   Heilung · 18 Mana"]),
-			"Auch der Rahmen eines langen Hinweises lässt die Heilanweisung frei")
+		check.call(not notice.intersects(hud.lines["Zauber · Rechtsklick"]),
+			"Auch der Rahmen eines langen Hinweises lässt den Zauberhinweis frei")
 		check.call(hud._wrath.visible and not notice.intersects(hud._wrath.get_rect()),
-			"Auch im breiten Fenster bleibt Glockenzorn neben langen Hinweisen frei")
+			"Auch im breiten Fenster bleibt der Glockenklang neben langen Hinweisen frei")
 		check.call(hud._playfield_bottom() < notice.position.y,
 			"Gegneranzeigen halten Abstand zum oberen Beschlag der Meldung")
 	hud._notice_until = 0
@@ -279,7 +279,7 @@ func _patrol(hud: Probe, viewport: SubViewport, camera: Camera3D, check: Callabl
 	var run := trip.run
 	run.restore(Dungeon.HUB, [Dungeon.ENTRY], false, 100)
 	run.travel(Dungeon.EXIT)
-	for i in 200:
+	for i in 165:
 		run.advance(1.0 / 60)
 	var hero := run.game.hero_pos
 	camera.position = Duel.VAULT_OFFSET + Vector3(hero.x, 0.5, hero.y)
@@ -292,14 +292,8 @@ func _patrol(hud: Probe, viewport: SubViewport, camera: Camera3D, check: Callabl
 		hud.queue_redraw()
 		await viewport.get_tree().process_frame
 		await viewport.get_tree().process_frame
-		var title := "Streiftrupp naht"
-		check.call(hud.lines.has(title) and hud.lines[title].end.y < 120 and hud.lines.has("!")
-			and hud.lines.has("Meide die markierten Stellen."),
-			"Text oberhalb des Laufwegs und Ausrufezeichen auf dem Boden bei %s" % extent)
-		for point in run.patrol.arrivals:
-			var mark := hud._screen(point)
-			check.call(not hud._targets.values().any(func(rect: Rect2): return rect.has_point(mark)),
-				"Keine Klickfläche über der Markierung bei %s" % extent)
+		check.call(not hud.lines.has("Streiftrupp naht") and not hud.lines.has("Meide die markierten Stellen.")
+			and not hud.lines.has("!") and not run.guarded(), "Freier Boden vor der Ankunft bei %s" % extent)
 	for i in 54:
 		run.advance(1.0 / 60)
 	hud.lines.clear()
@@ -308,7 +302,7 @@ func _patrol(hud: Probe, viewport: SubViewport, camera: Camera3D, check: Callabl
 	await viewport.get_tree().process_frame
 	check.call(hud.lines.has("Die Ausgänge bleiben offen.")
 		and hud.target_at(hud._screen(run.threshold(Dungeon.EXIT))) == Dungeon.EXIT
-		and not hud.lines.has("Streiftrupp naht"), "Nach der Warnung bleibt die Tür zum Schacht wählbar")
+		and not hud.lines.has("Streiftrupp naht"), "Auch mit Streiftrupp bleibt die Tür zum Schacht wählbar")
 	camera.position = saved
 
 
@@ -383,8 +377,8 @@ func _gate(hud: Probe, viewport: SubViewport, camera: Camera3D, check: Callable)
 	hud.queue_redraw()
 	await viewport.get_tree().process_frame
 	await viewport.get_tree().process_frame
-	check.call(hud.lines.has("1 aktiv · 1 rückt nach") and hud.lines.has("Ansturm   ·   2 übrig"),
-		"Die Gesamtzahl enthält auch den letzten Nachrücker")
+	check.call(hud.lines.has("1 aktiv") and hud.lines.has("Ansturm   ·   1 übrig"),
+		"Der Zähler verrät keine noch ausstehenden Gegner")
 
 
 func _pair(hud: Probe, game: Duel.Encounter, viewport: SubViewport, camera: Camera3D,
@@ -569,7 +563,7 @@ func _readiness(hud: Probe, viewport: SubViewport, camera: Camera3D, check: Call
 		var frame := hud.get_node("Cast")
 		skill.energy = 0
 		for state in skill.State.values():
-			hud._action_status(frame, "Q", id, state)
+			hud._action_status(frame, id, state)
 			var width := hud.Dialog.BODY.get_string_size(frame.caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
 			check.call(width <= 180, "Name und Hinweis passen zwischen die Beschläge · " + frame.caption)
 
@@ -584,7 +578,7 @@ func _status(hud: Probe, viewport: SubViewport, check: Callable, caption: String
 		"Passender Hinweis über der Leiste für „%s“" % caption)
 	if cast.visible and hud.lines.has(caption):
 		check.call(hud.lines.has(cast.caption) and hud.lines[caption].end.x < hud.lines[cast.caption].position.x,
-			"Die Anzeige für Q hat neben „%s“ Platz" % caption)
+			"Die erste Fähigkeit hat neben „%s“ Platz" % caption)
 
 
 func _keyboard(hud: Probe, pause: Button, root: Viewport, check: Callable) -> void:

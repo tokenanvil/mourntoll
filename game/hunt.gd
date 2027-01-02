@@ -21,7 +21,7 @@ var active: Dictionary = {}
 var room: Room
 var _delay := 0.0
 var _offset := 0
-var _fresh := true
+var locals: Array
 
 
 func _init(site: Room) -> void:
@@ -37,6 +37,7 @@ func _init(site: Room) -> void:
 		kinds = Waves.GUARDS[level - 1]
 		if level == 6:
 			kinds = ["giant_rat", "giant_rat", "gnome"]
+	locals = kinds
 	for i in 10:
 		var point := road.centers[i % 6]
 		if i >= 6:
@@ -141,7 +142,7 @@ func advance(run, delta: float) -> void:
 		return
 	_delay = 0.35
 	var free := mini(6, game.active_limit - game.living())
-	var fresh := _fresh
+	var fresh: bool = not run._ambush_only
 	var added := 0
 	# Reihum nachfüllen. Eine blockierte Flanke hält die übrigen nicht auf.
 	for turn in 6:
@@ -153,10 +154,9 @@ func advance(run, delta: float) -> void:
 			if not at.is_finite():
 				continue
 			var kind: String = packs[i].kinds[cursor]
-			if _fresh:
+			if not run._ambush_only:
 				run._start_extra_fight()
 				game.start_patrol([kind], [at])
-				_fresh = false
 			else:
 				game._add_enemy(kind, at, true)
 				if game.warden.hp == 0:
@@ -215,11 +215,10 @@ func _pay(run) -> void:
 
 func summon(run, kinds: Array, points: Array[Vector2], wave: int) -> void:
 	var game: Encounter = run.game
-	var fresh := _fresh
+	var fresh: bool = not run._ambush_only
 	if fresh:
 		run._start_extra_fight()
 		game.start_patrol(kinds, points)
-		_fresh = false
 	else:
 		for i in kinds.size():
 			game._add_enemy(kinds[i], points[i], true)
@@ -242,7 +241,6 @@ func finish(run) -> void:
 			room.reach.cleared |= 1 << i
 	active.clear()
 	_pay(run)
-	_fresh = true
 	_delay = 0
 	if not reward:
 		return

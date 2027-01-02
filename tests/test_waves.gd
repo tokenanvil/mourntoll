@@ -105,7 +105,7 @@ func _horde(check: Callable) -> void:
 			positions.append(foe.pos)
 		run.advance(1.0)
 		check.call(positions.size() == 6 and not game.alert, "Sechs Skelette warten am Eingang")
-		check.call(game.reserve == (18 if game.room.hall else 0), "Nur in der großen Halle rücken 18 nach")
+		check.call(game.reserve == (30 if game.room.hall else 0), "In der großen Halle rücken 30 Gegner nach")
 		_charge(run, positions, check)
 
 
@@ -142,8 +142,8 @@ func _charge(run: Descent, positions: Array[Vector2], check: Callable) -> void:
 	check.call(not reversal, "Die hintere Reihe pendelt bei blockiertem Weg nicht hin und her")
 	if game.room.hall:
 		var living := game.enemies.filter(func(e): return e.fighter.hp > 0)
-		check.call(game.enemies.size() == 24 and game.reserve == 0,
-			"Der vollständige Ansturm umfasst 24 Gegner einschließlich besiegter Wachen")
+		check.call(game.enemies.size() == 36 and game.reserve == 0,
+			"Der vollständige Ansturm umfasst 36 Gegner einschließlich besiegter Wachen")
 		check.call(living.all(func(e): return not game.room.path(game.hero_pos, e.pos).is_empty()),
 			"Alle Nachzügler erreichen den Pilger")
 	check.call(warnings == 1 and closest >= 0.8, "Ansturm mit Abstand und einer Warnung zugleich")
@@ -203,7 +203,7 @@ func _room(run: Descent, waves: Array, check: Callable) -> void:
 			var won := Pilgrim.fight(run)
 			var regular := game.enemies.filter(func(foe): return not foe.from_corner)
 			check.call(won and regular.size() == 31 and game.reserve == 0,
-				"Auch nach tödlichem Q erscheinen und kämpfen alle 30 Begleiter")
+				"Auch nach tödlichem Wuchtstoß erscheinen und kämpfen alle 30 Begleiter")
 		if run.guarded():
 			check.call(run.inventory.gold == gold and not run.travel(Dungeon.HUB),
 				"Keine Prämie oder offene Tür zwischen den Wellen")
@@ -374,8 +374,12 @@ func _scene(check: Callable) -> void:
 	for tick in 62:
 		scene._physics_process(Pilgrim.STEP)
 	check.call(scene.warden.kind == "lancer" and scene.game.hero.hp == 10
-		and scene.descent.fighting() and not scene.journey.portal().is_empty(),
-		"Keine Heilung und kein Tor nach dem ersten Sieg, während der Gratspieß weiter wartet")
+		and scene.descent.fighting(), "Keine Heilung nach dem ersten Sieg, während der Gratspieß weiter wartet")
+	scene._portal()
+	check.call(scene.in_village() and scene.journey.visiting
+		and FileAccess.get_file_as_string(scene.store.path) == saved, "Das Tor erhält den sicheren Stand im Kampf")
+	scene._portal()
+	check.call(scene.warden.kind == "lancer" and scene.game.hero.hp == 10, "Die Wache wartet bei der Rückkehr")
 	scene._save()
 	check.call(not saved.is_empty() and FileAccess.get_file_as_string(scene.store.path) == saved,
 		"Keine Teilsiege im Spielstand")
@@ -426,7 +430,7 @@ func _pour(check: Callable) -> void:
 	game.wrath.charge = 8
 	game.ring()
 	run.advance(0.5)
-	check.call(channel.ready and run.pull_lever(), "Glockenzorn verbraucht den Hebel nicht")
+	check.call(channel.ready and run.pull_lever(), "Glockenklang verbraucht den Hebel nicht")
 	run.move_to(Dungeon.START)
 	run.advance(0.7)
 	check.call(channel.ready, "Ein anderer Laufbefehl bricht den Gang zum Hebel ab")
@@ -838,7 +842,7 @@ func _arrivals(check: Callable) -> void:
 	var announced := arena.arrivals.duplicate()
 	check.call(not announced.is_empty() and not trip.leave_arena(true), "Ankündigung während der laufenden Welle")
 	run.advance(0.89)
-	check.call(game.reserve == reserve, "Ohne Ablauf der Warnung keine Verstärkung")
+	check.call(game.reserve == reserve, "Keine Verstärkung vor Ablauf der Wartezeit")
 	game.hero_pos = announced[0]
 	run.advance(0.02)
 	var safe := true

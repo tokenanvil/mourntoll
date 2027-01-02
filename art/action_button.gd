@@ -82,7 +82,7 @@ func _draw() -> void:
 				Vector2(4, -4), Vector2(5, 1), Vector2(8, 5), Vector2(-8, 5)])
 			draw_circle(Vector2(0, 8), 1.8, Dialog.MINT)
 		&"Cast", &"CastSecond":
-			draw_set_transform(Vector2(31, 24))
+			draw_set_transform(size * 0.5)
 			var tint := Dialog.MINT if _ready_to_cast else GOLD
 			draw_circle(Vector2.ZERO, 19, Dialog.BASE)
 			draw_arc(Vector2.ZERO, 17, -PI / 2, TAU - PI / 2, 36, Dialog.EDGE, 2.5, true)
@@ -118,10 +118,10 @@ func _emblem() -> void:
 			draw_colored_polygon(PackedVector2Array([Vector2(0, -11), Vector2(6, 0), Vector2(-6, 0)]), GOLD)
 			draw_arc(Vector2(0, 3), 4, 1.7, PI, 12, Dialog.BASE, 2, true)
 		"judgment":
-			draw_set_transform(Vector2(31, 24), 0.61)
+			draw_set_transform(size * 0.5, 0.61)
 			draw_rect(Rect2(-10, -9, 20, 8), GOLD)
 			draw_rect(Rect2(-2, -1, 4, 13), GOLD)
-			draw_set_transform(Vector2(31, 24))
+			draw_set_transform(size * 0.5)
 		"bastion":
 			_line([Vector2(-9, -8), Vector2(0, -10), Vector2(9, -8), Vector2(7, 4),
 				Vector2(0, 11), Vector2(-7, 4), Vector2(-9, -8)])

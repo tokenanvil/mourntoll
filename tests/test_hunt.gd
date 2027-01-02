@@ -54,6 +54,23 @@ func run(check: Callable) -> void:
 	_load_test(check)
 	_approach(check)
 	_returning_packs(check)
+	_overlap(check)
+
+
+func _overlap(check: Callable) -> void:
+	var run := Descent.new(1873)
+	run.restore(Dungeon.HUB, [Dungeon.ENTRY, Dungeon.HUB], false, 90)
+	var game := run.game
+	var road := game.room.reach
+	game.hero_pos = road.centers[0]
+	road.cleared = 1
+	run.advance(3.1)
+	var first := game.enemies[0]
+	check.call(run.patrol.active and game.living() == 8, "Ein Trupp im schon geräumten Bezirk")
+	game.hero_pos = road.centers[1]
+	run.advance(0.01)
+	check.call(first in game.enemies and game.living() > 8 and game.living() <= game.active_limit
+		and run.hunt.active.has(1), "Das nächste Revier ergänzt den Trupp und erhält die bisherigen Ziele")
 
 
 func _returning_packs(check: Callable) -> void:

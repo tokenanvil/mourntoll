@@ -247,7 +247,7 @@ static func _book(run: Descent) -> String:
 
 
 static func room_title(run: Descent) -> String:
-	if run.arena or run.finished() or run.guarded() or (run.patrol and not run.patrol.arrivals.is_empty()):
+	if run.arena or run.finished() or run.guarded():
 		return ""
 	if run.shaft_story:
 		return "Zweiter Schacht"

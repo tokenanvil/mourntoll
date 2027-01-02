@@ -118,7 +118,7 @@ func _choose(id: String, second: bool) -> void:
 func _refresh() -> void:
 	var order: Array[Button] = [_back]
 	for second in [false, true]:
-		var key := "W" if second else "Q"
+		var slot := "Platz 2" if second else "Platz 1"
 		var current := _skills.secondary if second else _skills.active
 		for id in _choices:
 			var button := _seconds[id] if second else _choices[id]
@@ -130,10 +130,11 @@ func _refresh() -> void:
 			if button.disabled:
 				button.text = "Stufe %d" % maxi(Skills.ACTIONS[id].level, 2 if second else 1)
 			else:
-				button.text = key + " aktiv" if current == id else "Auf " + key
+				button.text = "Aktiv" if current == id else slot
 				order.append(button)
+			var action := slot + " aktiv" if current == id else button.text
 			button.accessibility_name = "%s. %s %s. %s" % [
-				Skills.NAMES[id], Skills.effect(id), Skills.details(id), button.text]
+				Skills.NAMES[id], Skills.effect(id), Skills.details(id), action]
 	for button in [_specialize, _spells]:
 		button.visible = _trip != null
 		if button.visible:
@@ -152,7 +153,7 @@ func _draw() -> void:
 	var progress := "Höchste Stufe" if _skills.xp == Skills.MAX_XP else (
 		"%d / %d EP" % [_skills.xp, rank * Skills.XP_STEP])
 	_text(281, 70, "%s   ·   Stufe %d" % [Skills.Calling.NAMES[_skills.calling], rank], 18, PAPER)
-	_text(44, 136, "Belege Q und W. Wählst du die andere aktive Fähigkeit, tauschen die Plätze.", 18, PAPER)
+	_text(44, 136, "Wähle für jeden Platz eine Fähigkeit. Aktive Fähigkeiten tauschen die Plätze.", 18, PAPER)
 	_text(853, 136, progress, 18, GOLD)
 	for id in _choices:
 		if _choices[id].visible:

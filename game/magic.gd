@@ -35,6 +35,8 @@ class Effect:
 	var paths: Array[PackedVector2Array] = []
 	var struck: Array[int] = []
 	var followers: Array[Enemy] = []
+	var waiting := false
+	var fading := false
 	var step := 0
 	var ticks := 0
 	var steam := false
@@ -65,6 +67,8 @@ func anchor_remaining() -> float:
 func end_wave() -> void:
 	# Flammen und Geschosse dürfen noch ausklingen, Ziele dieser Welle verfallen.
 	frost.clear()
+	for spell in active:
+		spell.fading = true
 	var index := active.find_custom(func(spell): return spell.id == "lure")
 	if index >= 0:
 		_update_lure(active[index], true)
@@ -72,6 +76,14 @@ func end_wave() -> void:
 	var anchor := _anchor()
 	if anchor:
 		active.erase(anchor)
+
+
+func next_group() -> void:
+	# Ein während der Pause gewirkter Zauber behält seine Restzeit.
+	hits.clear()
+	active = active.filter(func(spell): return not spell.fading)
+	for spell in active:
+		spell.struck.clear()
 
 
 func unavailable(id: String, game: Encounter, skills: Skills) -> String:
@@ -89,15 +101,10 @@ func unavailable(id: String, game: Encounter, skills: Skills) -> String:
 		return "Dieser Zauber ist hier nicht verfügbar."
 	if active.any(func(spell): return spell.id == id):
 		return "Dieser Zauber wirkt noch."
-	var nest := game.room.reach and game.room.reach.nest and game.room.reach.nest.hp > 0
-	if id != "heal" and game.finished() and not (nest and id in ["ring", "wall", "fireball"]):
-		return "Kein Gegner in diesem Raum."
 	return ""
 
 
 static func _recall_error(game: Encounter, point: Vector2) -> String:
-	if game.finished():
-		return "Der Reifanker braucht einen laufenden Kampf."
 	if game.hero_pos.distance_to(point) > ANCHOR_REACH:
 		return "Reifanker außer Reichweite · höchstens %d m" % ANCHOR_REACH
 	if not game.room.can_step(game.hero_pos, point):
@@ -158,9 +165,9 @@ func cast(id: String, game: Encounter, skills: Skills, point := Vector2.INF) -> 
 		game.hero.hp = mini(game.hero.max_hp, game.hero.hp + Spells.HEAL)
 		spell.duration = 0.8
 	elif id == "lure":
+		spell.duration = 2.0
 		_lure(spell, game)
-		if spell.followers.is_empty():
-			return "Kein laufender Nahkämpfer in Sichtweite."
+		spell.waiting = spell.followers.is_empty()
 	else:
 		if id in ["fireball", "wall"]:
 			var aimed := id == "wall" and point != Vector2.INF
@@ -173,6 +180,12 @@ func cast(id: String, game: Encounter, skills: Skills, point := Vector2.INF) -> 
 				var nest := game.room.reach.nest
 				if nest.hp and game.hero_pos.distance_to(nest.at) <= REACH and game.room.clear(game.hero_pos, nest.at):
 					target = nest.at
+			if id == "fireball" and not target.is_finite() and point.is_finite():
+				target = Room.Bridge.flat(game.hero_pos).move_toward(Room.Bridge.flat(point), REACH)
+				if Room.Bridge.upper(point):
+					target += Room.Bridge.SHIFT
+				if not game.room.clear(game.hero_pos, target):
+					return "Ziel hinter Deckung"
 			if not target.is_finite():
 				return "Kein freies Ziel in %d m Reichweite." % REACH
 			spell.axis = direction(spell.origin, target)
@@ -190,7 +203,8 @@ func cast(id: String, game: Encounter, skills: Skills, point := Vector2.INF) -> 
 			frost.begin(skills)
 			spell.duration = FROST_TIME + 0.4
 			_branch(spell, game)
-		game.alert_group()
+		if game.warden.hp > 0:
+			game.alert_group()
 	skills.mana -= Spells.COST[id]
 	active.append(spell)
 	return ""
@@ -209,12 +223,11 @@ func _lure(spell: Effect, game: Encounter) -> void:
 		var left := spell.center.distance_squared_to(game.enemies[a].pos)
 		var right := spell.center.distance_squared_to(game.enemies[b].pos)
 		return a < b if left == right else left < right)
-	spell.duration = 2.0
 	for index in candidates.slice(0, LURE_LIMIT):
 		var foe := game.enemies[index]
 		foe.deceived = true
 		foe.echo = spell.center
-		foe.echo_remaining = spell.duration
+		foe.echo_remaining = spell.duration - spell.age
 		spell.followers.append(foe)
 
 
@@ -269,8 +282,11 @@ func advance(delta: float, game: Encounter) -> void:
 			"ring", "wall": _burn(spell, game)
 			"frost": _freeze(spell, game)
 			"lure":
+				if spell.waiting and spell.age < spell.duration:
+					_lure(spell, game)
+					spell.waiting = spell.followers.is_empty()
 				_update_lure(spell, is_equal_approx(spell.age, spell.duration))
-				if spell.followers.is_empty():
+				if not spell.waiting and spell.followers.is_empty():
 					spell.age = spell.duration
 			"anchor":
 				if is_zero_approx(spell.duration - spell.age):
@@ -292,7 +308,7 @@ func _fireball(spell: Effect, game: Encounter) -> void:
 		var foe := game.enemies[i]
 		if foe.fighter.hp <= 0:
 			continue
-		var hit := Geometry2D.get_closest_point_to_segment(foe.pos, spell.center, next)
+		var hit := next if spell.center == next else Geometry2D.get_closest_point_to_segment(foe.pos, spell.center, next)
 		if hit.distance_to(foe.pos) <= 0.5 and spell.center.distance_to(hit) < nearest:
 			if game.room.clear(hit, foe.pos):
 				nearest = spell.center.distance_to(hit)

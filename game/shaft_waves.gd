@@ -88,7 +88,7 @@ func _init(number: int, index: int, value := 0) -> void:
 	elif number == 40:
 		var pair := [8, 1, 9]
 		_front(kinds, elites, [pair[section], 10, pair[(section + 1) % 3]])
-	# Zwei Plätze der ersten Gruppe. Eliten, Gesänge und die markierten
+	# Zwei Plätze der ersten Gruppe. Eliten, Gesänge und die
 	# Folgewellen behalten ihre jeweiligen Rollen und Positionen.
 	var added := 0
 	for i in range(mini(6, count) - 1, -1, -1):

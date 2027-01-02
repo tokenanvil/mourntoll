@@ -55,7 +55,7 @@ func _halls(check: Callable) -> void:
 							and not run.game.room.path(foe.pos, run.game.hero_pos).is_empty(),
 							"Freier, erreichbarer Platz ohne Vorzeichen oder Soforttreffer für " + foe.kind)
 				start = run.game.enemies.size()
-			check.call(count == (15 if depth == 0 else 20), "Große gemischte Gruppe auf Ebene %d" % (depth + 1))
+			check.call(count == (25 if depth == 0 else 20), "Große gemischte Gruppe auf Ebene %d" % (depth + 1))
 		check.call(seen.size() == 20, "Alle zwanzig Arten sind im normalen Abstieg erreichbar")
 
 
@@ -70,8 +70,8 @@ func _early_clear(check: Callable) -> void:
 		"Ein früher Rundumschlag überspringt die laufende Verstärkung nicht")
 	run.advance(0.2)
 	check.call(game.warden.hp > 0 and game.enemies[game.target_index].creature
-		and game.enemies.size() + game.reserve == 24, "Das erste Rudel übernimmt den freien Zielplatz")
-	check.call(Pilgrim.fight(run) and game.enemies.size() == 24 and run.ground().size() == 1,
+		and game.enemies.size() + game.reserve == 36, "Das erste Rudel übernimmt den freien Zielplatz")
+	check.call(Pilgrim.fight(run) and game.enemies.size() == 36 and run.ground().size() == 1,
 		"Der letzte Nachzügler gibt genau eine Raumprämie frei")
 
 

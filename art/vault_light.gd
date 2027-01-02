@@ -11,7 +11,6 @@ const FIRE_POWER := [0.73, 0.59, 0.46]
 const LAMP_POWER := [0.57, 0.46, 0.37]
 const LAMP_TINT := [Color("ffcd88"), Color("a8dcf3"), Color("dbbb9e")]
 const WELL_TINT := [Color("ffcf93"), Color("99dfec"), Color("e6ad88")]
-const GUIDE := [Color("e7daba"), Color("b8e4ed"), Color("b6cadb")]
 const MOONSTEEL := [Color("14202f"), Color("506f84"), Color("a2bdcd")]
 const BONE_ASH := [Color("1d1d1f"), Color("726e66"), Color("bfb8a9")]
 const VIOLET := [Color("1d172a"), Color("645d83"), Color("aaaecf")]
@@ -30,8 +29,6 @@ var fire_power := 1.0
 var lamp_power := 1.0
 var lamp_tint := Color("ffaa5c")
 var well_tint := Color("ffcc87")
-var guide_tint := Color("ffdbaa")
-var guide_energy := 21.0
 var spread := 1.0
 var bounce := Vector3(0.089, 0.137, 0.22)
 var curve: Array = []
@@ -106,8 +103,6 @@ func _init(depth: int, floor_no: int, preserve: bool) -> void:
 	lamp_power = LAMP_POWER[site] * scale
 	lamp_tint = LAMP_TINT[site]
 	well_tint = WELL_TINT[site]
-	guide_tint = GUIDE[site]
-	guide_energy *= [0.85, 0.72, 0.62][site] * scale
 	spread = fire_range / 4.25
 	if floor_no == 39:
 		lamp_power = 0.0
@@ -119,7 +114,6 @@ func _init(depth: int, floor_no: int, preserve: bool) -> void:
 		curve = palette(floor_no)
 		lamp_tint = curve[2]
 		well_tint = curve[2]
-		guide_tint = curve[2]
 
 
 func dress(surface: ShaderMaterial) -> void:

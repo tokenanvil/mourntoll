@@ -41,9 +41,11 @@ func _trial(kind: int, flee: bool, check: Callable) -> void:
 	var start := run.ground().size()
 	game.hero_pos = data.at
 	game.hero.health_floor = 1
+	var notices := []
+	raid.notice.connect(func(message): notices.append(message))
 	run.advance(0.01)
 	run.advance(0)
-	check.call(raid.slot == 0 and raid.warning >= 3, "Warnung bleibt in Pause stehen")
+	check.call(raid.slot == 0 and notices.is_empty(), "Kein Hinweis vor dem Erscheinen")
 	run.advance(2.9)
 	check.call(game.living() == 0, "Drei Sekunden Vorlauf")
 	game.active_limit = 0

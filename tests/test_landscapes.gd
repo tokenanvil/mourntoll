@@ -395,11 +395,10 @@ func _weir(scene: Duel, bank: String, check: Callable) -> void:
 		check.call(false, "E öffnet das Wehr nach dem Abbruch erneut")
 		return
 	var model: Room = panel._preview[bank]
-	var guide := scene.get_node("Crypt/Guide")
 	panel._choices[bank].pressed.emit()
 	panel._confirm.pressed.emit()
-	check.call(scene.sound._source == run.threshold(Dungeon.EXIT) and scene.get_node("Crypt/Guide") == guide,
-		"Läuten und Licht weisen weiter zum Maschinenraum")
+	check.call(scene.sound._source == run.threshold(Dungeon.EXIT) and not scene.has_node("Crypt/Guide"),
+		"Das Läuten bleibt ohne Wegweiser am Boden erhalten")
 	var other := Mill.EAST if bank == Mill.WEST else Mill.WEST
 	check.call(not panel.visible and mill.bank == bank and not land.lock.visible
 		and not land._channels[bank].visible and land._channels[other].visible and not run.use_mill(),

@@ -1035,21 +1035,6 @@ func light_attacker(point: Vector3, progress := 0.0) -> void:
 		_attack_light.light_energy = lerpf(2.8, 7.6, progress)
 
 
-func guide_to(target: Vector2) -> void:
-	var shaft := get_node_or_null("Guide") as SpotLight3D
-	if not shaft:
-		shaft = SpotLight3D.new()
-		shaft.name = "Guide"
-		add_child(shaft)
-	var near := target - (target * 0.7).limit_length(6.0)
-	shaft.position = Vector3(near.x, 5.4, near.y)
-	shaft.look_at_from_position(shaft.position, Vector3(target.x, 0, target.y), Vector3.BACK)
-	shaft.light_color = lighting.guide_tint
-	shaft.spot_range = 11.0
-	shaft.spot_angle = 24.0 * lighting.spread
-	shaft.light_energy = lighting.guide_energy
-
-
 func _light(point: Vector3, parent: Node3D = self, strength := 1.0) -> OmniLight3D:
 	var light := OmniLight3D.new()
 	parent.add_child(light)

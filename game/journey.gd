@@ -186,16 +186,12 @@ func _start(generator: int, region: String) -> void:
 
 
 func portal() -> String:
-	if run and run.arena:
-		return "Kehre zwischen zwei Wellen ins Dorf zurück."
 	if not run or run.finished():
 		return "Öffne das Tor im Gewölbe oder auf einem Nebenpfad."
 	if visiting:
 		run.apply_gear()
 		visiting = false
 		return ""
-	if run.fighting() or run.finale:
-		return "Beende zuerst den Kampf."
 	if skills.mana < Spells.COST.portal:
 		return "Du brauchst %d Mana für das Tor." % Spells.COST.portal
 	run.prepare_portal()

@@ -13,12 +13,10 @@ var _mirrors: Array[Node3D] = []
 var _light_path: Node3D
 
 
-func build(story: Story, door := Vector2.INF) -> void:
+func build(story: Story) -> void:
 	name = "Trace"
 	_story = story
-	if door.is_finite():
-		_trail(door)
-	elif story.id == Story.RILL:
+	if story.id == Story.RILL:
 		_rill()
 		_fill = 1.0 if story.solved() else 0.0
 		advance(0.0)
@@ -29,18 +27,6 @@ func build(story: Story, door := Vector2.INF) -> void:
 
 func _point(at: Vector2, height := 0.0) -> Vector3:
 	return Vector3(at.x, height, at.y)
-
-
-func _trail(door: Vector2) -> void:
-	var axis := door.normalized()
-	var frame := Basis.looking_at(_point(axis))
-	var wet := _story.id == Story.RILL
-	var trail := Architecture.Parts.new()
-	for i in range(1, floori(door.length())):
-		var point := axis * i
-		markers.append(point)
-		trail.add(Transform3D(frame, _point(point, 0.034)), Color.WHITE)
-	trail.build(self, Models.mesh(KIT, "DropTrail" if wet else "RayTrail"), _luminous(1.6))
 
 
 func _source() -> void:

@@ -97,7 +97,7 @@ func setup(kinds: Array, spawn: Vector2, formation: Array = [], posted := false,
 	last_attacker = null
 	enemies.clear()
 	effects = Afflictions.new()
-	if not (room.reach and keep_moving):
+	if not keep_moving:
 		wrath = Wrath.new()
 		_clear_rush()
 		scored_ids.clear()
@@ -439,8 +439,7 @@ func parry() -> bool:
 
 
 func ring() -> bool:
-	var nest := room.reach and not room.reach.siege and room.reach.nest and room.reach.nest.hp > 0
-	return hero.hp > 0 and (warden.hp > 0 or nest) and wrath.ring(hero_pos)
+	return hero.hp > 0 and wrath.ring(hero_pos)
 
 
 func reflecting() -> bool:

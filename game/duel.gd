@@ -37,6 +37,7 @@ const VIEW_SIZE := Vector2(18.56, 11.6)
 const HALL_VIEW := Vector2(23.04, 14.4)
 const DEFAULT_SEED := 1873
 const MAX_REMAINS := 32
+const RIGHT_CLICK_WINDOW := 0.32
 
 var store := SaveStore.new()
 var journey := Journey.new(DEFAULT_SEED)
@@ -68,6 +69,9 @@ var village := Village.new()
 var _town := Encounter.new()
 var _target := Vector2.INF
 var _aiming := false
+var _right_delay := 0.0
+var _pending_cast: Callable
+var _right_position := Vector2.ZERO
 var _held_cursor := Vector2.ZERO
 var wall_preview := WarningArea.new()
 var _resume: Journey
@@ -156,6 +160,7 @@ func _ready() -> void:
 	$HUD.set_muted(sound.muted)
 	$HUD.skills_requested.connect(_toggle_skills)
 	$HUD.cast_requested.connect(_cast)
+	$HUD.heal_requested.connect(_spell.bind("heal"))
 	$HUD.wrath_requested.connect(_ring)
 	sound.bell.connect($HUD.ring)
 	panel.can_drop = func() -> bool: return descent != null and descent.can_drop()
@@ -223,7 +228,8 @@ func _begin() -> void:
 
 func _save() -> void:
 	# Bis zum Sieg gilt der Zustand vor dem ersten Schlag – auch für verbrauchte Tränke.
-	if descent and (descent.finished() or descent.fighting()):
+	var run := journey.run
+	if run and (run.finished() or run.fighting() or (journey.visiting and (run.finale or run.arena))):
 		return
 	_write_checkpoint()
 
@@ -315,7 +321,7 @@ func _request_arena(action: String) -> void:
 	if not arena.resting:
 		return
 	var count := descent.ground().size()
-	if count > 0 or (action == "next" and arena.wave + 1 == arena.next_boss()):
+	if count > 0:
 		arena_panel.open(action, arena, count)
 	else:
 		_arena_choice(action)
@@ -603,7 +609,6 @@ func _read_inscription(id: String) -> void:
 func _recovered() -> void:
 	if is_instance_valid(mold):
 		mold.queue_free()
-	$Crypt.guide_to(descent.threshold(descent.guide()))
 	$HUD.notice("Gussform geborgen · Bring sie zurück ins Dorf.", 4200)
 	_save()
 
@@ -620,7 +625,6 @@ func _mill_changed() -> void:
 	var mill := descent.plan.mill
 	$Crypt.sync_mill(mill)
 	var threshold := descent.threshold(descent.forward())
-	$Crypt.guide_to(threshold)
 	sound.guide_to(Vector2.INF if journey.completed else threshold)
 	if mill.released:
 		$HUD.notice("Das Rad läuft. Der Rücksteg ist frei.")
@@ -678,8 +682,8 @@ func _enter_room() -> void:
 			game.wrath.thunder.connect(_thunder)
 		if not game.room.reach.chain.impact.is_connected(_blast):
 			game.room.reach.chain.impact.connect(_blast)
-		if not descent.raid.notice.is_connected(_raid_notice):
-			descent.raid.notice.connect(_raid_notice)
+		if not descent.raid.notice.is_connected($HUD.notice):
+			descent.raid.notice.connect($HUD.notice)
 	_show_devices()
 	if chamber and descent.guarded():
 		$Crypt.illuminate_boss(_world(game.warden_pos), sound.levels.bright)
@@ -710,9 +714,9 @@ func _enter_room() -> void:
 		mold = preload("res://art/casting_mold.gd").new(descent.mold)
 		$Crypt.add_child(mold)
 		props.clear_loot(PackedVector2Array([descent.mold]))
-	if plan.story and index in [Dungeon.HUB, Dungeon.CACHE]:
+	if plan.story and index == Dungeon.CACHE:
 		trace = TombTrace.new()
-		trace.build(plan.story, descent.threshold(Dungeon.CACHE) if index == Dungeon.HUB else Vector2.INF)
+		trace.build(plan.story)
 		$Crypt.add_child(trace)
 		props.clear_loot(trace.markers)
 	if plan.passages:
@@ -750,20 +754,12 @@ func _enter_room() -> void:
 	var source := Vector2.INF
 	if not descent.arena:
 		var threshold := descent.threshold(descent.guide())
-		$Crypt.guide_to(threshold)
 		if not chamber and not journey.completed:
 			source = threshold
 	sound.enter_room(source, 3 if chamber and not descent.completed else descent.depth, plan.expedition)
 	sound.listen(game.hero_pos)
 	_resize()
 	_update_view(0.0)
-
-
-func _raid_notice(message: String, at: Vector2, bell: bool) -> void:
-	if bell:
-		sound.play(&"bell", at)
-	else:
-		$HUD.notice(message)
 
 
 func _charted() -> void:
@@ -776,9 +772,7 @@ func _charted() -> void:
 
 func _waymarks() -> void:
 	var marks := Waymarks.new()
-	if descent.current in [Dungeon.HUB, Dungeon.ARCH] and Dungeon.EXIT not in descent.visited:
-		marks.tracks(descent.threshold(Dungeon.EXIT), game.room)
-	elif descent.has_seam:
+	if descent.has_seam:
 		marks.fissure(descent.threshold(Descent.SEAM))
 	elif descent.current == Dungeon.SECRET:
 		marks.shrine(Dungeon.SECRET_LOOT)
@@ -795,6 +789,7 @@ func _strike() -> void:
 
 
 func _clear_remains() -> void:
+	_cancel_right_click()
 	_cancel_aim()
 	_shock = 0.0
 	bursts.reset()
@@ -830,7 +825,7 @@ func _warn_trap(point: Vector2) -> void:
 func _announce_defense() -> void:
 	if descent.defending() and descent.guarded():
 		var recovery := "Halbe Heilung" if descent.contract.risk else "Volle Heilung"
-		$HUD.notice("Glockentor · Welle %d von 3 · %s" % [descent._wave + 1, recovery])
+		$HUD.notice("Glockentor · Welle %d · %s" % [descent._wave + 1, recovery])
 
 
 func _ambush(standalone: bool) -> void:
@@ -895,6 +890,7 @@ func _add_figures() -> void:
 
 
 func _end_run() -> void:
+	_cancel_right_click()
 	if not descent.returned:
 		sound.defeat(game.hero_pos)
 		$HUD.defeat()
@@ -1069,11 +1065,14 @@ func _paused() -> bool:
 
 
 func _pause() -> void:
-	if _paused() and descent:
-		_cancel_aim()
-		game.release()
-	sound.suspend(_paused() and not mixer.visible)
-	$HUD.block_controls(_paused(), panel.visible and not reader.visible, menu.visible and menu._story)
+	var paused := _paused()
+	if paused:
+		_cancel_right_click()
+		if descent:
+			_cancel_aim()
+			game.release()
+	sound.suspend(paused and not mixer.visible)
+	$HUD.block_controls(paused, panel.visible and not reader.visible, menu.visible and menu._story)
 
 
 func _quick(key: int) -> void:
@@ -1131,19 +1130,58 @@ func _drink(id: String) -> void:
 	_save()
 
 
-func _cast_selected(cursor: Vector2) -> void:
+func _right_click(event: InputEventMouseButton) -> void:
+	# Zwischen den Klicks kann eine Anzeige oder ein Fund unter den Zeiger rücken.
+	var pending := not _pending_cast.is_null()
+	if pending and (event.double_click or _right_position.distance_to(event.position) <= 8.0):
+		_cancel_right_click()
+		_ring()
+		return
+	if $HUD.over_hud(event.position):
+		return
+	if pending:
+		# Zwei schnelle Klicks auf verschiedene Ziele sind einzelne Zauber.
+		_advance_right_click(RIGHT_CLICK_WINDOW)
+	_right_position = event.position
+	# Die Kamera kann sich während des Doppelklickfensters weiterbewegen.
+	# Auswahl und Weltpunkt gehören zum ersten Klick.
 	var pack := journey.inventory
 	var id := pack.action_at(pack.selected)
+	var point := Vector2.INF
+	if id == "wall":
+		point = _wall_point(event.position)
+	elif id == "fireball":
+		point = _floor_point(event.position)
+	_pending_cast = _cast_selected.bind(id, point)
+	_right_delay = RIGHT_CLICK_WINDOW
+
+
+func _cancel_right_click() -> void:
+	_pending_cast = Callable()
+	_right_delay = 0.0
+
+
+func _advance_right_click(delta: float) -> void:
+	if _pending_cast.is_null():
+		return
+	_right_delay = move_toward(_right_delay, 0.0, delta)
+	if _right_delay > 0.0:
+		return
+	var cast := _pending_cast
+	_cancel_right_click()
+	if not _paused() and not (descent and descent.finished()):
+		cast.call()
+
+
+func _cast_selected(id: String, point: Vector2) -> void:
 	if id not in Spells.NAMES:
 		$HUD.notice("Wähle zuerst einen Zauber auf der Leiste.")
 		return
 	if id == "wall":
-		var point := _wall_point(cursor)
-		if point.is_finite():
-			_cancel_aim()
-			_spell(id, point)
-	else:
-		_spell(id)
+		if not point.is_finite():
+			return
+		_cancel_aim()
+	_spell(id, point)
 
 
 func _study(id: String) -> void:
@@ -1207,7 +1245,7 @@ func _cancel_aim() -> void:
 
 
 func _preview_wall(cursor: Vector2) -> void:
-	if game.finished():
+	if in_village() or descent.finished():
 		_cancel_aim()
 		return
 	var point := _wall_point(cursor)
@@ -1253,7 +1291,7 @@ func _choose_calling(id: String) -> void:
 		return
 	_change()
 	$HUD.reset(journey, game, camera)
-	$HUD.notice("%s   ·   %s   [Q]" % [Journey.Calling.NAMES[id], journey.skills.title()])
+	$HUD.notice("%s   ·   %s" % [Journey.Calling.NAMES[id], journey.skills.title()])
 
 
 func _toggle_bag() -> void:
@@ -1329,8 +1367,12 @@ func _thunder() -> void:
 
 
 func _ring() -> void:
-	if _paused() or in_village() or not game.ring():
+	if _paused() or in_village() or descent.finished():
 		return
+	if not game.ring():
+		$HUD.notice("Glockenklang · %d von %d Ladungen" % [game.wrath.charge, game.wrath.REQUIRED])
+		return
+	_cancel_aim()
 	sound.strike(game.hero_pos)
 	bursts.toll(hero.position, game.wrath)
 	_impact(hero.position)
@@ -1342,7 +1384,7 @@ func _cast(second := false) -> void:
 	var aim := game.warden_pos
 	var id := journey.skills.secondary if second else journey.skills.active
 	if id.is_empty():
-		$HUD.notice("Ab Stufe 2 erhältst du eine zweite Fähigkeit auf W.")
+		$HUD.notice("Ab Stufe 2 erhältst du eine zweite Fähigkeit.")
 		return
 	if id == "judgment" and journey.skills.specialization == "counter" and journey.skills.mark_time() > 0.0:
 		for foe in game.enemies:
@@ -1426,7 +1468,8 @@ func _hit(index: int, cue: StringName = &"hit", audible := true) -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and descent:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_cancel_right_click()
 		_cancel_aim()
 		game.release()
 
@@ -1465,6 +1508,7 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if event.keycode == KEY_ESCAPE:
+		_cancel_right_click()
 		if _aiming:
 			_cancel_aim()
 		elif not _paused():
@@ -1495,10 +1539,6 @@ func _input(event: InputEvent) -> void:
 			_quick(number)
 	elif event.keycode == KEY_K:
 		_toggle_skills()
-	elif event.keycode in [KEY_Q, KEY_W]:
-		_cast(event.keycode == KEY_W)
-	elif event.keycode == KEY_G:
-		_ring()
 	elif event.keycode == KEY_F and descent and not _paused():
 		descent.parry()
 	elif event.keycode == KEY_T:
@@ -1552,9 +1592,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not event is InputEventMouseButton or not event.pressed:
 		return
 	if event.button_index == MOUSE_BUTTON_RIGHT:
-		if not $HUD.over_hud(event.position):
-			_cast_selected(event.position)
-			get_viewport().set_input_as_handled()
+		_right_click(event)
+		get_viewport().set_input_as_handled()
+		return
+	if event.button_index == MOUSE_BUTTON_MIDDLE and descent:
+		descent.parry()
+		get_viewport().set_input_as_handled()
 		return
 	if descent and game.room.hall and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		var step := 0.125 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -0.125
@@ -1743,6 +1786,7 @@ func _physics_process(delta: float) -> void:
 				source = target
 		game.hits.clear()
 	_update_view(delta)
+	_advance_right_click(delta)
 
 
 func _position_camera(cut: bool) -> Vector3:
@@ -1988,13 +2032,10 @@ func _update_marks() -> void:
 	if in_village():
 		village.track(game.hero_pos)
 	halo.visible = not in_village() and not descent.finished()
-	goal.visible = (in_village() or halo.visible) and not game.route.is_empty()
+	goal.visible = in_village() and not game.route.is_empty()
 	if goal.visible:
-		goal.position = _world(game.route[-1]) + Vector3.UP * 0.035
-		if in_village():
-			goal.position.y = 0.024
-		elif goal.position.y > 0.04:
-			goal.position.y += 0.1
+		goal.position = _world(game.route[-1])
+		goal.position.y = 0.024
 	eruption.visible = descent != null and not descent.finished() and descent.hazard != null and descent.hazard.warning
 	crossing.visible = eruption.visible and descent.hazard.cross
 	if eruption.visible:

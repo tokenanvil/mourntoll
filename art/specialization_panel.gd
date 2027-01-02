@@ -64,11 +64,11 @@ func _choose(id: String) -> void:
 
 func _lines(id: String) -> PackedStringArray:
 	if not id:
-		return ["Keine Spezialisierung", "Die Tasten behalten ihre Belegung. Es gilt die gemeinsame Wartezeit."]
+		return ["Keine Spezialisierung", "Deine Auswahl bleibt erhalten. Es gilt die gemeinsame Wartezeit."]
 	var spec: Dictionary = Skills.SPECIALIZATIONS[id]
 	var first: Dictionary = Skills.ACTIONS[spec.first]
 	var next: Dictionary = Skills.ACTIONS[spec.next]
-	var cost := "[Q] %s  ·  %d Kraft      [W] %s  ·  %d Kraft" % [
+	var cost := "%s  ·  %d Kraft      %s  ·  %d Kraft" % [
 		Skills.NAMES[spec.first], first.cost, Skills.NAMES[spec.next], next.cost]
 	var seconds := ("%.1f" % spec.window).replace(".", ",")
 	var reach := ("%.1f" % next.reach).replace(".", ",")
@@ -85,7 +85,7 @@ func _draw() -> void:
 	if not _trip:
 		return
 	_draw_dialog(Rect2(_panel_origin(FRAME), FRAME), "Spezialisierung")
-	_line(46, 136, "Bei der Wahl belegen beide Fähigkeiten automatisch Q und W. Du kannst sie jederzeit umlegen.", 18, PAPER)
+	_line(46, 136, "Beide Fähigkeiten erscheinen in der Leiste. Du kannst sie jederzeit neu zuordnen.", 18, PAPER)
 	var y := 158
 	for id in _choices:
 		var active := id == _trip.skills.specialization

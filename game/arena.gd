@@ -52,7 +52,7 @@ func total() -> int:
 func kind(index: int) -> String:
 	if boss():
 		return "boss"
-	# Nur die sofort sichtbare Formation enthält Kreaturen. Die markierten
+	# Nur die erste Formation enthält Kreaturen. Die
 	# Reserveplätze und jede fünfte Welle bleiben den Arenawachen vorbehalten.
 	if wave >= 2 and index < FORMATION.size() and index % 2 == 1:
 		var offset := seed_value + wave * 3 + (index >> 1)
@@ -118,7 +118,7 @@ func reinforce(game: Encounter, delta: float) -> void:
 		var free := CAP - (left(game) - game.reserve)
 		if free < mini(BATCH, game.reserve):
 			return
-		# Bei belegtem Zugang die nächste Seite prüfen. Kein Gegner erscheint ohne Markierung.
+		# Bei belegtem Zugang die nächste Seite prüfen.
 		for side in 4:
 			for i in BATCH:
 				var point := Vector2(-5 + 2 * i, -8).rotated(_entrance * PI * 0.5).round()

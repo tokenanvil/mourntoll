@@ -15,7 +15,7 @@ const DEPTHS := [
 	"slag_boar", "shard_witch", "deep_kraken", "bell_golem", "ash_drake",
 ]
 const KINDS := MINES + DEPTHS
-const FIRST_RESERVE := 18
+const FIRST_RESERVE := 30
 const DEEP_RESERVE := 30
 
 
@@ -36,4 +36,4 @@ static func reinforcement(leader: String, remaining: int) -> String:
 	var slot := FIRST_RESERVE - remaining
 	if slot % 6 == 0:
 		return "skeleton_pike" if slot == 6 else "skeleton_sword"
-	return CRYPT[slot - floori(slot / 6.0) - 1]
+	return CRYPT[(slot - floori(slot / 6.0) - 1) % CRYPT.size()]

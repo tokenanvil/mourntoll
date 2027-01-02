@@ -11,8 +11,8 @@ verlieren noch verkaufen.
 | Eisenwacht | 130 | Hammer | 10 % langsamer | Warte auf das Ausholen und unterbrich mehrere Gegner auf einmal. |
 | Dornläufer | 84 | Pike | 20 % schneller | Lock Gegner zusammen. Schieße aus der Entfernung durch die Gruppe. |
 
-Ein Klassenwechsel legt die zugehörige Fähigkeit der ersten Stufe auf **Q**.
-**W** bleibt erhalten, sofern die neue Klasse die Fähigkeit kennt.
+Beim Klassenwechsel kommt die Grundfähigkeit der neuen Klasse auf den ersten Platz.
+Der zweite Platz bleibt erhalten, sofern die neue Klasse die Fähigkeit kennt.
 Andernfalls rückt ab Stufe 2 der Bannschlag nach.
 Der **Eisenchor** kostet 45 Kraft und trifft rundum bis 2,6 m für je
 20 Schaden. Er bricht laufende Angriffe ab und heilt einmalig bis zu
@@ -34,7 +34,7 @@ als JSON geladen und die Klasse geprüft.
 
 Bring den Eisuhu nach Hause und sprich bei geschlossenem Tor mit Ivo.
 Er bringt dir den Reifanker kostenlos bei. Lege ihn auf einen freien
-Platz und wähle ihn aus. Mit Rechtsklick markierst du im Kampf deinen
+Platz und wähle ihn aus. Mit Rechtsklick markierst du deinen
 Standort für 20 Mana. Die
 Schneeflocke bleibt drei Sekunden liegen. Der Ring um sie wird kürzer.
 Klicke in dieser Zeit erneut mit der rechten Maustaste. Das geht
@@ -65,11 +65,11 @@ im Kreis kostete ebenfalls 44 Leben.
 
 Der Pilger beginnt mit dem normalen Angriff und **Wuchtstoß**. Klicke ein
 Skelett an, um es anzugreifen. Sobald es in Reichweite ist, kannst du
-zusätzlich **Q** drücken oder auf **Wuchtstoß** klicken.
+zusätzlich auf **Wuchtstoß** klicken.
 
 Bis zur sechsten Stufe gibt jeder gewonnene Raumkampf 100 Erfahrungspunkte
 (EP). Damit lernst du jeweils eine weitere Fähigkeit. Nach dem ersten Sieg
-ist der **Bannschlag** auf **W** sofort einsatzbereit. Danach bleibt deine
+ist der **Bannschlag** auf dem zweiten Platz einsatzbereit. Danach bleibt deine
 Belegung bei jedem Aufstieg erhalten. Mit **K** belegst du beide Plätze
 neu. Wählst du die andere aktive Fähigkeit, tauschen die Plätze. Auch im
 Kampf hält die Auswahl die Zeit an. **K** oder **Esc** schließt das Menü.
@@ -91,7 +91,7 @@ Urteil muss dein Ziel gerade erschöpft sein.
 Jeder Einsatz kostet einmal Kraft, unabhängig von
 der Zahl der Treffer. Hindernisse schützen auch die hinteren Reihen.
 
-Vor jedem Kampf hast du 100 Kraft. Pro Sekunde kommen bis zu 8 Kraft
+Vor jedem regulären Raumkampf hast du 100 Kraft. Pro Sekunde kommen bis zu 8 Kraft
 zurück. Nach einem Einsatz wartest du drei Sekunden, auch wenn du die
 Fähigkeit wechselst. Steht eine Wand im Weg, ist der Gegner zu weit
 entfernt oder stimmt der Zeitpunkt nicht, behältst du deine Kraft und
@@ -109,13 +109,13 @@ Aufprallschaden. Trolle, Hüter und der Erzgießer halten die Kette auf.
 ## Spezialisierungen
 
 Öffne nach der regulären Heimkehr **K → Spezialisierung**. Die Wahl ist
-für alle Klassen freiwillig und kostenlos. Sie belegt **Q** und **W** mit
+für alle Klassen freiwillig und kostenlos. Sie belegt beide Plätze mit
 den beiden passenden Fähigkeiten. Du kannst sie umlegen oder die
 Spezialisierung im Dorf wieder abwählen. Die Plätze bleiben dabei belegt.
 
 - **Blutzeichen ab Stufe 5.** Wirf die Klingen für 35 Kraft. Das Hauptziel
-  trägt 2,5 Sekunden lang einen Tropfen. Geh auf 1,8 m heran und drücke
-  **W** für 55 Kraft. Entzug trifft dieses Ziel für 35 statt 21 Schaden.
+  trägt 2,5 Sekunden lang einen Tropfen. Geh auf 1,8 m heran und klicke
+  auf **Entzug** für 55 Kraft. Entzug trifft dieses Ziel für 35 statt 21 Schaden.
   Die Heilung aus allen Treffern zusammen steigt auf höchstens 35 Leben.
   Hält dich ein Hindernis auf oder stirbt das Ziel, zählt ein anderer
   Gegner in deiner Nähe allein nicht für den Folgeangriff.
@@ -154,7 +154,7 @@ Besiegst du fünf Gegner mit höchstens drei Sekunden Abstand zwischen
 zwei Siegen, schlägst du **15 % schneller** zu. Ab zehn Siegen sind es
 insgesamt **30 %**. Jeder weitere Sieg erneuert den Balken über dem
 Glockenwappen. Die Serie zählt auch Siege durch Magie, Fallen und den
-Glockenzorn während seines Nachhalls.
+Glockenklang während seines Nachhalls.
 
 Das Tempo gilt ab dem nächsten normalen Hieb für Ausholen und Erholung.
 Mit dem unveränderten Spalter sinkt der Abstand von 0,800 auf 0,696 und
@@ -164,23 +164,25 @@ Gruppen zur selben Serie. Nach mehr als drei Sekunden ohne Sieg, bei
 Niederlage oder beim Verlassen des Kampfplatzes endet sie. Menüs halten
 die Zeit an. Im regulären Duell endet die Serie mit der Welle.
 
-## Glockenzorn
+## Glockenklang
 
 Acht Siege mit höchstens drei Sekunden Abstand füllen das Glockenwappen.
 Solange die Glocke noch lädt, zeigt der Balken die verbleibende Zeit bis
 zum nächsten nötigen Sieg. Eine volle Ladung hält bis zum Ende der Welle.
-Drücke **G** oder klicke auf **Glockenzorn**. Der Schlag kostet keine Kraft.
+Doppelklicke rechts oder klicke auf das Glockenwappen. Der Schlag kostet keine Kraft.
+Auch außerhalb eines Kampfes löst der Doppelklick nur die Glocke aus.
+Ein einzelner Rechtsklick wirkt den gewählten Zauber nach 0,32 Sekunden.
 Die Schallwelle breitet sich vom Standort des Pilgers in 1,15 Sekunden
 über 14 Meter aus. Sie trifft auch hinter Säulen und verursacht pro Gegner
 einmal 60 Schaden. Während des Nachhalls laden Siege die Glocke nicht auf.
-**G** verbraucht die Ladung und lässt deine Serie bestehen. Ein Neustart
+Der Glockenklang verbraucht die Ladung und lässt deine Serie bestehen. Ein Neustart
 beginnt bei null. Dieselbe Wache zählt auch nach einem Totenruf nur einmal.
 
 | Siege in Folge | Reichweite | Schaden | Auslösung |
 | --- | --- | --- | --- |
-| 8 bis 24 | 14 m | 60 | Bei voller Ladung mit G |
-| 25 bis 49 | 16 m | 60 | Bei voller Ladung mit G |
-| Ab 50 | 18 m | 80 | Bei voller Ladung mit G |
+| 8 bis 24 | 14 m | 60 | Bei voller Ladung per Rechtsdoppelklick |
+| 25 bis 49 | 16 m | 60 | Bei voller Ladung per Rechtsdoppelklick |
+| Ab 50 | 18 m | 80 | Bei voller Ladung per Rechtsdoppelklick |
 | Beim 100. Sieg | 22 m | 120 | Einmal automatisch, ersetzt den laufenden Nachhall |
 
 Die Zahlen über dem Blutrausch zeigen die Stärke deines nächsten Schlags.
@@ -189,7 +191,7 @@ Schaden. Danach gelten wieder 18 m und 80 Schaden, solange die Serie hält.
 
 ## Parade und Konter
 
-Sobald **F** über dem Pilger erscheint, drücke einmal **F**. Dafür hast du die letzten 0,50 Sekunden vor dem
+Sobald **F** über dem Pilger erscheint, drücke das Mausrad oder **F**. Dafür hast du die letzten 0,50 Sekunden vor dem
 Treffer Zeit. Der Pilger dreht sich zum Angreifer und wehrt den Schlag
 beim Kontakt ab. Er kontert automatisch oder lenkt den Pfeil zum Schützen
 zurück. Beides kostet keine Kraft. Ein Konter verursacht das Anderthalbfache
@@ -249,7 +251,7 @@ Frostschuss, ein Wellenwechsel oder die Niederlage beendet die Frist ebenfalls.
 
 - **Kalter Stahl** gibt beim direkten Waffentreffer auf ein markiertes
   Hauptziel bis zu 8 Mana zurück. Der Vorrat steigt höchstens auf 100 Mana.
-  Streiftreffer, Brandschaden und Glockenzorn lösen die Wirkung nicht aus.
+  Streiftreffer, Brandschaden und Glockenklang lösen die Wirkung nicht aus.
 - **Dampfschlag** braucht zusätzlich das Feuerballbuch. Triff ein markiertes
   Ziel direkt. Wird die Kugel abgefangen, zählt der Gegner, der sie abfängt.
   Außerhalb des Explosionsradius von 1,85 m bis einschließlich 4 m stößt

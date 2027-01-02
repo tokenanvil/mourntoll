@@ -17,9 +17,8 @@ Eingang A jeweils eine [Sagenwaffe](waffen.md). Nach der Heimkehr
 über die vierte Torhalle C kannst du beide Waffen dieser Schicht bei
 Raban nachkaufen.
 
-* Besiege die Wachen am Eingang und an der Torhalle. Wachsende Ringe mit
-  Ausrufezeichen kündigen Nachschub an. Stehst du darauf, verschiebt sich
-  die Ankunft und die Warnung beginnt erneut.
+* Besiege die Wachen am Eingang und an der Torhalle. Weitere Gruppen
+  erscheinen ohne Vorwarnung auf freien Flächen.
 * Klicke nach dem Kampf direkt auf ein Werkstück. **E** wählt den
   nächsten erreichbaren Griff. Oben steht der aktuelle Hinweis. **L** zeigt
   den Hintergrund der Schicht. Die Lektüre ist freiwillig.

@@ -37,8 +37,8 @@ Hintergrund abgedunkelt.
 Unter Metal wurden Dorf, Inventar und Kampf bei 1280 × 800, 960 × 540,
 720 × 1080 und 1728 × 800 mit simulierten Eingaben verglichen. Die
 [Anzeigeprüfung](../tests/test_hud_layout.gd) deckte im Breitbild eine
-Überlagerung mit Glockenzorn auf. Lange Hinweise
-lassen Glockenzorn frei. Alle 19.089 Prüfungen
+Überlagerung mit Glockenklang auf. Lange Hinweise
+lassen Glockenklang frei. Alle 19.089 Prüfungen
 mit Godot 4.8 bestanden.
 
 Beim [Offline-Test](../tests/release_check.gd) traf ein Ausweichklick einen
@@ -180,7 +180,7 @@ nennen auch den aktuellen und den maximalen Wert. Dazwischen liegen die
 zehn Plätze. Der helle Balken links darüber zeigt die Kraft.
 Die zusätzlichen Tasten stehen in einer eigenen Zeile darunter.
 
-Klicke auf eine Fähigkeit oder drücke **Q**. Ab Stufe 2 kommt **W** hinzu.
+Klicke auf die gewünschte Fähigkeit. Ab Stufe 2 kannst du den zweiten Platz belegen.
 Über der Reihe stehen die Namen und die Kraftkosten. Während der Wartezeit
 siehst du einen wachsenden Ring und die verbleibenden Sekunden. Ein
 Minuszeichen vor der Zahl zeigt an, wie viel Kraft noch fehlt. Ein Häkchen
@@ -207,9 +207,10 @@ Anprobe verdeckte die Eisenpike zunächst den Helm. Die Kamera blickt
 jetzt von der anderen Seite auf Zweihänder und zeigt auch die Spitze.
 Geprüft wurde mit vorbereiteten Szenen und simulierten Eingaben.
 
-Die **Leertaste** heilt für 18 Mana, auch wenn gerade ein anderer Zauber
-ausgewählt ist. **F** pariert. Die rechte Maustaste wirkt den ausgewählten
-Zauber. Die Pause hält Bewegung und Abklingzeit an.
+Ein Klick auf **Heilung** oder die **Leertaste** heilt für 18 Mana, auch wenn ein anderer Zauber
+ausgewählt ist. Mit einem Druck auf das Mausrad oder **F** parierst du.
+Ein Rechtsklick wirkt den gewählten Zauber auch außerhalb eines Kampfs.
+Ein Doppelklick rechts löst ausschließlich den geladenen Glockenklang aus. Die Pause hält Bewegung und Abklingzeit an.
 
 Der [Layouttest](../tests/test_hud_layout.gd) prüft unter anderem die
 Reichweitengrenze, fehlende Kraft, den letzten Augenblick der Abklingzeit
@@ -271,7 +272,7 @@ Geprüft mit Godot 4.8, Metal und simulierten Maus- und Tastatureingaben
 in der Spielszene. In allen drei Fenstergrößen standen beim ersten
 Kampf mit Seed 1873 der normale Angriff und Wuchtstoß bereit. Am
 Glockentor mit Seed 2 waren die beiden Warnbahnen des zweiten Trupps,
-der markierte Gratspieß und **W bereit** gleichzeitig erkennbar. Ein
+der markierte Gratspieß und die Bereitschaft der zweiten Fähigkeit gleichzeitig erkennbar. Ein
 Klick auf Bannschlag stoppte den Spieß.
 
 | Fenster | Geprüfte Schritte | Falsche Ziele bei drei Funden und Tür |
@@ -288,7 +289,7 @@ Bronzeklinge die Eisenpike ersetzt. Der Schlagabstand sank von 0,95 auf
 wegen Platzmangels gesperrt.
 
 Im ersten Durchlauf ragte ein Reichweitenhinweis in die nächste
-Schaltfläche. Die Leertaste konnte bei Fokus auf W
+Schaltfläche. Die Leertaste konnte bei Fokus auf der zweiten Fähigkeit
 einen zweiten Einsatz anfordern. Nach der Korrektur prüfen der
 [Layouttest](../tests/test_hud_layout.gd) die Breiten aller acht Zeichen
 und der [Pausentest](../tests/test_pause.gd) den Rückweg per Tastatur.

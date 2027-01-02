@@ -252,7 +252,7 @@ func _in_range(game: Encounter, point: Vector2, reach: float) -> State:
 
 func readiness(game: Encounter, second := false) -> State:
 	var id := secondary if second else active
-	if game.finished():
+	if game.hero.hp <= 0 or (id != "mend" and game.warden.hp <= 0):
 		return State.INACTIVE
 	if not valid_selection(xp, id, calling):
 		return State.LOCKED
@@ -281,7 +281,7 @@ func readiness(game: Encounter, second := false) -> State:
 func use(game: Encounter, second := false) -> String:
 	var id := secondary if second else active
 	match readiness(game, second):
-		State.INACTIVE: return "Diese Fähigkeit ist nur im Kampf verfügbar."
+		State.INACTIVE: return "Kein Ziel für diese Fähigkeit."
 		State.LOCKED: return "Diese Fähigkeit ist noch gesperrt."
 		State.COOLDOWN: return "Noch %d s warten." % ceili(cooldown)
 		State.ENERGY: return "Du brauchst %d Kraft." % ACTIONS[id].cost

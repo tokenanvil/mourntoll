@@ -46,6 +46,12 @@ func run(check: Callable) -> void:
 
 
 func _empty_room(check: Callable) -> void:
+	var healed := Descent.new(1873)
+	healed.restore(Dungeon.ENTRY, [Dungeon.ENTRY], false, 50)
+	healed.skills.gain(200)
+	check.call(healed.skills.select("mend") and healed.cast().is_empty() and healed.game.hero.hp == 90
+		and healed.skills.xp == 200 and healed.ground().is_empty(),
+		"Wundsegen heilt ohne Gegner und ohne erneute Raumprämie")
 	for id in ["ring", "frost", "wall", "fireball", "lure", "anchor"]:
 		var run := Descent.new(1873)
 		run.restore(Dungeon.ENTRY, [Dungeon.ENTRY], false, 70)
@@ -159,12 +165,20 @@ func _lure(check: Callable) -> void:
 	var game := _pair()
 	var skills := Skills.new()
 	skills.learn("lure", ["fen"])
-	check.call(not magic.cast("lure", game, skills).is_empty() and not game.alert and skills.mana == 100,
-		"Lockgeläut ohne Alarm weckt niemanden und kostet nichts")
+	check.call(magic.cast("lure", game, skills).is_empty() and not game.alert and skills.mana == 84,
+		"Ein vorbereitetes Lockgeläut weckt niemanden")
 	game.alert = true
 	game.enemies[0].pos.x = 0.01
-	check.call(not magic.cast("lure", game, skills).is_empty() and magic.active.is_empty() and skills.mana == 100,
-		"Bei 6,01 m bleiben Echo und Manakosten aus")
+	magic.advance(0.1, game)
+	check.call(magic.active.size() == 1 and magic.active[0].followers.is_empty(),
+		"Bei 6,01 m bleiben die Gegner außerhalb des Echos")
+	game.enemies[0].pos.x = 0.0
+	magic.advance(0.1, game)
+	check.call(magic.active.size() == 1 and magic.active[0].followers == [game.enemies[0]]
+		and is_equal_approx(game.enemies[0].echo_remaining, 1.8), "Neu eintreffende Verfolger hören das Echo")
+	magic.advance(2.0, game)
+	game = _pair()
+	game.alert = true
 	game.enemies[0].pos.x = 0.0
 	skills.mana = 15
 	check.call(not magic.cast("lure", game, skills).is_empty() and skills.mana == 15,
@@ -431,8 +445,8 @@ func _anchor(check: Callable) -> void:
 	game.hero_pos = origin
 	run.skills.learn("anchor", ["frost"])
 	run.skills.mana = 20
-	check.call(not run.cast_spell("anchor").is_empty() and run.skills.mana == 20,
-		"Kein Reifanker außerhalb des Kampfes")
+	check.call(run.cast_spell("anchor").is_empty() and run.skills.mana == 0
+		and run.cast_spell("anchor").is_empty(), "Reifanker und Rückkehr vor dem ersten Angriff")
 	game.alert = true
 	run.skills.mana = 19
 	check.call(not run.cast_spell("anchor").is_empty() and run.skills.mana == 19,
@@ -516,7 +530,10 @@ func _anchor_lifetime(check: Callable) -> void:
 	check.call(run.magic.anchor_remaining() == 3.0 and run.skills.mana == 60,
 		"Nach Ablauf kostet ein neuer Anker wieder Mana")
 	check.call(run.cast().is_empty() and run.magic.anchor_remaining() == 0.0
-		and not run.cast_spell("anchor").is_empty(), "Wellenende löscht den Anker vor dem Nachrücken")
+		and run.cast_spell("anchor").is_empty(), "In der Wellenpause lässt sich ein neuer Anker setzen")
+	run.advance(1.0)
+	check.call(is_equal_approx(run.magic.anchor_remaining(), 2.0) and run.game.warden.hp > 0,
+		"Ein in der Pause gesetzter Anker behält seine Restzeit beim Eintreffen der nächsten Gruppe")
 
 
 func _anchor_interactions(check: Callable) -> void:
@@ -709,7 +726,7 @@ func _mark_limits(check: Callable) -> void:
 	game.ring()
 	run.advance(0.1)
 	check.call(game.wrath.hits == [0] and run.magic.hits == [0] and skills.mana == 56
-		and run.magic.frost.targets == [0], "Weder Glockenzorn noch Brandschaden lösen Kalten Stahl aus")
+		and run.magic.frost.targets == [0], "Weder Glockenklang noch Brandschaden lösen Kalten Stahl aus")
 	game.warden.hp = 1
 	run.cast()
 	check.call(run.magic.frost.targets.is_empty(), "Wellenende entfernt alle Marken sofort")

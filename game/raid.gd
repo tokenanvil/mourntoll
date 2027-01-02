@@ -6,7 +6,7 @@ const OBJECTIVES := ["Alle Reihen besiegen", "Beide Vampire besiegen", "Leittier
 const SITES := [Vector2(-56, -11), Vector2(56, 11), Vector2(18, 8)]
 const WARNING := 3.2
 
-signal notice(text: String, at: Vector2, bell: bool)
+signal notice(text: String)
 
 var sites: Array[Dictionary] = []
 var giant := "bridge_troll"
@@ -47,7 +47,6 @@ func _begin(run, i: int) -> void:
 			if run.game.room.can_step(start, p):
 				entry.append(p)
 				break
-	notice.emit(NAMES[kind], start, true)
 
 
 func _award(run) -> void:
@@ -74,7 +73,7 @@ func leave(run, victory := false) -> void:
 	if not game.warden.hp:
 		game.retarget()
 	_award(run)
-	notice.emit(NAMES[kind] + (" besiegt" if victory else " · Rückzug"), start, false)
+	notice.emit(NAMES[kind] + (" besiegt" if victory else " · Rückzug"))
 	run.explored.emit()
 
 
@@ -132,8 +131,6 @@ func advance(run, delta: float) -> void:
 			3: kinds.append(giant)
 	if places.is_empty():
 		return
-	if kind == 3 and absf(game.hero_pos.y - start.y) <= 1.3 and absf(game.hero_pos.x - start.x) < 9:
-		game.hero.take_damage(15)
 	run.hunt.summon(run, kinds, places, 0)
 	for j in places.size():
 		var foe = game.enemies[game.enemies.size() - places.size() + j]
