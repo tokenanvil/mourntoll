@@ -1,6 +1,13 @@
 extends RefCounted
 
 const Soundscape = preload("res://audio/soundscape.gd")
+const SONGS := {
+	-1: ["village", 48.0],
+	0: ["crypt", 60.0],
+	1: ["salt", 38.4],
+	2: ["foundry", 57.6],
+	3: ["bell", 72.0],
+}
 
 
 func run(check: Callable) -> void:
@@ -9,26 +16,42 @@ func run(check: Callable) -> void:
 	var tree: SceneTree = Engine.get_main_loop()
 	tree.root.add_child(sound)
 	var rooms := []
-	var songs := []
-	for place in range(-1, 4):
+	for place in SONGS:
 		sound.enter_room(Vector2.ZERO, place)
 		sound._process(2.0)
 		var room: AudioStreamPlayer3D = sound.get_node("room")
 		var music: AudioStreamPlayer = sound.score.current
 		check.call(room.playing and room.stream not in rooms, "Eigene Kulisse für Ort %d" % place)
-		check.call(music.playing and music.stream.loop and music.stream not in songs
-			and absf(music.stream.get_length() - 24) < 0.1, "Musikschleife für Ort %d" % place)
+		var song := music.stream as AudioStreamMP3
+		var name: String = SONGS[place][0]
+		check.call(music.playing and song == load("res://audio/music/%s.mp3" % name)
+			and song.loop and is_zero_approx(song.loop_offset), "Aktive Schleife ab Anfang für " + name)
+		check.call(absf(song.get_length() - SONGS[place][1]) < 0.05, "Laufzeit von " + name)
 		rooms.append(room.stream)
-		songs.append(music.stream)
+		var playback := music.get_stream_playback()
 		sound.enter_room(Vector2.LEFT, place)
-		check.call(sound.score.current == music, "Innerhalb einer Ebene läuft die Musik weiter")
+		check.call(sound.score.current.get_stream_playback() == playback,
+			"Innerhalb einer Ebene läuft die Musik weiter")
 	var chamber := sound.score.current
+	var full := chamber.volume_linear
+	var original := chamber.get_stream_playback()
 	sound.enter_room(Vector2.ZERO, 2)
-	sound._process(0.14)
+	var foundry := sound.score.current
+	sound._process(0.35)
 	var gain := chamber.volume_linear
+	check.call(is_equal_approx(gain, full * 0.75) and is_equal_approx(foundry.volume_linear, full * 0.25),
+		"Nach einem Viertel der 1,4 Sekunden sind beide Stücke hörbar")
+	sound.play(&"warn", Vector2.ZERO)
+	check.call(is_equal_approx(chamber.volume_linear, gain * 0.32)
+		and is_equal_approx(foundry.volume_linear, full * 0.25 * 0.32),
+		"Beim Ausholen sinken beide Stimmen auf 32 Prozent")
+	gain = chamber.volume_linear
 	sound.enter_room(Vector2.ZERO, 3)
-	check.call(sound.score.current == chamber and is_equal_approx(chamber.volume_linear, gain),
+	check.call(sound.score.current.get_stream_playback() == original and is_equal_approx(chamber.volume_linear, gain),
 		"Sofortige Rückkehr setzt die erste Musik ohne Pegelsprung fort")
+	sound._process(1.4)
+	check.call(not foundry.playing and is_equal_approx(chamber.volume_linear, full),
+		"Nach der Rückkehr endet die zweite Stimme und die Absenkung klingt ab")
 	sound.suspend(true)
 	check.call(sound.score.current.stream_paused and not sound.is_processing(), "Musik pausiert im Inventar")
 	sound.suspend(false)
