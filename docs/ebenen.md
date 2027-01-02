@@ -109,9 +109,11 @@ aus sechs Skeletten. Ab Welle zwei stellen Kreaturen des Bestiariums
 die Hälfte der ersten Gruppe jeder regulären Welle. Sie stehen sofort in
 der Arena. Es kommen Speere und Bögen hinzu, ab Welle sechs auch
 Grubengnome und Hetzer.
-Die Zahl der Angreifer steigt pro Welle um zwei bis auf 60. Höchstens 18
-greifen gleichzeitig an. Die Anzeige zählt die aktiven Gegner.
-Nachrücker erscheinen auf freien Plätzen ohne Vorwarnung.
+Die Zahl der Angreifer steigt pro Welle um zwei bis auf 60. Bis Welle 10
+sind höchstens 18 Gegner gleichzeitig aktiv, ab Welle 11 bis zu 24.
+Nachrücker brauchen 0,9 Sekunden Vorlauf und mindestens drei Meter Abstand.
+Bei versperrtem Zugang warten sie in der Reserve. In Welle 11 können
+vor dem ersten Sieg 24 der 26 Angreifer gleichzeitig in der Arena sein.
 In jeder fünften Welle kämpfst du allein gegen den **Schatten des
 Erzgießers**. Er trägt keine Tafel und wird mit jeder Begegnung zäher.
 Sein Fall hat keine Auswirkungen auf den Erzgießer oder die Glocke im Dorf.
@@ -438,6 +440,14 @@ du zum nächsten offenen Tor durchbrechen. Nach dem letzten Gegner der
 gesamten Begegnung erhältst du einmal zwölf Leben und die übliche
 Manarückgabe. Festes Raumgold und Erfahrung bleiben an ihren Wachen.
 
+Bis zu 24 aktive Gegner teilen sich die Wegscheide. Auch Brut, Eliten,
+Invasionen, Geheimkammern und wiederbelebte Gegner zählen mit. Aus den
+Rudeln rücken alle 0,35 Sekunden bis zu sechs Gegner nach. Im Finale
+bleibt die Grenze bei 18. Ab acht aktiven Gegnern können auf der
+Wegscheide und in regulären Arenawellen ab Welle 11 zwei Angreifer versetzt
+ausholen, wenn ein Fluchtweg offen ist. Zwischen den Einschlägen liegen
+mindestens 0,65 Sekunden. Eine gemeinsame Pfeilsalve belegt beide Plätze.
+
 Bei Seed 1873 zählen die [Revierproben](../tests/test_hunt.gd) in den
 Schachtebenen 1, 20 und 40 insgesamt 489, 689 und 872 fest eingeplante
 Gegner einschließlich Elitegruppen, Vorhof und Raumwachen. Invasionen,
@@ -452,16 +462,36 @@ folgende Werte. Die letzte Spalte umfasst die gesamte viersekündige Probe.
 
 | aktiv / maximal sichtbar | Reserve zu Beginn | gleichzeitig im Angriff | FPS | p95 | längstes Bild |
 | --- | --- | --- | --- | --- | --- |
-| 18 / 18 | 92 | 2 | 60,0 | 16,70 ms | 16,80 ms |
-| 30 / 30 | 85 | 1 | 60,0 | 16,73 ms | 16,83 ms |
-| 60 / 60 | 55 | 1 | 60,0 | 16,75 ms | 21,46 ms |
+| 18 / 18 | 104 | 2 | 60,0 | 17,51 ms | 21,20 ms |
+| 30 / 30 | 92 | 2 | 60,0 | 17,32 ms | 20,84 ms |
+| 60 / 60 | 62 | 2 | 60,0 | 17,34 ms | 22,11 ms |
 
-Im Spiel bleiben 18 gleichzeitig aktiv. Diese Stufe lässt für weitere
-Effekte den meisten Spielraum und hält die Angriffszeichen übersichtlich.
-Die Messung betrifft die laufende Verfolgung, ohne den Aufbau der Szene.
+Der Messlauf setzt die Grenze für jede Probe separat und zählt Figuren im
+Kamerasichtfeld. Die [Aufnahmen und Zählungen im Spiel](galerien/Treffer/README.md#kämpfe-im-vergleich)
+berücksichtigen zusätzlich Deckung und Bedienflächen. Die Messzeit beginnt
+nach einer Sekunde Vorlauf und umfasst die laufende Verfolgung.
 
 Die zusätzliche Probe `Rudel60-Treffer` im selben Messlauf trifft alle
 60 Gegner alle 0,4 Sekunden. Sie zählt 600 Kontakte in vier Sekunden.
+In `Rudel24-Feuer` treffen dieselben zehn Salven ein Rudel mit Hetzern.
+Dazu kommen bei gedämpftem Licht fünf Pulverexplosionen im Abstand von
+0,8 Sekunden. Die Probe löst den sichtbaren und hörbaren Effekt direkt
+aus und stellt nach jedem Treffer den Lebenspunkt wieder her.
+Die echten Zündzeiten und Schadenswerte prüft [der Magietest](../tests/test_magic.gd).
+
+| Szene mit Seed 1873 | p95 vorher | p95 nachher | längstes Bild vorher | längstes Bild nachher | FPS nachher |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Eingangskampf | 16,75 ms | 16,74 ms | 17,31 ms | 17,63 ms | 60,0 |
+| Rudel60-Treffer | 17,25 ms | 17,18 ms | 21,00 ms | 21,70 ms | 60,0 |
+| Rudel24-Feuer | 17,11 ms | 17,06 ms | 17,94 ms | 17,93 ms | 60,0 |
+| Zündfolgen | 17,97 ms | 18,42 ms | 21,75 ms | 21,52 ms | 60,0 |
+| Finale | 17,25 ms | 17,21 ms | 23,31 ms | 22,14 ms | 60,0 |
+
+Verglichen wurden der bisherige macOS-Build und ein lokaler Testexport
+für [#144](https://github.com/tokenanvil/mourntoll/issues/144) mit
+demselben Messskript. Das Limit liegt bei 60 FPS. Einzelbilder über
+20 ms kamen in beiden Durchläufen vor.
+
 Der [Test der Trefferreaktionen](../tests/test_hit_response.gd) prüft
 außerdem alle Gegnertypen, den Pilger und 200 gleichzeitige Treffer.
 Das Spiel bündelt die Flugbahnen in einem gemeinsamen Zeichenaufruf
@@ -469,8 +499,9 @@ für höchstens 64 Einschläge. Bei Überlauf bleibt der jüngste Treffer
 des Pilgers sichtbar. Die Körperbewegung jeder Figur läuft unabhängig
 von diesem Limit weiter.
 
-Für Blutspuren gibt es einen zweiten Zeichenaufruf. Bis zu 128 Treffer
-teilen sich einen festen Puffer. Neue Blutspuren ersetzen dann die ältesten.
+Für Blutspuren gibt es feste Puffer für 128 Bodenspuren und 32 Wandspuren.
+Neue Blutspuren ersetzen dann die ältesten. Ein Spritzer an der nahen
+Wand oder Säule läuft nach unten. Die Wand stoppt die Flugbahn.
 Splitter belegen darin keinen Platz. Der Shader berechnet
 den Auftreffort aus derselben Flugbahn und lässt die Tropfen je nach Größe
 in bis zu 30 Sekunden Spielzeit eintrocknen. Der Test erzeugt dafür zehn

@@ -205,6 +205,9 @@ Drückens. Ein unterbrochener Angriff gibt keinen Bonus für den nächsten.
 
 Auch bei einer Pfeilsalve zeigt dir **F**, wann du einen Pfeil abwehren
 kannst. Achte weiterhin auf die zweite Schussbahn.
+Wenn zwei Gegner versetzt ausholen, gelten Hinweis und Taste dem frühesten
+parierbaren Angriff, der dich an deiner Position treffen würde. Weichst du
+seiner Bahn aus, kann die Anzeige zum zweiten Angreifer wechseln.
 Für jeden Angriff, der dich treffen würde, hast du einen Parierversuch.
 Hast du zu früh gedrückt, kannst du immer noch ausweichen. Ein Laufbefehl
 oder der Wechsel zu einem anderen Ziel bricht die Parade ab. Bei Angriffen
@@ -225,6 +228,13 @@ Konter und Fähigkeiten zählen separat. Beim Loslassen und beim Wechsel
 der Waffe beginnt die nächste Folge von vorn. Bewege die Maus, um nach einem Sieg
 die Richtung vorzugeben. Loslassen beendet den automatischen Zielwechsel.
 Ein Bodenklick bricht den Angriff ab.
+
+Der vierte Hieb und ein perfekter Konter ziehen einen breiteren Bogen.
+Trifft der vierte Hieb mindestens drei Gegner direkt, fliegen vom Hauptziel
+Staub und Splitter nach außen. Der Ausstoß verursacht keinen weiteren Schaden.
+Die Zahlen zeigen den tatsächlichen Lebensverlust nach Schutz. Schnelle
+Treffer auf dasselbe Ziel innerhalb von 0,12 Sekunden zählen zusammen.
+Bis zu sechs Zahlen bleiben jeweils 0,6 Sekunden sichtbar.
 
 | Waffen | Bewegung | Schritt beim Kontern |
 | --- | --- | --- |

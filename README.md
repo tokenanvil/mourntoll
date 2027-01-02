@@ -218,14 +218,20 @@ Aufbruch aus dem Dorf.
 
 **Pause** oder **Esc** unterbricht das Spiel auch mitten im Kampf. Mit
 **Fortsetzen** oder erneut **Esc** geht es weiter. Im Pausenmenü kannst du
-Kamerabeben ausschalten und das Kampflicht dämpfen. Beides bleibt nach dem
-Neustart erhalten. Auch bei schweren Treffern läuft der Kampf in Echtzeit weiter.
+Kamerabeben ausschalten, das Kampflicht dämpfen und **Blut** und **Trefferzahlen**
+einzeln ausblenden. Alle vier Einstellungen bleiben nach dem Neustart erhalten.
+Ohne Blut siehst du die Trefferpose und helle Partikel. Auch bei schweren
+Treffern läuft der Kampf in Echtzeit weiter.
 Ist bereits ein Menü offen, schließt **Esc** zuerst dieses Menü.
 
 1. **Klicke auf ein Skelett**, um dich zu nähern und zuzuschlagen. Am Eingang
    stehen sechs Skelette in der ersten Reihe. In der großen Vorkrypta
    warten 38 Gegner, weitere 16 steigen aus dem Boden. Die Raute
-   markiert dein Ziel, das Ausrufezeichen den Angreifer. **Klicke auf den
+   markiert dein Ziel, ein Ausrufezeichen jeden ausholenden Gegner.
+   Auf der Wegscheide und ab Welle 11 im Monsteransturm können bis zu
+   24 Gegner gleichzeitig auf dich zukommen. Holen zwei versetzt aus,
+   gilt die [Parade](docs/faehigkeiten.md#parade-und-konter) dem zuerst
+   drohenden Treffer. **Klicke auf den
    Boden**, um aus dem Kreis zu treten oder einem Stoß oder Pfeil seitlich
    auszuweichen.
    Erscheint **F** über dem
@@ -425,6 +431,7 @@ Seite. Die vier Blender-Dateien wurden mit Blender 5.3.1 geprüft.
 | [Eisen und Gold](docs/galerien/Eisen-und-Gold/Vergleich.html) | Dorfplatz und Vorkrypta im Spiel, im KI-Entwurf und in der früheren Fassung | – |
 | [Bestiarium](docs/galerien/Bestiarium/README.md) | [20 neue Gegnerentwürfe](docs/galerien/Bestiarium/Auswahl.jpg) mit Einzelansichten, Stärken und Schwächen | [Bestiarium.blend](docs/galerien/Bestiarium/Bestiarium.blend) |
 | [Trefferreaktionen](docs/galerien/Treffer/index.html) | [Vorschau](docs/galerien/Treffer/Treffer.mp4) mit Pilger, Knochenwache, Hetzer und Steintroll in Echtzeit und Zeitlupe | – |
+| [Kämpfe im Vergleich](docs/galerien/Treffer/README.md#kämpfe-im-vergleich) | [Vorkrypta](docs/galerien/Treffer/Vorkrypta.mp4), [Mäusegänge](docs/galerien/Treffer/Maeusegaenge.mp4), [Wandtreffer](docs/galerien/Treffer/Wandtreffer.mp4) und [Feuerkette](docs/galerien/Treffer/Feuerkette.mp4) | – |
 | [Waffenkammer](docs/galerien/Waffenkammer/index.html) | Sechs Bildtafeln und die 36 Waffen in Bewegung | [Waffenkammer.blend](docs/galerien/Waffenkammer/Waffenkammer.blend) |
 | [Dorflichter](docs/galerien/Dorflichter/Vergleich.html) | Dorfplatz, Fähren und Werkstätten | [Dorflichter.blend](docs/galerien/Dorflichter/Dorflichter.blend) |
 | [Gewölbelicht](docs/galerien/Gewoelbelicht/Vergleich.html) | Krypta, Salzstollen und Glockenguss | [Gewoelbelicht.blend](docs/galerien/Gewoelbelicht/Gewoelbelicht.blend) |
