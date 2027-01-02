@@ -12,11 +12,14 @@ func run(check: Callable) -> void:
 		check.call(clip == Effects.ambience(place), "Ort %d verwendet denselben Audiostream erneut" % place)
 		check.call(clip.format == AudioStreamWAV.FORMAT_16_BITS and not clip.stereo
 			and clip.mix_rate == Effects.RATE and clip.loop_mode == AudioStreamWAV.LOOP_FORWARD
-			and clip.loop_begin == 0 and clip.loop_end * 2 == data.size(),
+			and clip.loop_begin == 0 and clip.loop_end == roundi(Effects.PROFILE[&"room"][0] * Effects.RATE),
 			"Ort %d wiederholt den vollständigen Mono-Clip" % place)
+		var end := clip.loop_end * 2
+		check.call(data.size() == end + 2 and data.decode_s16(end) == data.decode_s16(0),
+			"Ort %d liefert auch am Schleifenende den ersten Abtastwert" % place)
 		check.call(data not in sounds, "Ort %d besitzt eine eigene Geräuschkulisse" % place)
 		sounds.append(data)
-		brightness[place] = _measure(data, place, check)
+		brightness[place] = _measure(data.slice(0, end), place, check)
 	check.call(Effects.clip(&"room") == Effects.ambience(0), "Die Krypta bleibt der Standardraum")
 	check.call(Effects.ambience(99) == Effects.ambience(0), "Unbekannte Orte verwenden die Krypta")
 	check.call(brightness[3] < brightness[0] and brightness[2] > brightness[0],
