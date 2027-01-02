@@ -53,6 +53,43 @@ func run(check: Callable) -> void:
 	check.call(not run.guarded() and hp_after == game.hero.hp, "Rückkehr zahlt nicht noch einmal")
 	_load_test(check)
 	_approach(check)
+	_returning_packs(check)
+
+
+func _returning_packs(check: Callable) -> void:
+	for seed_value in [42, 1873, 32107]:
+		var run := Descent.new(seed_value)
+		run.restore(Dungeon.HUB, [Dungeon.ENTRY, Dungeon.HUB], false, 90)
+		var game := run.game
+		var road := game.room.reach
+		road.cleared = (1 << (14 + road.elites())) - 1
+		road.prizes = road.cleared & ~16383
+		var cleared := road.cleared
+		var point := road.centers[4]
+		game.hero_pos = point
+		for visit in 2:
+			game.active_limit = 0
+			run.advance(6.0)
+			check.call(not game.living(), "Kein Nachrücken über die Figurengrenze")
+			game.active_limit = 8
+			for tick in 360:
+				run.advance(1.0 / 60)
+				if game.living():
+					break
+			check.call(game.living() == 8 and run.exits_open() and run.fighting(),
+				"Auch im geräumten Bezirk erscheinen acht Gegner beim Besuch %d" % visit)
+			for foe in game.enemies:
+				if not foe.fighter.hp:
+					continue
+				check.call(foe.pos.distance_to(point) >= 3 and game.room.can_step(point, foe.pos),
+					"Jeder neue Gegner hat Abstand und einen freien Weg")
+				foe.fighter.take_damage(999)
+			run.advance(0.01)
+			check.call(not run.guarded() and road.cleared == cleared and game.hero.hp == 90
+				and run.ground().is_empty(), "Wiederkehrende Gruppen verändern weder Prämien noch Revierfortschritt")
+			game.hero_pos = road.centers[3]
+			run.advance(0.1)
+			game.hero_pos = point
 
 
 func _approach(check: Callable) -> void:

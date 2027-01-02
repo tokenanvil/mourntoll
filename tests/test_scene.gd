@@ -63,20 +63,20 @@ func run(check: Callable) -> void:
 				"Skelett %d steht einzeln anklickbar im Bild bei %s" % [i, resolution])
 		_click(tree.root, camera.unproject_position(Vector3(-3.4, 0, -3.4)))
 		duel._physics_process(1.0 / 60)
-		check.call(duel.goal.visible and not duel.get_node("Crypt")._obstacles[0].visible,
-			"Zielmarke hinter der Säule sichtbar bei %s" % resolution)
+		check.call(not duel.goal.visible and not duel.get_node("Crypt")._obstacles[0].visible,
+			"Freie Sicht hinter der Säule ohne Bodenwegweiser bei %s" % resolution)
 		# Die Treppe steigt zur Rückwand hin an. Auf die sichtbaren Tritte klicken.
 		var entry: Vector2 = duel.descent.plan.stairs(Dungeon.ENTRY)
 		for step in range(7, 0, -1):
 			var top := Vector3(entry.x, step * 0.12, entry.y + 0.63 + (7 - step) * 0.34)
 			_click(tree.root, camera.unproject_position(top))
 			duel._physics_process(1.0 / 60)
-			var marked: bool = duel.goal.visible and duel.goal.position.y > top.y
+			var unmarked: bool = not duel.goal.visible
 			for tick in 160:
 				if duel.game.route.is_empty():
 					break
 				duel._physics_process(1.0 / 60)
-			check.call(marked and duel.hero.position.distance_to(top) < 0.01,
+			check.call(unmarked and duel.hero.position.distance_to(top) < 0.01,
 				"Klick trifft Stufe %d bei %s" % [step, resolution])
 		var floor_point := Vector3(entry.x + 4.1, 0, entry.y)
 		_click(tree.root, camera.unproject_position(floor_point))
@@ -123,11 +123,8 @@ func run(check: Callable) -> void:
 		_click(tree.root, duel.panel.get_node("Equip").get_global_rect().get_center())
 		duel.panel.close()
 	for destination in [Dungeon.HUB, Dungeon.EXIT]:
-		var beam := duel.get_node_or_null("Crypt/Guide") as SpotLight3D
-		var point: Vector2 = duel.descent.threshold(destination)
-		var direction := Vector3(point.x, 0, point.y)
-		check.call(beam != null and beam.position.direction_to(direction).is_equal_approx(-beam.basis.z),
-			"Die Lichtführung weist wie die Glocke zur nächsten Schwelle")
+		check.call(not duel.has_node("Crypt/Guide") and not duel.has_node("Crypt/BootPrints"),
+			"Kein Lichtkegel und keine Fußspuren verraten die nächste Schwelle")
 		duel.descent.travel(destination)
 		for i in 2200:
 			duel._physics_process(1.0 / 60)

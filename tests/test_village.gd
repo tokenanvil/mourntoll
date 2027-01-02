@@ -159,10 +159,10 @@ func _trace(tree: SceneTree, check: Callable) -> void:
 	scene.journey.depart()
 	scene.descent.restore(Dungeon.HUB, [Dungeon.ENTRY], false, 100)
 	scene._begin()
-	check.call(scene.has_node("Crypt/Trace") and scene.descent.travel(Dungeon.CACHE),
-		"Die sichtbare Spur weist an der Wegscheide in die freiwillige Kammer")
+	check.call(not scene.has_node("Crypt/Trace"), "Keine Bodenspur zur freiwilligen Kammer")
+	check.call(scene.descent.travel(Dungeon.CACHE), "Die freiwillige Kammer bleibt zugänglich")
 	_walk(scene)
-	check.call(scene.descent.current == Dungeon.CACHE, "Die Spur setzt keine weitere Eingabe voraus")
+	check.call(scene.descent.current == Dungeon.CACHE, "Der Weg zur Kammer gelingt mit einem Klick")
 	var hud := scene.get_node("HUD")
 	await tree.process_frame
 	await tree.process_frame

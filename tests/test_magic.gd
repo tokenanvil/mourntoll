@@ -41,7 +41,25 @@ func run(check: Callable) -> void:
 	_pressure(check)
 	_intercepted(check)
 	_portal(check)
+	_empty_room(check)
 	_save(check)
+
+
+func _empty_room(check: Callable) -> void:
+	for id in ["ring", "frost", "wall", "fireball", "lure", "anchor"]:
+		var run := Descent.new(1873)
+		run.restore(Dungeon.ENTRY, [Dungeon.ENTRY], false, 70)
+		run.skills.learn(id, ["fen", "frost"])
+		var point := run.game.hero_pos + Vector2.RIGHT
+		check.call(run.cast_spell(id, point).is_empty() and run.magic.active.size() == 1
+			and run.skills.mana == 100 - Spells.COST[id] and not run.fighting(),
+			"Zauber ohne Gegner im geräumten Eingang · " + id)
+		if id == "anchor":
+			run.game.hero_pos = point
+			check.call(run.cast_spell(id).is_empty() and run.game.hero_pos == Dungeon.START,
+				"Kostenlos zurück zum Reifanker außerhalb eines Kampfes")
+		run.advance(0.1)
+		check.call(not run.guarded() and run.ground().is_empty(), "Kein weiterer Sieg durch " + id)
 
 
 func _books(trip: Journey, check: Callable) -> void:
@@ -354,8 +372,10 @@ func _portal(check: Callable) -> void:
 	trip.explore("fen")
 	var run := trip.run
 	run.attack()
-	check.call(not trip.portal().is_empty() and trip.active_run == run and trip.skills.mana == 100,
-		"Ein begonnener Kampf lässt sich nicht überspringen")
+	var enemy := run.game.warden
+	check.call(trip.portal().is_empty() and trip.visiting and trip.skills.mana == 85
+		and trip.portal().is_empty() and trip.active_run == run and run.game.warden == enemy,
+		"Das Tor unterbricht einen Kampf und kehrt zur selben Wache zurück")
 	check.call(Pilgrim.fight(run) and Pilgrim.visit(run, Dungeon.HUB), "Sicherer Ort auf dem Nebenpfad")
 	var anchor := run.game.hero_pos
 	var seed_before := trip.seed_value

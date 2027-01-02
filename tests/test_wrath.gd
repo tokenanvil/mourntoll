@@ -54,18 +54,41 @@ func _scene(check: Callable) -> void:
 	var key := InputEventKey.new()
 	key.pressed = true
 	key.keycode = KEY_G
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_RIGHT
+	click.position = tree.root.size * 0.5
+	click.pressed = true
+	scene._quick(4)
+	tree.root.push_input(click)
 	scene._open_pause()
 	tree.root.push_input(key)
 	scene._physics_process(4.0)
 	check.call(scene.game.wrath.charge == 8 and scene.game.streak == 8,
-		"Pause sperrt G und hält den Blutrausch an")
+		"Pause verwirft den ersten Rechtsklick und hält den Blutrausch an")
 	scene.pause_menu.close()
+	scene._physics_process(0.4)
 	tree.root.push_input(key)
+	check.call(scene.game.wrath.charge == 8 and not scene.in_village(), "G hat keine Wirkung mehr")
+	tree.root.push_input(click)
+	click.double_click = true
+	tree.root.push_input(click)
 	scene._physics_process(0.08)
-	check.call(scene.bursts.bell.visible and scene.game.wrath.charge == 0, "G funktioniert auch stumm")
+	check.call(scene.bursts.bell.visible and scene.game.wrath.charge == 0, "Rechter Doppelklick wirkt stumm")
+	scene._physics_process(0.5)
+	check.call(not scene.in_village() and scene.journey.skills.mana == 100,
+		"Kein verzögerter Torzauber nach dem Doppelklick")
 	scene._restart()
 	check.call(not scene.bursts.bell.visible and scene.game.wrath.charge == 0
 		and scene.game.streak == 0, "Neustart ohne Nachhall oder Blutrausch")
+	var empty: Descent = scene.descent
+	empty.restore(0, [0], false, 70)
+	scene.game.wrath.charge = 8
+	click.double_click = false
+	tree.root.push_input(click)
+	click.double_click = true
+	tree.root.push_input(click)
+	check.call(scene.game.wrath.charge == 0 and not scene.descent.fighting(),
+		"Auch ohne Gegner lässt sich die volle Glocke auslösen")
 	scene.sound.stop()
 	scene.queue_free()
 	await tree.process_frame

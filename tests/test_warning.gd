@@ -440,10 +440,11 @@ func _skill_scene(check: Callable, id: String) -> void:
 	await tree.process_frame
 	check.call(scene.threat.visible and hud.get_node("CastSecond").visible,
 		"Vor dem Einsatz sind Warnung und beide Aktionen sichtbar · " + id)
-	if counter:
-		_key(tree.root, KEY_Q)
-	else:
-		_click(tree.root, hud.get_node("Cast"))
+	_key(tree.root, KEY_Q)
+	_key(tree.root, KEY_W)
+	check.call(skills.energy == skills.MAX_ENERGY and skills.mark_time() == 0,
+		"Q und W lösen keine Fähigkeiten aus")
+	_click(tree.root, hud.get_node("Cast"))
 	scene._physics_process(0.1)
 	await tree.process_frame
 	await tree.process_frame
@@ -459,12 +460,9 @@ func _skill_scene(check: Callable, id: String) -> void:
 	_key(tree.root, KEY_ESCAPE)
 	_key(tree.root, KEY_ESCAPE)
 	var hp := game.warden.hp
-	if counter:
-		_click(tree.root, hud.get_node("CastSecond"))
-	else:
-		_key(tree.root, KEY_W)
+	_click(tree.root, hud.get_node("CastSecond"))
 	check.call(game.warden.hp == hp - (46 if counter else 35) and skills.mark_time() == 0,
-		"Die zweite Aktion wird per Taste oder Klick genau einmal ausgelöst · " + id)
+		"Der zweite Klick löst die Folgeaktion genau einmal aus · " + id)
 	DirAccess.remove_absolute(scene.store.path)
 	scene.sound.stop()
 	scene.queue_free()
