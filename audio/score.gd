@@ -3,7 +3,7 @@ extends Node
 const CUES := [
 	preload("res://audio/music/village.wav"),
 	preload("res://audio/music/grabstrom.wav"),
-	preload("res://audio/music/salt.wav"),
+	preload("res://audio/music/knochenmarsch.wav"),
 	preload("res://audio/music/foundry.wav"),
 	preload("res://audio/music/bell.wav"),
 ]

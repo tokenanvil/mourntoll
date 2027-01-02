@@ -8,7 +8,14 @@ Techno-Beat mit verzerrten Gitarren. Die ersten 51,2 Sekunden gehen in eine
 eigens dafür erzeugte Fortsetzung über. Bei 1:42 bleibt ein dumpfer Puls,
 bei 1:55 kehrt das Riff zurück. Die letzten sechs Schläge gehen in den
 Anfangsrhythmus über. Der Schnitt liegt nahe einem Nulldurchgang beider
-Kanäle. Für den nächsten Raum ist **Knochenmarsch** mit drei Minuten geplant.
+Kanäle.
+
+Im **Salzstollen** spielt [Knochenmarsch](musik/knochenmarsch.m4a).
+Das mit OpenAI Sound für Mourntoll erzeugte Stück beginnt mit einem
+abgedämpften Gitarrenriff. Nach den ersten 48 Sekunden variiert die
+Fortsetzung den Rhythmus. Bei 1:36 weicht die Gitarre einem dumpfen Puls
+und einem anschwellenden Heulen. Bei 1:48 antwortet eine höhere Gitarre.
+In den letzten beiden der 120 Takte geht das Stück ins Anfangsriff über.
 
 Im [Hauptthema](musik/theme.m4a) fällt der Ruf von **D über C nach A**.
 Die Antwort springt zum **E** und kehrt zum **D** zurück. Auf eine punktierte
@@ -23,7 +30,7 @@ bei 80 Vierteln pro Minute im 4/4-Takt.
 | [Hauptthema](musik/theme.m4a) | 90 s | 4/4 · 80 | 0:00 Ruf, 0:30 Flöte, 1:00 Horn und Streicher | [MIDI](musik/theme.mid) |
 | [Dorf](musik/village.m4a) | 48 s | 3/4 · 75 | 0:19,2 Cello unter der wiederkehrenden Flöte, 0:33,6 Flöte allein über der Begleitung | [MIDI](musik/village.mid) |
 | [Vorkrypta · Grabstrom](musik/grabstrom.m4a) | 180 s | 4/4 · 150 | 0:06,4 Gitarren, 1:42 Puls, 1:55 Riff | – |
-| [Salzstollen](musik/salt.m4a) | 38,4 s | 4/4 · 100 | 0:02,4 Cello, ab 0:04,2 gezupfte Antwort, ab 0:12 vertauschte Rollen | [MIDI](musik/salt.mid) |
+| [Salzstollen · Knochenmarsch](musik/knochenmarsch.m4a) | 180 s | 4/4 · 160 | 0:12 Schlagzeug, 1:36 Puls, 1:48 Gitarrenantwort | – |
 | [Glutgießerei](musik/foundry.m4a) | 57,6 s | 4/4 · 75 | 0:06,4 Bratsche, 0:19,2 ohne Trommel, 0:38,4 mit beiden Geigenstimmen | [MIDI](musik/foundry.mid) |
 | [Glockenkammer](musik/bell.m4a) | 72 s | 4/4 · 80 | 0:00 Horn und Cello, 0:24 leise im Cello, 0:48 im vollen Satz | [MIDI](musik/bell.mid) |
 
@@ -53,7 +60,8 @@ Es wurden keine fremden Aufnahmen, MIDI-Dateien oder modernen Bearbeitungen
   Pedalthema, Auftakt und T. 1–8 (Druck S. 289). Der auf vier Takte
   verkürzte Bass kehrt fünfmal wieder. Cello, Chor und Bratsche wechseln
   die Begleitung, vor dem Neubeginn bleiben die tiefen Saiten.
-- **Salzstollen #102** · Antonio Vivaldi, L’inverno RV 297, op. 8 Nr. 4,
+- **Früherer Salzstollen #102** ([MIDI](musik/salt.mid)) · Antonio Vivaldi,
+  L’inverno RV 297, op. 8 Nr. 4,
   Erstdruck der Stimmen, Le Cène, Amsterdam, um 1725, Platte 520,
   [IMSLP 310709](https://imslp.org/wiki/Special:ImagefromIndex/310709) und
   [310710](https://imslp.org/wiki/Special:ImagefromIndex/310710).
@@ -90,15 +98,17 @@ Für die Spielmischung verwendet dieselbe [Partitur](musik/score.py) einen
 Instrumente und Pegel in GarageBand anders klingen. Mit
 `python3 -B docs/musik/score.py` entstehen die MIDI-Dateien, einzelne
 Stereo-WAV-Spuren, die Summe und die sechs M4A-Dateien in einem neuen temporären
-Ordner. Dazu gehört die frühere Vorkrypta. Grabstrom hat keine MIDI-Partitur.
+Ordner. Darunter sind die früheren Stücke für Vorkrypta und Salzstollen.
+Für Grabstrom und Knochenmarsch gibt es keine MIDI-Partituren.
 Der erste Ausgabewert ist der Pfad. Änderungen in GarageBand
 werden dabei nicht zurückgelesen. Für den geprüften Lauf kamen Python 3.15.3,
 NumPy 2.6.0 und FFmpeg 9.1 zum Einsatz. Spiel und Build benötigen diese
 Werkzeuge nicht.
 
 Die Synthese arbeitet mit 24 kHz. Bei den Ortsstücken läuft der Ausklang
-in den Schleifenanfang hinein. Für Grabstrom wurde der 48-kHz-Mix um
-7,2 dB auf −21,3 LUFS abgesenkt. Die anderen Ortsstücke liegen bei
+in den Schleifenanfang hinein. Für die Spielmischung wurden die 48-kHz-Master
+von Grabstrom um 7,2 dB und von Knochenmarsch um 6,5 dB abgesenkt.
+Beide erreichen damit −21,3 LUFS. Die anderen Ortsstücke liegen bei
 −21,0 bis −21,1 LUFS. Das Hauptthema hat keinen eigenen Einsatzort.
 
 Der [Musikexport](musik/soundtrack.py) verwendet FFmpeg und FFprobe.
@@ -121,8 +131,8 @@ Trimmen und Normalisierung ausschalten, vorwärts ab Sample 0 wiederholen
 und den ausgegebenen Wert für `loop_end` setzen. Der Export gleicht den
 AAC-Restversatz in den letzten 96 Stereopaaren aus und hinterlegt am
 Endindex das erste Paar für Godots Interpolation. Dieses zusätzliche
-Paar liegt außerhalb der Schleife. Grabstrom spielt so exakt 7.938.000
-Stereopaare in 180 Sekunden.
+Paar liegt außerhalb der Schleife. Grabstrom und Knochenmarsch spielen
+so jeweils exakt 7.938.000 Stereopaare in 180 Sekunden.
 
 Der [Musikspieler](../audio/score.gd) wechselt die Musik über 1,4 Sekunden.
 Beim Ausholen eines Gegners senkt er sie kurzfristig auf 32 Prozent ab.
@@ -166,8 +176,13 @@ für die bisherigen MP3s. Nach der Umstellung bestanden alle 51 Prüfungen
 der [Mischpult-Suite](../tests/test_mix.gd), darunter der Umsprung im
 Godot-Mixer und die exakten Schleifengrenzen. In einer
 achtsekündigen Aufnahme von 2:56 bis 0:04 blieb der Puls ohne hörbare
-Pause oder Knacken erhalten. Die folgenden Proben zu #105 dokumentieren
-die frühere Musik.
+Pause oder Knacken erhalten.
+
+Vor dem Wechsel zu Knochenmarsch schlugen fünf Prüfungen für den Salzstollen
+fehl. Danach bestanden alle 53 Mischpultprüfungen. Zwei volle Durchläufe
+im Godot-Mixer zeigten nach 3:00 und 6:00 denselben Takt ohne Zeitversatz.
+In der Aufnahme von 2:54 bis 0:04 war weder ein Knacken noch eine Pause
+zu hören. Die folgenden Proben zu #105 dokumentieren die frühere Musik.
 
 Die Bestätigung zu #20 und #11 gilt für die frühere Musik. **Die persönliche
 Kopfhörerprobe für #105 ist offen.** In der [Stereoaufnahme](musik/signals.mp3)
