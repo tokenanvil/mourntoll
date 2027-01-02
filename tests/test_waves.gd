@@ -76,9 +76,13 @@ func _formations(check: Callable) -> void:
 		run._wave = run._waves.size() - 1
 		run._setup_wave()
 		run.game.alert = true
-		check.call(run.game.living() == 34 and run.game.reserve == 14, "34 von 48 Gegnern warten im Raum")
-		for i in 240:
-			run.advance(Pilgrim.STEP)
+		check.call(run.game.living() == 20 and run.game.reserve == 28, "20 von 48 Gegnern warten im Raum")
+		for i in 7:
+			var start := run.game.enemies.size()
+			for foe in run.game.enemies.slice(start - 4):
+				foe.fighter.take_damage(999)
+			run.game._reinforce(1.0)
+			check.call(run.game.living() == 20, "Nur vier freie Plätze werden nachbesetzt")
 		check.call(run.game.enemies.size() == 48 and run.game.reserve == 0
 			and run.game.enemies[0].fighter.max_hp > run.game.enemies[1].fighter.max_hp,
 			"Volle Stärke der Wache und 47 Begleiter auf Ebene %d" % (depth + 1))
@@ -104,8 +108,8 @@ func _horde(check: Callable) -> void:
 				"%s hat am Eingang %d Leben und fällt mit einem Treffer der Startklinge" % [foe.kind, hp])
 			positions.append(foe.pos)
 		run.advance(1.0)
-		check.call(positions.size() == (38 if game.room.hall else 6) and not game.alert, "Die Eingangsgruppe wartet")
-		check.call(game.reserve == (16 if game.room.hall else 0), "In der großen Halle rücken sechzehn Gegner nach")
+		check.call(positions.size() == (23 if game.room.hall else 6) and not game.alert, "Die Eingangsgruppe wartet")
+		check.call(game.reserve == (31 if game.room.hall else 0), "In der großen Halle rücken 31 Gegner nach")
 		_charge(run, positions, check)
 
 
@@ -142,8 +146,8 @@ func _charge(run: Descent, positions: Array[Vector2], check: Callable) -> void:
 	check.call(not reversal, "Die hintere Reihe pendelt bei blockiertem Weg nicht hin und her")
 	if game.room.hall:
 		var living := game.enemies.filter(func(e): return e.fighter.hp > 0)
-		check.call(game.enemies.size() == 54 and game.reserve == 0,
-			"Der vollständige Ansturm umfasst 54 Gegner einschließlich besiegter Wachen")
+		check.call(game.enemies.size() + game.reserve == 54 and living.size() <= 23 and game.reserve > 0,
+			"Von 54 Gegnern greifen höchstens 23 gleichzeitig an")
 		check.call(living.all(func(e): return not game.room.path(game.hero_pos, e.pos).is_empty()),
 			"Alle Nachzügler erreichen den Pilger")
 	check.call(warnings == 1 and closest >= 0.8, "Ansturm mit Abstand und einer Warnung zugleich")
@@ -261,8 +265,11 @@ func _choir(check: Callable) -> void:
 		and run.ground().keys()[0].id == "book_wall", "Der Magier behält das Buch der Flammenwand")
 	run._wave = 2
 	run._setup_wave()
-	check.call(game.living() == 12 and game.reserve == 5, "Zwölf Gegner warten, fünf steigen beim Troll auf")
-	game._reinforce(2.0)
+	check.call(game.living() == 7 and game.reserve == 10, "Sieben Gegner warten, zehn steigen beim Troll auf")
+	for group in 3:
+		for foe in game.enemies.slice(-4):
+			foe.fighter.take_damage(999)
+		game._reinforce(2.0)
 	var kinds := game.enemies.map(func(foe): return foe.kind)
 	check.call(kinds.count("archer") == 2 and kinds.count("gnome") == 14 and game.enemies.size() + 3 == 20,
 		"Zwei Schützen und vierzehn Gnome bleiben beim Troll, zusammen zwanzig Gegner im Raum")
@@ -787,8 +794,8 @@ func _arena(check: Callable) -> void:
 		var match_run := trial.run
 		for i in 200:
 			match_run.advance(1.0 / 60.0)
-		var limit := 1 if wave % 5 == 0 else (18 if wave == 9 else 24)
-		check.call(match_run.game.living() == limit and (wave != 11 or match_run.game.reserve == 2),
+		var limit := 1 if wave % 5 == 0 else (11 if wave == 9 else 14)
+		check.call(match_run.game.living() == limit and (wave != 11 or match_run.game.reserve == 12),
 			"Volle Arena vor dem ersten Sieg · Welle %d" % wave)
 	var trip := Journey.new(1873)
 	var before := Checkpoint.encode(trip)
@@ -841,8 +848,8 @@ func _arena(check: Callable) -> void:
 			check.call(run.next_wave(true) and not run.next_wave(true) and trip.skills.mana == 85
 				and run.game.hero.hp == run.game.hero.max_hp and trip.skills.energy == Skills.MAX_ENERGY,
 				"Einmalige Erholung für Welle %d" % (wave + 1))
-	check.call(bosses == 20 and active <= 24 and largest < 4096,
-		"100 Wellen, 20 Bosse, höchstens 24 aktive Gegner, kompakter Spielstand")
+	check.call(bosses == 20 and active <= 14 and largest < 4096,
+		"100 Wellen, 20 Bosse, höchstens 14 aktive Gegner, kompakter Spielstand")
 	check.call(trip.leave_arena(true) and trip.run == null, "Freiwilliger Ausstieg")
 	before.gold = trip.inventory.gold
 	check.call(Checkpoint.encode(trip) == before, "Dorf und nächster Abstieg bleiben unverändert")
@@ -863,7 +870,7 @@ func _arrivals(check: Callable) -> void:
 	game.hero_pos = announced[0]
 	run.advance(0.02)
 	var safe := true
-	for foe in game.enemies.slice(12):
+	for foe in game.enemies.slice(7):
 		safe = safe and foe.pos in announced and foe.pos.distance_to(game.hero_pos) >= 3.0
 	check.call(safe and game.reserve < reserve and game.enemies.size() <= arena.CAP,
-		"Nur angekündigte, immer noch sichere Punkte bei höchstens 18 Angreifern")
+		"Nur angekündigte, immer noch sichere Punkte bei höchstens 14 Angreifern")

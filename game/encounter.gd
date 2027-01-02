@@ -16,6 +16,8 @@ const COUNTER_SPEED := HERO_SPEED * 1.65
 const ALERT_DISTANCE := 5.8
 const SPAWN_SPACING := 2.4
 const HORDE_SPACING := 1.1
+const CROWD_SPACING := 1.45
+const LARGE_GROUP := 10
 const CIRCLE_SPEED := 1.15
 const COUNTER_TIME := 0.65
 const RUSH_TIME := 3.0
@@ -54,11 +56,12 @@ var sentries := false
 var ambushed := false
 var squad: Squad
 var squad_members: Array[Enemy] = []
-var active_limit := 24
+var active_limit := Menagerie.GROUP_LIMIT
 var scripted := false
 var road_pending := false
 var reserve := 0
 var _buried: Array[String] = []
+var _staged := false
 var extra_attack := false
 var arena: Arena
 var _arrival := 0.3
@@ -94,6 +97,7 @@ func setup(kinds: Array, spawn: Vector2, formation: Array = [], posted := false,
 	ambushed = false
 	horde = not formation.is_empty() and not sentries
 	reserve = 0
+	_staged = false
 	_buried.clear()
 	_arrival = 0.3
 	var coordinated := not horde and not sentries and Squad.matches(kinds)
@@ -194,10 +198,16 @@ static func posted_count(total: int) -> int:
 func deploy(company: Array[String]) -> void:
 	# Die erste Reihe zählt mit. Die übrigen Plätze bleiben auch nach einem
 	# Flächentreffer oder einem zusätzlichen Eckhinterhalt fest vergeben.
-	var waiting := posted_count(enemies.size() + company.size()) - enemies.size()
+	var total := enemies.size() + company.size()
+	var posted := posted_count(total)
+	_staged = total >= LARGE_GROUP
+	if _staged:
+		posted = Menagerie.group_size(posted)
+		active_limit = posted
+	var waiting := posted - enemies.size()
 	# Einzelne Begleiter am Tor ändern weder die Knochenmodelle noch die
 	# Kampfweise der regulären Wache.
-	horde = enemies.size() + company.size() >= 6
+	horde = total >= 6
 	# Räume die Treppe frei und verteile die Wachen auf mehrere Ringe.
 	var placed := 0
 	var forward := waiting
@@ -910,35 +920,56 @@ func _reinforce(delta: float) -> void:
 	if arena:
 		arena.reinforce(self, delta)
 		return
+	var batch := mini(Menagerie.BATCH, reserve) if _staged else reserve
+	if _staged and living() + batch > active_limit:
+		return
 	_arrival -= delta
-	while _arrival <= 0.0 and reserve > 0:
-		var kind := _buried[_buried.size() - reserve]
-		# Zwei Seitenzüge und offene Gräber im Rücken der ersten Reihe.
-		var side := 1 if reserve % 2 == 0 else -1
-		var from := Vector2(9.5 * side, -5.0 + (reserve % 11))
-		if reserve % 3 == 0:
-			from = Vector2(side * (1.0 + reserve % 7), -8.0)
-		if kind in Menagerie.KINDS:
-			from = hero_pos + Vector2.UP.rotated(side * (0.32 + (reserve % 8) * 0.28)) * 6.4
-		for i in 72:
-			var point := from + Vector2.RIGHT.rotated(i * 2.4) * sqrt(i) * 0.9
-			if i >= 48:
-				# Am Hallenrand kann die ganze Suchspirale draußen liegen.
-				point = hero_pos + Vector2.RIGHT.rotated(i * TAU / 24) * 5.0
-			if point.distance_to(hero_pos) < 3 or not room.walkable(point) or not _spaced(null, point):
-				continue
-			if room.path(point, hero_pos).is_empty():
-				continue
-			_add_enemy(kind, point, true)
-			if warden.hp == 0:
-				target_index = enemies.size() - 1
-			enemies.back().emergence = 0.32
-			reserve -= 1
-			break
-		if enemies[0].kind in ["gnome", "vampire"]:
-			_arrival += 0.65 if reserve % 6 == 0 else 0.12
-		else:
+	if _arrival > 0.0:
+		return
+	for _slot in batch:
+		var sent := _buried.size() - reserve
+		var point := _arrival_point(_entrance(sent))
+		if not point.is_finite():
+			_arrival = 0.3
+			return
+		_add_enemy(_buried[sent], point, true)
+		if warden.hp == 0:
+			target_index = enemies.size() - 1
+		enemies.back().emergence = 0.32
+		reserve -= 1
+		if not _staged:
 			_arrival += 0.09
+			if _arrival > 0.0:
+				break
+	if _staged:
+		_arrival = 0.65
+
+
+func _entrance(sent: int) -> Vector2:
+	if _staged:
+		# Ein Trupp pro Zugang. Die Ablösung wechselt zwischen Seitengängen und Mitte.
+		var lane := floori(float(sent) / Menagerie.BATCH) % 3
+		return Vector2((lane - 1) * 10, -8 + (sent % Menagerie.BATCH) * 3)
+	var side := 1 if reserve % 2 == 0 else -1
+	if _buried[sent] in Menagerie.KINDS:
+		return hero_pos + Vector2.UP.rotated(side * (0.32 + (reserve % 8) * 0.28)) * 6.4
+	if reserve % 3 == 0:
+		return Vector2(side * (1.0 + reserve % 7), -8.0)
+	return Vector2(9.5 * side, -5.0 + (reserve % 11))
+
+
+func _arrival_point(origin: Vector2) -> Vector2:
+	var minimum := 4.5 if _staged else 3.0
+	for i in 72:
+		var point := origin + Vector2.RIGHT.rotated(i * 2.4) * sqrt(i) * 0.9
+		if i >= 48:
+			# Am Hallenrand kann die ganze Suchspirale draußen liegen.
+			point = hero_pos + Vector2.RIGHT.rotated(i * TAU / 24) * 5.0
+		if point.distance_to(hero_pos) < minimum or not room.walkable(point) or not _spaced(null, point):
+			continue
+		if not room.path(point, hero_pos).is_empty():
+			return point
+	return Vector2.INF
 
 
 func _follow_echo(enemy: Enemy, delta: float) -> void:
@@ -1077,9 +1108,15 @@ func push_wave(indices: Array[int], center := Vector2.INF, distance := 0.9) -> v
 
 
 func _spaced(enemy: Enemy, point: Vector2) -> bool:
+	var spacing := HORDE_SPACING
+	if horde and enemies.size() >= LARGE_GROUP:
+		spacing = CROWD_SPACING
 	for other in enemies:
-		if point.distance_squared_to(other.pos) < HORDE_SPACING * HORDE_SPACING \
-				and other != enemy and other.fighter.hp > 0:
+		if other == enemy or not other.fighter.hp:
+			continue
+		var gap := point.distance_squared_to(other.pos)
+		# Nach einem Stoß können sich zwei Wachen schon zu nahe stehen.
+		if gap < spacing * spacing and (not enemy or gap <= enemy.pos.distance_squared_to(other.pos)):
 			return false
 	return true
 

@@ -117,7 +117,7 @@ func _actions(check: Callable) -> void:
 func _quiet(check: Callable) -> void:
 	var run := Descent.new(1873)
 	_wait(run, 15.0)
-	check.call(run.game.enemies.size() == 38 and not run.fighting(), "Kein Trupp vor der wartenden Eingangswache")
+	check.call(run.game.enemies.size() == 23 and not run.fighting(), "Kein Trupp vor der wartenden Eingangswache")
 	check.call(Pilgrim.fight(run), "Zunächst die Eingangshorde besiegen")
 	var gold := run.inventory.gold
 	var items := run.ground().keys()

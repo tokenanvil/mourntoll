@@ -17,6 +17,13 @@ const DEPTHS := [
 const KINDS := MINES + DEPTHS
 const FIRST_RESERVE := 30
 const DEEP_RESERVE := 30
+const GROUP_LIMIT := 14
+const EARLY_LIMIT := 11
+const BATCH := 4
+
+
+static func group_size(previous: int) -> int:
+	return roundi(previous * 0.6)
 
 
 static func reinforced(total: int) -> int:

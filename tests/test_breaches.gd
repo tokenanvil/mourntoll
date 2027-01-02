@@ -13,6 +13,8 @@ func run(check: Callable) -> void:
 	scene.journey.depart()
 	scene._begin()
 	scene.game.alert = true
+	for foe in scene.game.enemies.slice(-4):
+		foe.fighter.take_damage(999)
 	var first: int = scene.game.enemies.size()
 	var seen := false
 	for i in 45:

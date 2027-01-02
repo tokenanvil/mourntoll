@@ -45,7 +45,7 @@ func _halls(check: Callable) -> void:
 			var start := 0
 			var posted := run.game.living()
 			var count := 0
-			for i in 421:
+			for i in 601:
 				if i:
 					run.game.advance(Pilgrim.STEP)
 				for index in range(start, run.game.enemies.size()):
@@ -58,6 +58,10 @@ func _halls(check: Callable) -> void:
 							and not run.game.room.path(foe.pos, run.game.hero_pos).is_empty(),
 							"Freier, erreichbarer Platz ohne Soforttreffer für " + foe.kind)
 				start = run.game.enemies.size()
+				if not run.game.reserve:
+					break
+				for foe in run.game.enemies:
+					foe.fighter.take_damage(999)
 			check.call(count == (40 if depth == 0 else 31), "Große gemischte Gruppe auf Ebene %d" % (depth + 1))
 		check.call(seen.size() == 20, "Alle zwanzig Arten sind im normalen Abstieg erreichbar")
 
@@ -68,22 +72,39 @@ func _fixed_group(check: Callable) -> void:
 		var game := run.game
 		var positions := game.enemies.map(func(foe): return foe.pos)
 		run.advance(15.0)
-		check.call(not game.alert and game.living() == 38 and game.reserve == 16
+		check.call(not game.alert and game.living() == 23 and game.reserve == 31
 			and positions == game.enemies.map(func(foe): return foe.pos),
-			"38 von 54 Gegnern warten auch nach 15 Sekunden an ihren Plätzen")
+			"23 von 54 Gegnern warten auch nach 15 Sekunden an ihren Plätzen")
+		game.alert = true
+		game._reinforce(30.0)
+		check.call(game.living() == 23 and game.reserve == 31, "Eine volle Halle staut keinen Nachschub an")
 		for foe in game.enemies:
 			foe.fighter.take_damage(999)
 		check.call(run.guarded() and not run.travel(Dungeon.HUB),
 			"Auch ein sofortiger Sieg über die erste Reihe überspringt niemanden")
-		var rising := 0
-		for tick in 180:
+		game._reinforce(30.0)
+		check.call(game.living() == 4 and game.enemies.size() + game.reserve == 54,
+			"Auch bei langem Zeitschritt erscheint höchstens ein Trupp")
+		game._reinforce(0.64)
+		check.call(game.living() == 4, "Kein aufgestauter Trupp direkt nach dem ersten")
+		var first := game.enemies[23].pos
+		game._reinforce(0.02)
+		check.call(game.living() == 8 and game.enemies[27].pos.distance_to(first) > 5.0,
+			"Der zweite Trupp nutzt einen anderen Zugang")
+		var rising := game.living()
+		var peak := rising
+		for tick in 480:
+			if tick % 60 == 0:
+				for foe in game.enemies:
+					foe.fighter.take_damage(999)
 			var start := game.enemies.size()
 			run.advance(Pilgrim.STEP)
+			peak = maxi(peak, game.living())
 			for i in range(start, game.enemies.size()):
 				if game.enemies[i].emergence > 0:
 					rising += 1
-		check.call(rising == 16 and game.enemies.size() == 54 and game.reserve == 0,
-			"Genau sechzehn Gegner steigen nach dem Alarm aus dem Boden")
+		check.call(rising == 31 and peak <= 23 and game.enemies.size() == 54 and game.reserve == 0,
+			"Alle 31 Nachrücker erscheinen in kleinen Gruppen")
 		check.call(Pilgrim.fight(run), "Auch die zweite Reihe ist besiegbar")
 		run.advance(30.0)
 		check.call(not run.guarded() and game.living() == 0, "Die geräumte Halle bleibt leer")
@@ -98,8 +119,8 @@ func _early_clear(check: Callable) -> void:
 		enemy.fighter.take_damage(999)
 	check.call(run.guarded() and not run.travel(Dungeon.HUB) and run.ground().is_empty(),
 		"Ein früher Rundumschlag überspringt die laufende Verstärkung nicht")
-	run.advance(0.2)
-	check.call(game.warden.hp > 0 and game.enemies[game.target_index].creature
+	run.advance(0.31)
+	check.call(game.warden.hp > 0 and game.target_index == 23
 		and game.enemies.size() + game.reserve == 54, "Das erste Rudel übernimmt den freien Zielplatz")
 	check.call(Pilgrim.fight(run) and game.enemies.size() == 54 and run.ground().size() == 1,
 		"Der letzte Nachzügler gibt genau eine Raumprämie frei")
@@ -113,7 +134,7 @@ func _arenas(check: Callable) -> void:
 			var kind := arena.kind(index)
 			if kind in KINDS:
 				found[kind] = true
-				check.call(index < Arena.FORMATION.size() and not arena.boss(), "Nur unangekündigte Arena-Plätze")
+				check.call(index < Arena.FORMATION.size() and not arena.boss(), "Kreaturen unter den ersten zwölf Angreifern")
 	check.call(found.size() == 20, "Alle Arten kämpfen auch in der Arena")
 	found.clear()
 	for number in range(1, 41):

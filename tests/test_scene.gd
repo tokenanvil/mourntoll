@@ -54,7 +54,7 @@ func run(check: Callable) -> void:
 		tree.root.size = resolution
 		await tree.process_frame
 		duel._physics_process(1.0 / 60)
-		check.call(duel._figures.size() == 38, "Die wartende Gruppe ist bereits beim Eintritt sichtbar")
+		check.call(duel._figures.size() == 23, "Die wartende Gruppe ist bereits beim Eintritt sichtbar")
 		for i in duel.descent.HORDE.size():
 			var figure = duel._figures[i]
 			var enemy := camera.unproject_position(figure.position + Vector3.UP)
@@ -93,7 +93,7 @@ func run(check: Callable) -> void:
 			if duel.game.finished():
 				break
 		check.call(duel.game.hero.hp == 0, "Ohne weitere Aktionen besiegt die Horde den Pilger")
-		check.call(duel._figures.size() == 54 and duel._figures[6].anatomy.bones.size() <= 16
+		check.call(duel._figures.size() + duel.game.reserve == 54 and duel._figures[6].anatomy.bones.size() <= 16
 			and duel._figures[-1].kind == duel.game.enemies[-1].kind,
 			"Skelette behalten kompakte Gelenknetze, auch der letzte Nachzügler hat seine Figur")
 		check.call(duel.sound.get_node("hit").playing and not duel.sound.get_node("room").playing,
@@ -107,21 +107,24 @@ func run(check: Callable) -> void:
 		tree.root.push_input(key)
 		check.call(not duel.sound.get_node("hit").playing, "Keine alten Treffer nach dem Neustart")
 		check.call(duel.game.hero.hp == duel.game.hero.max_hp and not duel.game.alert
-			and duel.hero._recoil == 0.0 and duel._figures.size() == 38 and duel._remains.is_empty(),
+			and duel.hero._recoil == 0.0 and duel._figures.size() == 23 and duel._remains.is_empty(),
 			"R startet ohne alte Trefferreaktion oder doppelten Gegner neu")
 	# Am zweiten Kampf beenden, neu laden und verlieren. Der erste Sieg muss einmalig bleiben.
 	duel.game.alert = true
 	for tick in 108:
 		duel._physics_process(Pilgrim.STEP)
-	for i in duel.game.enemies.size():
+	for tick in 600:
 		if not duel.descent.guarded():
 			break
+		if not duel.game.warden.hp:
+			duel._physics_process(Pilgrim.STEP)
+			continue
 		duel.game.warden.hp = 1
 		duel.game.warden_pos = duel.game.hero_pos + Vector2.UP
 		duel.journey.skills.reset()
 		duel._cast()
 		duel._physics_process(Pilgrim.STEP)
-	check.call(not duel.descent.guarded(), "Die Tür öffnet bereits vor der letzten Landung")
+	check.call(duel._figures.size() == 54 and not duel.descent.guarded(), "Die Tür öffnet bereits vor der letzten Landung")
 	for tick in 18:
 		duel._physics_process(1.0 / 60)
 	check.call(duel._remains.size() == 14, "Alle anwesenden Skelette zerfallen einzeln nach dem Flug")
@@ -210,7 +213,11 @@ func run(check: Callable) -> void:
 	if resumed.in_village():
 		resumed.queue_free()
 		return
-	check.call(Pilgrim.fight(resumed.descent), "Beide Wachen des Stollens besiegt")
+	var cleared := Pilgrim.fight(resumed.descent)
+	check.call(cleared, "Beide Wachen des Stollens besiegt")
+	if not cleared:
+		resumed.queue_free()
+		return
 	for destination in [resumed.descent.UP, Dungeon.HUB, Dungeon.ENTRY]:
 		check.call(Pilgrim.visit(resumed.descent, destination), "Rückweg zum Dorf über %d" % destination)
 	await tree.process_frame

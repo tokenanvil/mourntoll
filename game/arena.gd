@@ -6,10 +6,10 @@ const Loot = preload("res://game/loot.gd")
 const Room = preload("res://game/room.gd")
 const START := Vector2(0, 4)
 const WARNING := 0.9
-const CAP := 24
-const EARLY_CAP := 18
+const CAP := Menagerie.GROUP_LIMIT
+const EARLY_CAP := Menagerie.EARLY_LIMIT
 const PRESSURE_WAVE := 11
-const BATCH := 6
+const BATCH := Menagerie.BATCH
 const MANA := 15
 const EQUIPMENT := ["cleaver", "greatsword", "plate", "halberd", "maul", "mail", "dirk", "tower"]
 const FORMATION := [
@@ -54,8 +54,7 @@ func total() -> int:
 func kind(index: int) -> String:
 	if boss():
 		return "boss"
-	# Nur die erste Formation enthält Kreaturen. Die
-	# Reserveplätze und jede fünfte Welle bleiben den Arenawachen vorbehalten.
+	# Die Artenfolge der ersten zwölf Plätze bleibt auch beim gestaffelten Einzug gleich.
 	if wave >= 2 and index < FORMATION.size() and index % 2 == 1:
 		var offset := seed_value + wave * 3 + (index >> 1)
 		return Menagerie.KINDS[posmod(offset, Menagerie.KINDS.size())]
@@ -93,7 +92,7 @@ func encounter() -> Encounter:
 		game.warden.max_hp += mini(1000, (wave - 5) * 5)
 		game.warden.hp = game.warden.max_hp
 	else:
-		var first := mini(total(), FORMATION.size())
+		var first := mini(total(), Menagerie.group_size(FORMATION.size()))
 		var types: Array[String] = []
 		for i in first:
 			types.append(kind(i))
@@ -119,16 +118,13 @@ func _safe(game: Encounter, point: Vector2) -> bool:
 func reinforce(game: Encounter, delta: float) -> void:
 	if arrivals.is_empty():
 		var free := game.active_limit - (left(game) - game.reserve)
-		var count := mini(BATCH, game.reserve)
-		if wave >= PRESSURE_WAVE:
-			# Ein teilweise belegter Zugang lässt oft nur zwei Plätze übrig.
-			count = mini(count, free)
-		if count <= 0 or free < count:
+		var count := mini(BATCH, mini(game.reserve, free))
+		if count <= 0:
 			return
 		# Bei belegtem Zugang die nächste Seite prüfen.
 		for side in 4:
 			for i in BATCH:
-				var point := Vector2(-5 + 2 * i, -8).rotated(_entrance * PI * 0.5).round()
+				var point := Vector2(4 * i - 2 * (BATCH - 1), -8).rotated(_entrance * PI * 0.5).round()
 				if _safe(game, point):
 					arrivals.append(point)
 					if arrivals.size() == count:

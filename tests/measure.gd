@@ -46,8 +46,10 @@ func _ready() -> void:
 			hunt.wake(i)
 		hunt.packs[0].kinds.resize(100)
 		hunt.packs[0].kinds.fill("skeleton_sword")
-		for step in 12:
+		for step in count:
 			hunt.advance(scene.descent, 0.4)
+			if game.living() == count:
+				break
 		printerr("Aktiv ", game.living(), " Reserve ", hunt.reserves())
 		if game.living() != count:
 			get_tree().quit(1)

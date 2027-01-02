@@ -195,8 +195,8 @@ acht Wasserstrahlen ins untere Becken. Schütze dich hinter
 einem Glockenschrein, einer Salzlore oder einem Gusstiegel vor Beschuss.
 
 Jeder Raum hat pro Abstieg eine [feste Besetzung](docs/gegner.md#feste-besetzung).
-Bei größeren Gruppen warten rund 70 Prozent der Gegner schon im Raum.
-Die übrigen steigen bei Alarm aus dem Boden. Besiegte Gruppen bleiben
+Große Wachgruppen verteilen sich auf mehrere Zugänge. Sobald Plätze
+frei werden, kommen bis zu vier Gegner nach. Besiegte Gruppen bleiben
 auch auf dem Rückweg verschwunden. Offene Ausgänge kannst du während
 der Verfolgung nutzen.
 
@@ -226,10 +226,10 @@ Ist bereits ein Menü offen, schließt **Esc** zuerst dieses Menü.
 
 1. **Klicke auf ein Skelett**, um dich zu nähern und zuzuschlagen. Am Eingang
    stehen sechs Skelette in der ersten Reihe. In der großen Vorkrypta
-   warten 38 Gegner, weitere 16 steigen aus dem Boden. Die Raute
+   warten 23 der 54 Gegner. Die übrigen 31 rücken truppweise nach. Die Raute
    markiert dein Ziel, ein Ausrufezeichen jeden ausholenden Gegner.
    Auf der Wegscheide und ab Welle 11 im Monsteransturm können bis zu
-   24 Gegner gleichzeitig auf dich zukommen. Holen zwei versetzt aus,
+   14 Gegner gleichzeitig auf dich zukommen. Holen zwei versetzt aus,
    gilt die [Parade](docs/faehigkeiten.md#parade-und-konter) dem zuerst
    drohenden Treffer. **Klicke auf den
    Boden**, um aus dem Kreis zu treten oder einem Stoß oder Pfeil seitlich

@@ -74,8 +74,13 @@ func _active_wave(check: Callable) -> void:
 	game.hero.hp = 63
 	game.hero_pos = game.room.bounds.position + Vector2.ONE
 	run.advance(Pilgrim.STEP)
+	check.call(game.living() == 23 and not game.ambushed, "Die volle Eingangswache hält den Hinterhalt zurück")
+	for foe in game.enemies.slice(-2):
+		foe.fighter.take_damage(999)
+	run.advance(Pilgrim.STEP)
 	check.call(game.enemies.size() == original.size() + 2 and game.enemies[0] == original[0]
-		and game.hero.hp == 63 and game.reserve == 16, "Der Hinterhalt ergänzt die Wache ohne Heilung oder Wellenwechsel")
+		and game.hero.hp == 63 and game.living() == 23 and game.reserve == 31,
+		"Der Hinterhalt besetzt zwei freie Plätze ohne Heilung oder Wellenwechsel")
 	run = Descent.new(42)
 	run.depth = 1
 	run.restore(Dungeon.EXIT, [Dungeon.ENTRY, Dungeon.HUB], true, 100)

@@ -20,6 +20,7 @@ func run(check: Callable) -> void:
 	var gold := run.inventory.gold
 	var start := run.game.hero_pos
 	check.call(not run.exits_open() and run.guarded(), "Nur die Ziele des Finales öffnen das Tor")
+	check.call(run.game.active_limit == 11, "Die beiden Linien teilen sich höchstens elf Plätze")
 	var loaded := Checkpoint.decode(before)
 	check.call(loaded and loaded.run.finale and loaded.run.game.hero_pos == start, "Sicherer Startpunkt")
 	var invalid := before.duplicate(true)

@@ -2,8 +2,10 @@
 
 Am Eingang der Vorkrypta stehen je zwei Knochenwachen, Speerwachen und
 Hornschützen. Sobald du dich einer Wache näherst, stürmt die Horde
-los. In der großen Eingangshalle warten 38 von 54 Gegnern. Die
-ersten der übrigen 16 steigen 0,3 Sekunden nach dem Alarm aus dem Boden.
+los. In der großen Eingangshalle warten 23 von 54 Gegnern. Sobald vier
+Plätze frei sind, rückt der erste Trupp nach 0,3 Sekunden nach. Die
+folgenden Trupps wechseln zwischen Seitengängen und Mitte. Zwischen
+zwei Ankünften liegen mindestens 0,65 Sekunden.
 Auf den alten Grundrissen ohne Seitenschiffe bleiben es sechs Skelette.
 Mit der Startklinge fällt am Eingang jeder Gegner mit einem Treffer.
 Die Wache am Glockenschacht und die späteren Skelettwachen
@@ -96,10 +98,12 @@ Hälfte größer. Die Zahl wird je Raum gerundet. Bei mehreren Wellen
 Hinterhalte und die eigene Wellenfolge der Arena bleiben erhalten.
 
 Pro Abstieg hat jeder Raum eine feste Zahl von Gegnern. Warten und
-Zurückgehen bringen keine neuen Trupps. Bei den großen Wachgruppen
-und den [Rudeln an der Wegscheide](ebenen.md#rudel-an-der-wegscheide)
-stehen rund 70 Prozent schon bereit. Die übrigen steigen bei Alarm aus
-dem Boden. Der Zähler der Verlieshorde umfasst beide Teile der Gruppe.
+Zurückgehen bringen keine neuen Trupps. Im Salzstollen und in der
+Glutgießerei kämpfen vom letzten Aufgebot am Eingang höchstens 20 der
+48 Gegner gleichzeitig. Auch für einen Hinterhalt in der Ecke müssen
+zwei Plätze frei sein. Der Zähler der Verlieshorde umfasst die Wachen
+und ihre Reserve. Die [Rudel an der Wegscheide](ebenen.md#rudel-an-der-wegscheide)
+teilen sich eine gemeinsame Grenze.
 
 In Durchgangshallen wie der Bogenhalle, der Galerie und der Kehre
 warten sechs Wachen, drei weitere steigen auf. Du kannst kämpfen oder

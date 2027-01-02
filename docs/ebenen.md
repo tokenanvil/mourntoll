@@ -19,7 +19,7 @@ auf [alle 20 Arten des Bestiariums](gegner.md#das-bestiarium). Der Grubengnom im
 Salzstollen und der Vampir am Eingang der Glutgießerei bekommen je
 47 Begleiter, davon je 31 aus dem Bestiarium. Am zweiten Glockenschacht wacht einer der 17 Begleiter
 des Steintrolls schon beim [Kantor](gegner.md#der-schutzgesang-des-kantors).
-Elf warten beim Troll, fünf steigen aus dem Boden. Auf alten Karten ohne große
+Sechs warten beim Troll, zehn steigen in kleinen Trupps aus dem Boden. Auf alten Karten ohne große
 Hallen bleibt der Kantor allein. Pro Raum gibt es eine Prämie.
 Der Seed bestimmt, welches Skelett
 am ersten Glockenschacht Wache hält. Bei Seed 1873 ist es die
@@ -105,15 +105,15 @@ mit und ohne Hinweis steht noch aus.
 
 Am Dorfbrunnen öffnet **A** die Auswahl. In der 52 × 45 Meter großen
 Arena bieten zwei Brunnen und Säulen Deckung. Die erste Welle besteht
-aus sechs Skeletten. Ab Welle zwei stellen Kreaturen des Bestiariums
-die Hälfte der ersten Gruppe jeder regulären Welle. Sie stehen sofort in
-der Arena. Es kommen Speere und Bögen hinzu, ab Welle sechs auch
-Grubengnome und Hetzer.
+aus sechs Skeletten. Ab Welle zwei ist in jeder regulären Welle jeder
+zweite der ersten zwölf Angreifer eine Kreatur aus dem Bestiarium.
+Bis zu sieben Gegner stehen sofort in der Arena. Es kommen Speere und
+Bögen hinzu, ab Welle sechs auch Grubengnome und Hetzer.
 Die Zahl der Angreifer steigt pro Welle um zwei bis auf 60. Bis Welle 10
-sind höchstens 18 Gegner gleichzeitig aktiv, ab Welle 11 bis zu 24.
+sind höchstens 11 Gegner gleichzeitig aktiv, ab Welle 11 bis zu 14.
 Nachrücker brauchen 0,9 Sekunden Vorlauf und mindestens drei Meter Abstand.
 Bei versperrtem Zugang warten sie in der Reserve. In Welle 11 können
-vor dem ersten Sieg 24 der 26 Angreifer gleichzeitig in der Arena sein.
+vor dem ersten Sieg 14 der 26 Angreifer gleichzeitig in der Arena sein.
 In jeder fünften Welle kämpfst du allein gegen den **Schatten des
 Erzgießers**. Er trägt keine Tafel und wird mit jeder Begegnung zäher.
 Sein Fall hat keine Auswirkungen auf den Erzgießer oder die Glocke im Dorf.
@@ -440,10 +440,13 @@ du zum nächsten offenen Tor durchbrechen. Nach dem letzten Gegner der
 gesamten Begegnung erhältst du einmal zwölf Leben und die übliche
 Manarückgabe. Festes Raumgold und Erfahrung bleiben an ihren Wachen.
 
-Bis zu 24 aktive Gegner teilen sich die Wegscheide. Auch Brut, Eliten,
-Invasionen, Geheimkammern und wiederbelebte Gegner zählen mit. Aus den
-Rudeln rücken alle 0,35 Sekunden bis zu sechs Gegner nach. Im Finale
-bleibt die Grenze bei 18. Ab acht aktiven Gegnern können auf der
+Pro Rudel verfolgen dich höchstens rund 60 Prozent der festen Besetzung.
+Bis zu vier Wachen stehen am Mittelpunkt, die übrigen Posten liegen auf
+freien Flanken. Auch wenn du mehrere Rudel zusammenführst, sind auf der
+Wegscheide insgesamt höchstens 14 Gegner aktiv. Brut, Eliten, Invasionen,
+Geheimkammern und wiederbelebte Gegner zählen mit. Aus den Rudeln rücken
+alle 0,35 Sekunden bis zu vier Gegner auf freie Plätze nach. Im Finale
+liegt die Grenze bei 11. Ab acht aktiven Gegnern können auf der
 Wegscheide und in regulären Arenawellen ab Welle 11 zwei Angreifer versetzt
 ausholen, wenn ein Fluchtweg offen ist. Zwischen den Einschlägen liegen
 mindestens 0,65 Sekunden. Eine gemeinsame Pfeilsalve belegt beide Plätze.
@@ -455,6 +458,16 @@ Geheimkammern und Brutstätten kommen je nach Spielweise hinzu.
 Die Belastungsprobe zählt 600 einzelne Ankünfte.
 Der erste Test scheiterte am fehlenden Revier. Auch zwei verbundene
 Gruppen und erneutes Betreten sind jetzt abgedeckt.
+
+Mit der [Kampfprobe](../tools/kampfprobe.gd) bei Seed 1873 wurden vor und
+nach der Umverteilung dieselben Eingaben mit der Startwaffe des Pilgers
+bei 1280 × 800 wiederholt. Die Tabelle zeigt getrennte Höchstwerte der
+ersten vier Sekunden nach Alarm. Im Umkreis zählen nur sichtbare Gegner.
+
+| Gruppe | Insgesamt | Gleichzeitig aktiv | Im Bild | Bis 4 m |
+| --- | ---: | ---: | ---: | ---: |
+| Vorkrypta | 54 | 53 → 23 | 41 → 17 | 19 → 9 |
+| Mäusegänge, östliches Rudel | 84 | 24 → 14 | 24 → 14 | 24 → 12 |
 
 Der [Messlauf](../tests/measure_macos.py) im macOS-Export auf Apple M2 Pro
 mit Metal und 3456 × 2168 Pixeln ergab bei der Fahrt durch den Bogen

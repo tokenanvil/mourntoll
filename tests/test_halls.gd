@@ -141,8 +141,6 @@ func _camera(check: Callable) -> void:
 	scene.journey.depart()
 	scene._begin()
 	_fade(scene, check)
-	scene.game._reinforce(2.0)
-	scene._add_figures()
 	var hud := scene.get_node("HUD")
 	var ring: PlaneMesh = scene.threat.get_child(0).mesh
 	var stairs: Array[AABB] = scene.game.room.hall.treads
@@ -165,8 +163,14 @@ func _camera(check: Callable) -> void:
 	for tick in 12:
 		_scroll(scene, MOUSE_BUTTON_WHEEL_UP)
 	check.call(is_equal_approx(scene.camera.size, near), "Das Mausrad führt zurück zur Kampfansicht")
-	for foe in scene.game.enemies:
-		foe.fighter.take_damage(foe.fighter.hp)
+	for step in 10:
+		for foe in scene.game.enemies:
+			foe.fighter.take_damage(foe.fighter.hp)
+		if not scene.game.reserve:
+			break
+		scene.game._reinforce(1.0)
+		scene._add_figures()
+	check.call(scene.game.enemies.size() == 54 and not scene.game.pending_groups(), "Auch die Reserve ist besiegt")
 	for point in [edge, -edge]:
 		scene.game.hero_pos = point
 		scene._update_view(1.0)

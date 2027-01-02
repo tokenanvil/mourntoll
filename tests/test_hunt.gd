@@ -81,12 +81,34 @@ func _rats(check: Callable) -> void:
 	run.depth = 1
 	run.restore(run.plan.reach_index(), [0], false, 100)
 	var pack := run.hunt.packs[9]
+	run.game.hero.health_floor = 1
 	run.game.hero_pos = pack.at + Vector2.RIGHT * 10
 	run.game.move_to(pack.at)
 	for step in 120:
 		run.advance(1.0 / 60)
-	check.call(run.shaft_floor() == 6 and pack.kinds.size() == 84 and run.game.living() == 24,
-		"Mäusegänge mit verstärkter Besetzung und 24 aktiven Verfolgern")
+	var posts := run.hunt.posts(9)
+	var outer := posts.filter(func(p): return p.distance_to(pack.at) >= 5 and run.game.room.can_step(pack.at, p))
+	check.call(posts.size() == 14 and outer.size() >= 8, "Das Rudel steht verteilt auf erreichbaren Außenposten")
+	check.call(run.shaft_floor() == 6 and pack.kinds.size() == 84 and run.game.living() == 14,
+		"Mäusegänge mit 14 aktiven Verfolgern")
+	run.hunt.wake(8)
+	for step in 10:
+		run.advance(0.4)
+	check.call(run.game.living() == 14, "Ein zweites Rudel überschreitet die gemeinsame Grenze nicht")
+	var ids := {}
+	var peak := 0
+	for tick in 60:
+		peak = maxi(peak, run.game.living())
+		for foe in run.game.enemies:
+			if foe.pack == 9:
+				ids[foe.serial] = true
+			if foe.fighter.hp:
+				foe.fighter.take_damage(999)
+		run.advance(0.4)
+		if not run.guarded():
+			break
+	check.call(peak == 14 and ids.size() == 84 and not run.guarded(),
+		"Auch zusammen mit dem Nachbarrudel kommen alle 84 Gegner in kleineren Trupps an")
 
 
 func _pressure(check: Callable) -> void:
@@ -138,7 +160,8 @@ func _pack(check: Callable, value: int) -> void:
 	game.hero_pos = hunt.packs[0].at
 	var total: int = hunt.packs[0].kinds.size()
 	var posts := hunt.posts(0)
-	check.call(posts.size() == roundi(total * 0.7),
+	var first := roundi(total * 0.6)
+	check.call(posts.size() == first,
 		"Die wartenden Gegner haben vor dem Alarm feste Plätze")
 	var rising := 0
 	for tick in 80:
@@ -146,8 +169,14 @@ func _pack(check: Callable, value: int) -> void:
 		run.advance(0.01)
 		for i in range(before, game.living()):
 			rising += int(game.enemies[i].emergence > 0)
-	check.call(game.living() == total and rising == total - roundi(total * 0.7),
-		"Auch im Revier steigen nur die letzten 30 Prozent aus dem Boden")
+	check.call(game.living() == first and rising == 0 and hunt.reserves() == total - first,
+		"Vor dem ersten Sieg bleibt die Ablösung in der Reserve")
+	for foe in game.enemies:
+		foe.fighter.take_damage(999)
+	for step in 3:
+		run.advance(0.36)
+	check.call(game.enemies.size() == total and game.living() == total - first,
+		"Die übrigen Wachen übernehmen das Revier")
 
 
 func _retreat(check: Callable) -> void:
@@ -171,7 +200,8 @@ func _retreat(check: Callable) -> void:
 	run._enter(Dungeon.HUB, site, run.game.hero)
 	for tick in 3:
 		run.advance(0.4)
-	check.call(run.game.living() == total - 1 and run.game.enemies.all(func(foe): return foe.serial != fallen),
+	check.call(run.game.living() + run.hunt.reserves() == total - 1
+		and run.game.enemies.all(func(foe): return foe.serial != fallen),
 		"Nach einem Rückzug bleiben nur die Überlebenden des Rudels")
 	for invalid in [[-1], [total], [fallen, fallen], [0.5], "0"]:
 		saved.level.floors[0].reach.fallen = invalid
@@ -186,7 +216,7 @@ func _visible_posts(check: Callable) -> void:
 	var pack := run.hunt.packs[0]
 	run.game.hero_pos = pack.at
 	road.sync(run, 0)
-	var count := roundi(pack.kinds.size() * 0.7)
+	var count := roundi(pack.kinds.size() * 0.6)
 	for j in count:
 		var figure = road.sentries.get(Vector2i(0, j))
 		check.call(figure and figure.visible and figure.kind == pack.kinds[j],
@@ -201,6 +231,7 @@ func _visible_posts(check: Callable) -> void:
 	check.call(road.select(scene, camera.unproject_position(point)) and run.game.target_index == 1,
 		"Ein Klick auf die zweite Wache greift genau diese an")
 	camera.free()
+	run.advance(0.36)
 	road.sync(run, 0.01)
 	check.call(road.sentries.keys().all(func(key): return key.x != 0),
 		"Die aktiven Kämpfer ersetzen ihre wartenden Figuren")
@@ -263,7 +294,7 @@ func _load_test(check: Callable) -> void:
 				continue
 			alive += 1
 			foe.fighter.take_damage(999)
-		check.call(alive <= 24 and (step != 0 or game.active_limit == 24), "Gemeinsame Grenze für alle Rudel")
+		check.call(alive <= 14 and (step != 0 or game.active_limit == 14), "Gemeinsame Grenze für alle Rudel")
 		if ids.size() == 600:
 			break
 	check.call(ids.size() == 600 and game.scored_ids.size() == 600 and not game.living(), "600 verschiedene besiegbare Gegner")

@@ -33,8 +33,19 @@ func run(check: Callable) -> void:
 	check.call(near.hp == 0 and far.hp > 0 and run.guarded(), "Die Welle trifft nahe Gegner zuerst")
 	run.advance(1.3)
 	run.advance(0.2)
-	check.call(not run.guarded() and wrath.charge == 0 and run.ground().size() == 1
-		and run.skills.xp == 100, "Keine Selbstaufladung oder doppelte Prämie")
+	check.call(run.guarded() and wrath.charge == 0 and run.ground().is_empty()
+		and run.skills.xp == 0, "Die Glocke lädt sich nicht selbst auf und überspringt keine Reserve")
+	for step in 10:
+		if not game.reserve:
+			break
+		for foe in game.enemies:
+			foe.fighter.take_damage(999)
+		run.advance(0.7)
+	for foe in game.enemies:
+		if foe.fighter.hp:
+			foe.pos = game.hero_pos + Vector2.UP
+	check.call(run.cast().is_empty() and not run.guarded() and game.enemies.size() == 54 and run.ground().size() == 1
+		and run.skills.xp == 100, "Eine Prämie nach der letzten Ablösung")
 	await _scene(check)
 
 

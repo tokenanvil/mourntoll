@@ -817,12 +817,13 @@ func _discover_corner(wait_for_wave := false) -> void:
 			return
 	# Die nächste Welle ersetzt die Figuren. Ein beim Warten entdecktes
 	# Versteck öffnet sich erst mit ihr, damit seine Gegner erhalten bleiben.
-	if wait_for_wave or _delay > 0.0:
+	var kinds := _lurkers()
+	if wait_for_wave or _delay > 0.0 or game.living() + kinds.size() > game.active_limit:
 		_pending_corner = origin
 		return
 	_pending_corner = Vector2.INF
 	var standalone := not guarded()
-	if not game.ambush(_lurkers(), origin, standalone):
+	if not game.ambush(kinds, origin, standalone):
 		return
 	patrol = false
 	found[current] = known | corner

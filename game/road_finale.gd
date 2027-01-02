@@ -51,7 +51,7 @@ func _init(road: Room.Reach, door: Vector2) -> void:
 
 func begin(game: Hunt.Encounter) -> void:
 	game.scripted = true
-	game.active_limit = 18
+	game.active_limit = Menagerie.EARLY_LIMIT
 	game.hero_pos = start
 	game.hero.hp = game.hero.max_hp
 	var kind := _kind(0)
@@ -99,7 +99,7 @@ func advance(run, delta: float) -> void:
 		timer = 0.55
 		return
 	timer = 0.32
-	var count := mini(6, mini(game.active_limit - game.living(), _line() - sent))
+	var count := mini(Menagerie.BATCH, mini(game.active_limit - game.living(), _line() - sent))
 	for j in count:
 		var flank := Vector2.DOWN * (1 if sent % 2 else -1) if mode == 1 else Vector2.ZERO
 		var at: Vector2 = run.hunt._free(game, point + flank)

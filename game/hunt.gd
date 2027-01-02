@@ -99,12 +99,31 @@ func add(point: Vector2, kinds: Array, role: String, slot := -1) -> int:
 	return packs.size() - 1
 
 
+func _group_limit(pack: Dictionary) -> int:
+	if pack.role in ["line", "elite"]:
+		return Menagerie.group_size(pack.kinds.size())
+	return pack.kinds.size()
+
+
 func posts(i: int) -> Array[Vector2]:
 	var pack := packs[i]
 	if pack.has("posts"):
 		return pack.posts
-	var count := Encounter.posted_count(pack.kinds.size())
 	var points: Array[Vector2] = [pack.at]
+	if pack.role in ["line", "elite"]:
+		var limit := mini(_group_limit(pack), Menagerie.GROUP_LIMIT)
+		# Wenige Wachen am Mittelpunkt. Danach abwechselnd freie Flanken besetzen.
+		for ring: float in [2.4, 5.6, 8.0]:
+			var end := mini(Menagerie.BATCH, limit) if ring == 2.4 else limit
+			for j in 16:
+				if points.size() >= end:
+					break
+				var point: Vector2 = pack.at + Vector2.from_angle((i + j * 7) * TAU / 16) * ring
+				if room.can_step(pack.at, point):
+					points.append(point)
+		pack.posts = points
+		return points
+	var count := mini(Menagerie.GROUP_LIMIT, Encounter.posted_count(pack.kinds.size()))
 	for ring in range(1, 7):
 		if points.size() >= count:
 			break
@@ -198,7 +217,8 @@ func _free(game: Encounter, at: Vector2) -> Vector2:
 		if point.distance_to(game.hero_pos) < 3 or not room.walkable(point) or not room.can_step(at, point):
 			continue
 		if not game.enemies.any(func(e): return e.fighter.hp and e.pos.distance_squared_to(point) < 1.25):
-			_offset = slot + 1
+			# Fünf von 16 Sektoren weiter, damit Nachrücker aus mehreren Richtungen kommen.
+			_offset = (slot + 5) % 16
 			return point
 	return Vector2.INF
 
@@ -219,14 +239,22 @@ func advance(run, delta: float) -> void:
 	if _delay > 0:
 		return
 	_delay = 0.35
-	var free := mini(6, game.active_limit - game.living())
+	var free := mini(Menagerie.BATCH, game.active_limit - game.living())
+	if free <= 0:
+		return
+	var alive := {}
+	for foe in game.enemies:
+		if foe.fighter.hp and foe.pack >= 0:
+			alive[foe.pack] = alive.get(foe.pack, 0) + 1
 	var fresh: bool = not run._ambush_only
 	var added := 0
 	# Reihum nachfüllen. Eine blockierte Flanke hält die übrigen nicht auf.
-	for turn in 6:
+	for turn in free:
 		for i in active:
 			var cursor: int = active[i]
 			if added >= free or cursor >= packs[i].kinds.size():
+				continue
+			if alive.get(i, 0) >= _group_limit(packs[i]):
 				continue
 			var waiting := posts(i)
 			var at: Vector2 = waiting[cursor] if cursor < waiting.size() else Vector2.INF
@@ -246,10 +274,11 @@ func advance(run, delta: float) -> void:
 			var foe := game.enemies.back() as Encounter.Enemy
 			foe.pack = i
 			foe.serial = packs[i].base + cursor
-			foe.emergence = 0.0 if cursor < Encounter.posted_count(packs[i].kinds.size()) else 0.32
+			foe.emergence = 0.0 if cursor < waiting.size() else 0.32
 			if cursor == 0 and packs[i].has("first"):
 				lead(foe, packs[i])
 			added += 1
+			alive[i] = alive.get(i, 0) + 1
 			active[i] = _next(i, cursor + 1)
 	game.road_pending = reserves() > 0
 	if added:

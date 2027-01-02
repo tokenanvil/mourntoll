@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Loot = preload("res://game/loot.gd")
+const Menagerie = preload("res://game/menagerie.gd")
 const NAMES := ["Knochenflut", "Blutmond", "Wilde Jagd", "Erwachen der Tiefe"]
 const OBJECTIVES := ["Alle Reihen besiegen", "Beide Vampire besiegen", "Leittier besiegen", "Ungetüm besiegen"]
 const SITES := [Vector2(-56, -11), Vector2(56, 11), Vector2(18, 8)]
@@ -113,7 +114,7 @@ func advance(run, delta: float) -> void:
 		warning = 0
 	game.road_pending = true
 	delay = maxf(0, delay - delta)
-	var count := mini(6, mini(game.active_limit - game.living(), sites[slot].total - sent))
+	var count := mini(Menagerie.BATCH, mini(game.active_limit - game.living(), sites[slot].total - sent))
 	if delay > 0 or count <= 0 or entry.is_empty():
 		return
 	var kinds := []
