@@ -74,7 +74,17 @@ func _check_impacts(sound: Soundscape, check: Callable) -> void:
 	var warn: AudioStreamPlayer3D = sound.get_node("warn")
 	var brightness := {}
 	sound.listen(Vector2.ZERO)
+	for cue in [&"step", &"attack"]:
+		var player := sound.get_node(NodePath(cue)) as AudioStreamPlayer3D
+		sound.play(cue, Vector2.ZERO)
+		var first := player.pitch_scale
+		sound.play(cue, Vector2.ZERO)
+		check.call(not is_equal_approx(first, player.pitch_scale)
+			and absf(player.pitch_scale - 1.0) <= 0.06,
+			"Aufeinanderfolgende Geräusche %s variieren leicht" % cue)
+		_brightness(player.stream, cue, check)
 	sound.play(&"warn", Vector2.RIGHT)
+	_brightness(warn.stream, &"warn", check)
 	var warning_level := warn.volume_linear
 	for cue in [&"blade", &"thrust", &"heavy"]:
 		sound.play(cue, Vector2.LEFT)
@@ -82,19 +92,22 @@ func _check_impacts(sound: Soundscape, check: Callable) -> void:
 			"Treffer %s erklingt am Ziel" % cue)
 		check.call(warn.playing and is_equal_approx(warn.volume_linear, warning_level),
 			"Treffer %s unterbricht oder dämpft die Warnung nicht" % cue)
-		brightness[cue] = _impact_brightness(hit.stream, cue, check)
+		brightness[cue] = _brightness(hit.stream, cue, check)
 	check.call(brightness[&"blade"] > brightness[&"thrust"] and brightness[&"thrust"] > brightness[&"heavy"],
 		"Die Klinge klingt heller als der Stoß, der Hammer am dunkelsten")
 	sound.play(&"hit", Vector2.ZERO)
 	check.call(hit.stream == Effects.clip(&"hit"), "Eigener Schaden behält seinen vertrauten Klang")
+	_brightness(hit.stream, &"hit", check)
 
 
-func _impact_brightness(clip: AudioStreamWAV, cue: StringName, check: Callable) -> float:
+func _brightness(clip: AudioStreamWAV, cue: StringName, check: Callable) -> float:
 	var samples := clip.data
 	var peak := 0
 	var onset := 0
 	var energy := 0.0
 	var changes := 0.0
+	var roughness := 0.0
+	var last_delta := 0
 	var previous := 0
 	for offset in range(0, samples.size(), 2):
 		var value := samples.decode_s16(offset)
@@ -102,12 +115,19 @@ func _impact_brightness(clip: AudioStreamWAV, cue: StringName, check: Callable) 
 		if offset < clip.mix_rate * 0.005 * 2:
 			onset = peak
 		energy += value * value
-		changes += (value - previous) ** 2
+		var delta := value - previous
+		changes += delta ** 2
+		roughness += (delta - last_delta) ** 2
+		last_delta = delta
 		previous = value
-	check.call(peak > 0 and onset >= 0.5 * peak and clip.get_length() <= 0.35,
-		"Treffer %s setzt innerhalb von fünf Millisekunden ein und klingt kurz aus" % cue)
-	check.call(peak <= roundi(Effects.PROFILE[&"hit"][1] * 32767),
-		"Treffer %s bleibt im Pegel der gemeinsamen Trefferstimme" % cue)
+	# Die zweite Differenz gewichtet schnelle, rauschhafte Ausschläge besonders stark.
+	check.call(energy > 0 and roughness / energy < 0.07,
+		"Geräusch %s bleibt frei von scharfen Rauschspitzen" % cue)
+	if cue == &"hit" or cue in Soundscape.WEAPON_HITS:
+		check.call(peak > 0 and onset >= 0.5 * peak and clip.get_length() <= 0.35,
+			"Treffer %s setzt innerhalb von fünf Millisekunden ein und klingt kurz aus" % cue)
+		check.call(peak <= roundi(Effects.PROFILE[&"hit"][1] * 32767),
+			"Treffer %s bleibt im Pegel der gemeinsamen Trefferstimme" % cue)
 	return changes / maxf(energy, 1.0)
 
 
