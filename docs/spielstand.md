@@ -33,14 +33,14 @@ wieder her. Nach dem Beenden lädt **Fortsetzen** den letzten erfolgreich
 geschriebenen Stand. Bei mehreren Gegnergruppen beginnt der Kampf wieder
 mit der ersten Gruppe im Raum.
 
-Auf dem Rückweg bleiben besiegte Raumwachen fort. Neue Streiftrupps können dir überall auf den freien Wegen begegnen.
+Auf dem Rückweg bleiben besiegte Raumwachen fort.
 Noch unerforschte Ecken können beim ersten Betreten Gegner hervorlocken.
 Nach dem Sieg merkt sich das Spiel die erkundeten Ecken auch bei einem
 Raumwechsel, einem Torbesuch oder nach dem Laden.
-Die [Streiftrupps](gegner.md#wiederkehrende-streiftrupps) ändern die
-gespeicherten Ecken nicht. Beim Laden beginnt ihre Wartezeit von vorn. Verlässt du
-den Raum während der Verfolgung, gilt der Eintritt in den nächsten
-Raum als neuer sicherer Stand.
+Die [Streiftrupps](gegner.md#feste-besetzung) in den Durchgängen erscheinen
+einmal. Wenn du ihnen entkommst, speichert das Spiel den Eintritt in
+den nächsten Raum. An der Wegscheide triffst du bei der Rückkehr nur
+noch auf die Überlebenden eines begonnenen Rudelkampfs.
 Liegen gelassene Funde kannst du später abholen, auch nach dem Laden.
 Ein Besuch durchs Tor unterbricht den Abstieg. Mit dem Torzauber oder über den Brunnen
 gelangst du an dieselbe Stelle zurück. Bei einem Torbesuch während eines
@@ -91,7 +91,7 @@ passende Spielfassung. **Ohne Speichern spielen** lässt die Dateien unberührt.
 
 ## Datenformat
 
-[Version 27](../game/checkpoint.gd) ist JSON. `hero` bezeichnet die Klasse
+[Version 28](../game/checkpoint.gd) ist JSON. `hero` bezeichnet die Klasse
 (`pilgrim`, `sentinel` oder `ranger`). Spielstände bis Version 4 führen
 den Pilger fort. Die Klassenfähigkeit und die maximale Lebenszahl müssen
 zur Klasse passen. `quest` bezeichnet den Auftrag (`find_bell`). `completed` hält den Sieg
@@ -304,10 +304,9 @@ Bis **v6** bleibt der Vampir am Tor. Ab **v8** gelten die zusätzlichen
 Waffenwirkungen. **v9** ergänzt die drei Wegenetze und die wachsende Karte.
 **v10** ergänzt vier Spuren und eine
 [Glockenkammer mit Gussformen](ebenen.md#die-glockenkammer).
-Neue Abstiege, Nebenpfade und Ausflüge ins Schöpfwerk verwenden **v11**
-mit [dreifacher Grundfläche](raumteile.md#maßstab-und-aufbau) und
-wiederkehrenden Streiftrupps. Bei begonnenen Reisen bleiben Grundriss,
-Begegnungen und Beutewürfe bis zur regulären Heimkehr erhalten.
+Ab **v11** haben Hallen die [dreifache Grundfläche](raumteile.md#maßstab-und-aufbau).
+Bei begonnenen Reisen bleiben Grundriss und Beutewürfe bis zur regulären
+Heimkehr erhalten. Die festen Gruppen gelten auch für diese Reisen.
 
 Spielstände der Versionen 1 und 2 setzen den bisherigen Abstieg auf Ebene
 eins fort. Besuchte Räume und Funde bleiben erhalten. Die beiden tieferen
@@ -348,12 +347,16 @@ siebten Heimkehr aus den festen Banknummern aufgebaut. Es belegt keinen
 Inventarplatz und erzeugt beim Blättern keine weiteren Einträge.
 
 Bei Generator 12 kennzeichnet `reach.cleared` geräumte Reviere.
-Fehlt das Feld, gilt noch kein Revier als besiegt. Laufende Reserven
-gehören zum ungesicherten Kampf.
+Fehlt das Feld, gilt noch kein Revier als besiegt. Ab Spielstandversion 28
+enthält `reach.fallen` nach einem Rückzug die Kennungen bereits besiegter
+Gegner. Nach dem vollständigen Sieg genügt wieder der Revierstatus.
+Ältere Stände kennen nur vollständig geräumte Reviere.
 
 Brutstätten verwenden `reach.nest` mit Haltbarkeit von 0 bis 48 und
-einem Wahrheitswert für die Ausgabe des Fundes. Eine intakte Brutstätte
-mit ausgezahltem Fund ist ungültig. Ausstehende Wellen werden verworfen.
+je einem Wahrheitswert für die Ausgabe des Fundes und das Schlüpfen der
+Gruppe. Eine intakte Brutstätte mit ausgezahltem Fund ist ungültig.
+Fehlt in einem alten Stand der dritte Wert, kann aus dem intakten Nest
+noch eine Gruppe schlüpfen.
 
 Ab Bit 14 von `reach.cleared` folgen die Eliteposten. Nur bereits
 besiegte Posten dürfen das entsprechende Bit in `reach.prizes`

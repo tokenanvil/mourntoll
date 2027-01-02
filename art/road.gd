@@ -50,7 +50,7 @@ func build(hunt: Hunt) -> void:
 		nest.position = Vector3(brood.at.x, hunt.room.hall.floor_height(brood.at), brood.at.y)
 		ruin.position = nest.position
 	for i in hunt.packs.size():
-		if hunt.asleep(i):
+		if hunt.packs[i].role != "secret" and hunt.asleep(i):
 			_groups.append(i)
 
 
@@ -92,8 +92,8 @@ func sync(run, delta: float) -> void:
 			_groups.erase(i)
 	for key in sentries.keys():
 		var at: Vector2 = hunt.packs[key.x].at
-		if key.y < hunt.active.get(key.x, 0) or not (hunt.active.has(key.x) or hunt.asleep(key.x)):
-			sentries[key].queue_free()
+		if key.y < hunt.active.get(key.x, 0) or hunt.room.reach.cleared & (1 << key.x):
+			sentries[key].free()
 			sentries.erase(key)
 		else:
 			sentries[key].visible = deck.visible or not Hunt.Room.Bridge.upper(at)
@@ -136,14 +136,22 @@ func select(scene, cursor: Vector2) -> bool:
 		var head: Vector2 = scene.camera.unproject_position(sentry.position + Vector3.UP * sentry.height)
 		if cursor.distance_to(Geometry2D.get_closest_point_to_segment(cursor, head, feet)) > maxf(8, feet.distance_to(head) * 0.35):
 			continue
-		var p: Vector2 = hunt.packs[i].at
+		var p := hunt.posts(i)[key.y]
 		if Hunt.Room.Bridge.flat(scene.game.hero_pos).distance_to(Hunt.Room.Bridge.flat(p)) <= 21 and hunt.room.clear(scene.game.hero_pos, p):
 			hunt.wake(i)
 			hunt.advance(scene.descent, 0)
+			var selected := -1
 			for k in scene.game.enemies.size():
-				if scene.game.enemies[k].pack == i and scene.game.enemies[k].fighter.hp:
-					scene.descent.attack(k)
-					return true
+				var foe: Hunt.Encounter.Enemy = scene.game.enemies[k]
+				if foe.pack == i and foe.fighter.hp:
+					if selected == -1:
+						selected = k
+					if foe.serial == hunt.packs[i].base + key.y:
+						selected = k
+						break
+			if selected >= 0:
+				scene.descent.attack(selected)
+				return true
 		return scene.descent.move_to(p)
 	return false
 

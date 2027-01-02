@@ -105,8 +105,7 @@ einmal vergeben. Zerstörte Behälter bleiben beim erneuten Betreten fort.
 Von den Grabsteinen brechen Steinlagen ab. Aus den Knochenhaufen fliegen
 Schädel und Knochen. Die Teile bleiben bis zum Verlassen des Raums liegen.
 Ein Beutel hat an seinem Ablageort Vorrang. Die Wege bleiben frei.
-In Räumen mit [Streiftrupps](gegner.md#wiederkehrende-streiftrupps)
-bleiben die Überreste der letzten 32 zerfallenen Skelette liegen.
+Pro Raum bleiben die Überreste der letzten 32 zerfallenen Skelette liegen.
 
 Gewöhnliche Treffer wirken nur auf Gegenstände mit freier Sicht zum
 Trefferort. Die Welle des [Glockenklangs](faehigkeiten.md#glockenklang)

@@ -2,8 +2,8 @@
 
 Am Eingang der Vorkrypta stehen je zwei Knochenwachen, Speerwachen und
 Hornschützen. Sobald du dich einer Wache näherst, stürmt die Horde
-los. In der großen Eingangshalle rücken nach 0,3 Sekunden
-fünf Wachen und 25 Kreaturen nach. Sie kommen von mehreren Seiten.
+los. In der großen Eingangshalle warten 25 von 36 Gegnern. Die
+ersten der übrigen elf steigen 0,3 Sekunden nach dem Alarm aus dem Boden.
 Auf den alten Grundrissen ohne Seitenschiffe bleiben es sechs Skelette.
 Mit der Startklinge fällt am Eingang jeder Gegner mit einem Treffer.
 Die Wache am Glockenschacht und die späteren Skelettwachen
@@ -50,13 +50,12 @@ Das Zaubertor ins Dorf kannst du jederzeit öffnen. Mit **R** nach einer Niederl
 ## Das Bestiarium
 
 Die [20 Figuren aus der Blender-Galerie](galerien/Bestiarium/README.md)
-erscheinen direkt auf begehbarem Boden. Weder ein Zeichen noch ein Ton
-verrät ihren Standort vorab. Erst wenn ein Gegner angreift, kannst du
+stehen auf begehbarem Boden oder steigen bei Alarm daraus auf. Erst wenn ein Gegner angreift, kannst du
 an seiner Haltung und der Kampfanzeige erkennen, wie du ausweichst.
 
 In der Vorkrypta kämpfen neun Arten mit. Im Salzstollen begleiten
 zehn Arten den Grubengnom, zehn weitere den Vampir in der Glutgießerei.
-Von jeder dieser Arten rücken dort zwei Gegner nach. Dazu kommen
+Von jeder dieser Arten sind dort zwei Gegner dabei. Dazu kommen
 Hinterhalte in den Ecken, die erste Gruppe der normalen Arenawellen
 ab Welle zwei und bis zu zwei Plätze der ersten Gruppe im zweiten
 Schacht. Eliten, Schutzgesänge und Bossplätze bleiben erhalten.
@@ -89,29 +88,22 @@ Auftauchen, die erreichbaren Standorte, den Schild, die Schubrichtung
 und das Ende von Gift und Frost. Der [Figurentest](../tests/test_figure.gd)
 prüft alle Modelle beim Laufen, Ausholen, Zuschlagen und Fallen.
 
-## Wiederkehrende Streiftrupps
+## Feste Besetzung
 
-In den großen Hallen tauchen auf freien Wegen immer wieder neue Gegner
-auf, auch an Orten, die du schon besucht hast. An der Wegscheide, in
-der Bogenhalle, der Galerie und der Kehre kann der erste Trupp nach
-drei Sekunden eintreffen. In den übrigen Räumen und nach einem Sieg
-dauert es fünf Sekunden.
+Pro Abstieg hat jeder Raum eine feste Zahl von Gegnern. Warten und
+Zurückgehen bringen keine neuen Trupps. Bei den großen Wachgruppen
+und den [Rudeln an der Wegscheide](ebenen.md#rudel-an-der-wegscheide)
+stehen rund 70 Prozent schon bereit. Die übrigen steigen bei Alarm aus
+dem Boden. Der Zähler der Verlieshorde umfasst beide Teile der Gruppe.
 
-Bis zu sechs Gegner erscheinen ohne Vorwarnung, in den offenen Bezirken
-bis zu acht. Sie brauchen mindestens drei Meter Abstand zu dir und eine
-freie Laufbahn. Türen, Beute und Hindernisse bleiben frei. Auf den
-Nebenpfaden und im Schöpfwerk bleiben die Gegner auf trockenem Boden.
+In Durchgangshallen wie der Bogenhalle, der Galerie und der Kehre
+warten vier Wachen, zwei weitere steigen auf. Du kannst kämpfen oder
+durch eine offene Tür weiterlaufen. Der Trupp verfolgt dich nur bis
+zum Ausgang und kehrt nach der Flucht nicht zurück. Er bringt keine
+zusätzliche Raumprämie, Erfahrung oder Heilung.
 
-Du kannst kämpfen oder durch eine offene Tür weiterlaufen. Die Verfolger
-bleiben im Raum. Der nächste Trupp wartet, bis der Kampf vorbei ist.
-Streiftrupps bringen keine weitere Raumprämie, Erfahrung oder Heilung.
-Betrittst du eine unerforschte Ecke, gelten die Regeln für den
-[Hinterhalt](#hinterhalte-in-den-ecken).
-
-Solange die Raumwache lebt, bleiben die Streiftrupps fern. Das gilt
-auch zwischen den Wellen, am ungelösten Rätsel der Vorkrypta und in
-der Glockenkammer. Das Dorf bleibt sicher. Die Arena hat ihren eigenen
-[Monsteransturm](ebenen.md#monsteransturm).
+Die geplanten Wachwechsel und die einmaligen [Hinterhalte](#hinterhalte-in-den-ecken)
+bleiben erhalten. Die Arena hat ihren eigenen [Monsteransturm](ebenen.md#monsteransturm).
 
 ## Hinterhalte in den Ecken
 
@@ -241,10 +233,9 @@ Flügel nach außen und sinken wieder ins Erdreich. Die
 das Pausieren und die Freigabe des Bodens beim Raumwechsel.
 Im Salzstollen springen Grubengnome aus der zweiten
 Reihe vor. Der Troll schiebt kleinere Gegner zur Seite. In der Gießerei
-stürzen sich Vampire zwischen den Hetzern auf dich. Die 30 Begleiter des
-Grubengnoms und des Vampirs am jeweiligen Eingang rücken in fünf Gruppen
-zu je sechs nach. Auch wenn du eine Gruppe schnell besiegst, kommen die
-übrigen noch nach. Bleib beim Ausweichen
+stürzen sich Vampire zwischen den Hetzern auf dich. Beim Grubengnom und beim
+Vampir warten jeweils 21 Begleiter. Die übrigen neun erscheinen auch
+dann, wenn du die erste Reihe sofort besiegst. Bleib beim Ausweichen
 in Bewegung. Du kannst weiterhin zwischen den Gegnern hindurchlaufen.
 
 Bei einem Treffer fliegen Splitter in Schlagrichtung. Vampire lösen sich
@@ -509,11 +500,12 @@ wieder ein. Bereits geschlüpfte Gegner verfolgen dich weiter.
 | Vorkrypta | Steinplatte mit Kreuz | Knochen- und Speerwachen |
 | Nachtwald | Heller Kokon im Fadennetz | Dornwitwen |
 | Speicher 05–08 | Geflickte Säcke am ersten Kampfplatz | Riesenratten |
-| Glutgießerei | Glutgitter | Hetzer, jede dritte Gruppe mit Magier |
+| Glutgießerei | Glutgitter | Hetzer |
 | Schacht 25–40 | Sarg mit Fangzähnen | Ein Vampir, danach Fledermäuse |
 
-Alle sechs Sekunden sucht die Brutstätte freie Plätze für drei bis
-sechs Gegner. Die Gruppe erscheint ohne Vorwarnung. Der letzte Hieb
+Jede Brutstätte gibt nach sechs Sekunden einmalig drei bis sechs
+Gegner frei, sobald genug Platz ist. Auch nach einem Rückzug oder
+dem Laden schlüpft keine zweite Gruppe. Der letzte Hieb
 auf das Nest stoppt auch die noch ausstehende Gruppe.
 An der Ruine liegt einmalig eine Waffe oder ein großer Heiltrank.
 Bei belegtem Schachtboden bleibt der Fund ausstehend.

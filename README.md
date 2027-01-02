@@ -189,10 +189,11 @@ Der Unterricht bei Jara bleibt freiwillig.
 
 ## In den Hallen
 
-Auch auf dem Rückweg erscheinen neue [Streiftrupps](docs/gegner.md#wiederkehrende-streiftrupps)
-auf freien Flächen. In den Hallen kommen bis zu sechs Gegner auf einmal,
-in den offenen Bezirken bis zu acht. Sie erscheinen ohne Vorwarnung.
-Offene Ausgänge kannst du auch während der Verfolgung nutzen.
+Jeder Raum hat pro Abstieg eine [feste Besetzung](docs/gegner.md#feste-besetzung).
+Bei größeren Gruppen warten rund 70 Prozent der Gegner schon im Raum.
+Die übrigen steigen bei Alarm aus dem Boden. Besiegte Gruppen bleiben
+auch auf dem Rückweg verschwunden. Offene Ausgänge kannst du während
+der Verfolgung nutzen.
 
 In neuen Abstiegen führt die [große Wegscheide](docs/ebenen.md#sechs-bezirke)
 durch sechs Bezirke. Du kannst mit gehaltener Maustaste durch die offenen
@@ -217,8 +218,8 @@ Neustart erhalten. Auch bei schweren Treffern läuft der Kampf in Echtzeit weite
 Ist bereits ein Menü offen, schließt **Esc** zuerst dieses Menü.
 
 1. **Klicke auf ein Skelett**, um dich zu nähern und zuzuschlagen. Am Eingang
-   warten sechs Skelette. In der großen Vorkrypta folgen fünf Wachen und
-   25 Kreaturen wie Dunkelwölfe, Riesenratten und Dornwitwen. Die Raute
+   stehen sechs Skelette in der ersten Reihe. In der großen Vorkrypta
+   warten insgesamt 25 Gegner, elf steigen aus dem Boden. Die Raute
    markiert dein Ziel, das Ausrufezeichen den Angreifer. **Klicke auf den
    Boden**, um aus dem Kreis zu treten oder einem Stoß oder Pfeil seitlich
    auszuweichen.
@@ -278,8 +279,8 @@ Ist bereits ein Menü offen, schließt **Esc** zuerst dieses Menü.
    und lies sein Buch. Weitere [Funde](docs/beute.md) erkennst du an
    der Form. Eine Krone kennzeichnet seltene Stücke.
    Die Treppe führt in den Salzstollen zu Grubengnomen und einem Steintroll.
-   In großen Hallen beim Grubengnom und beim Vampir rücken jeweils
-   30 Begleiter nach, darunter jeweils 20 Kreaturen aus dem
+   In den großen Hallen haben der Grubengnom und der Vampir jeweils
+   30 Begleiter, darunter 20 Kreaturen aus dem
    [Bestiarium mit ihren Stärken und Schwächen](docs/gegner.md#das-bestiarium).
    Achte bei Pfeilsalven auf beide Schützen.
    In der Glutgießerei entziehen dir Vampire Leben. Beim Ansturm am

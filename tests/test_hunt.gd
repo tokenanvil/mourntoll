@@ -127,7 +127,16 @@ func _visible_posts(check: Callable) -> void:
 		var figure = road.sentries.get(Vector2i(0, j))
 		check.call(figure and figure.visible and figure.kind == pack.kinds[j],
 			"Jede wartende Wache ist vor dem ersten Angriff sichtbar")
-	run.advance(0.01)
+	var tree: SceneTree = Engine.get_main_loop()
+	var camera := Camera3D.new()
+	tree.root.add_child(camera)
+	var second := road.sentries[Vector2i(0, 1)]
+	var point := second.position + Vector3.UP * 0.6
+	camera.look_at_from_position(point + Vector3(0, 10, 4), point)
+	var scene := {"descent": run, "game": run.game, "camera": camera}
+	check.call(road.select(scene, camera.unproject_position(point)) and run.game.target_index == 1,
+		"Ein Klick auf die zweite Wache greift genau diese an")
+	camera.free()
 	road.sync(run, 0.01)
 	check.call(road.sentries.keys().all(func(key): return key.x != 0),
 		"Die aktiven Kämpfer ersetzen ihre wartenden Figuren")

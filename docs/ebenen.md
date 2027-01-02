@@ -19,7 +19,7 @@ auf [alle 20 Arten des Bestiariums](gegner.md#das-bestiarium). Der Grubengnom im
 Salzstollen und der Vampir am Eingang der Glutgießerei bekommen je
 30 Begleiter, davon je 20 aus dem Bestiarium. Am zweiten Glockenschacht wacht einer der zehn Begleiter
 des Steintrolls schon beim [Kantor](gegner.md#der-schutzgesang-des-kantors).
-Die anderen neun rücken beim Troll nach. Auf alten Karten ohne große
+Sechs warten beim Troll, drei steigen aus dem Boden. Auf alten Karten ohne große
 Hallen bleibt der Kantor allein. Pro Raum gibt es eine Prämie.
 Der Seed bestimmt, welches Skelett
 am ersten Glockenschacht Wache hält. Bei Seed 1873 ist es die
@@ -43,9 +43,8 @@ Zwischen den regulären Wachgruppen erholst du dich für die nächste
 Welle. Eine Waffe am Eingang und eine Rüstung in der freiwilligen
 Grabkammer sind garantiert. Bei der Rückkehr bleiben besiegte Raumwachen
 und aufgehobene Funde verschwunden.
-In den [größeren Hallen](raumteile.md#maßstab-und-aufbau) können dir
-auch auf dem Rückweg [Streiftrupps](gegner.md#wiederkehrende-streiftrupps)
-begegnen. Freie Ausgänge bleiben dabei benutzbar.
+Auch die [Streiftrupps in Durchgängen](gegner.md#feste-besetzung) treten
+nur einmal auf. Freie Ausgänge bleiben dabei benutzbar.
 
 ## Zwei Wege zum Tor
 
@@ -325,8 +324,7 @@ die [Verbindungen](../game/passages.gd) neben der bisherigen Hauptachse.
 Scheitern alle 16 Versuche, führt der Ersatzweg von der Grabkammer
 direkt in die Bogenhalle. Die Ausrüstung liegt bei gleichem Seed
 unabhängig von der Reihenfolge der Besuche an denselben Fundorten.
-Generator 11 vergrößert alle Räume. Der Seed des Raums, dein Standort
-und dein Laufweg bestimmen, wo [Streiftrupps](../game/patrol.gd) erscheinen.
+Ab Generator 11 haben die großen Durchgangshallen einen festen Trupp.
 Begonnene Abstiege behalten ihren Grundriss. Der [Spielstand](spielstand.md) enthält
 pro Ebene die bereits besuchten Räume und die noch liegenden Gegenstände.
 
@@ -335,16 +333,15 @@ pro Ebene die bereits besuchten Räume und die noch liegenden Gegenstände.
 Die [Flächentests](../tests/test_large_rooms.gd) vergleichen neue und alte
 Grundrisse, prüfen die versetzten Schwellen und laden Spielstände mit
 einem Tor nahe am Rand. Die [Streiftrupptests](../tests/test_patrols.gd)
-decken wiederholte Angriffe, blockierte Zugänge, den Rückzug, die Pause
-und den Übergang in einen Eckhinterhalt ab.
+prüfen die Aufteilung, die Pause, den Übergang in einen Eckhinterhalt
+und die Rückkehr nach einem Sieg oder Rückzug.
 
 Eine zusätzliche lokale Stichprobe für Generator 11 umfasste die Seeds
 0 bis 999, 1873, 2828, 999898099 und 999999999. Sie berücksichtigte die
 drei Ebenen, die Nebenpfade und beide Ufer des Schöpfwerks. In 39.826
 erzeugten Räumen waren alle 522.085 geprüften Wege begehbar. An jedem
 der 325.370 untersuchten Standorte fand das Spiel in vier Versuchen
-jeweils mindestens einen freien Zugang. Der Streiftrupptest prüft die
-Engstellen am Westufer bei Seed 38 und im Nachtwald bei Seed 263.
+jeweils mindestens einen freien Zugang.
 
 Die [Grundrisstests](../tests/test_dungeon.gd) vergleichen auf den
 Ebenen zwei und drei je 128 Seeds mit einer zweiten Erzeugung. Sie
@@ -431,7 +428,8 @@ alle 40 Schachtebenen, drei Hauptgebiete und vier Ausflüge bei
 
 Die hellen Ringe auf der Bezirkskarte markieren bekannte Posten. Gehst
 du auf zwölf Meter heran und hast freie Sicht, greift die Gruppe an.
-Mit einem Klick auf den Späher kannst du sie bis auf 21 Meter anlocken.
+Mit einem Klick auf eine wartende Wache kannst du sie bis auf 21 Meter
+anlocken. Bei einem Rückzug bleiben besiegte Gegner fort.
 Nahe Gruppen verfolgen dich gemeinsam. Bleibst du in Bewegung, kannst
 du zum nächsten offenen Tor durchbrechen. Nach dem letzten Gegner der
 gesamten Begegnung erhältst du einmal zwölf Leben und die übliche
