@@ -78,7 +78,9 @@ func _start(short: bool) -> bool:
 	await _wait_frames(4)
 	_click_button(hud, "Restart")
 	await _wait_frames(4)
-	if duel.game.hero.hp != 100 or duel.game.enemies.size() != 38 or duel.game.reserve != 16:
+	if duel.game.hero.hp != 100 or duel.game.enemies.size() != 23 or duel.game.reserve != 31:
+		printerr("Neustart mit ", duel.game.hero.hp, " Leben, ", duel.game.enemies.size(),
+			" Wachen und ", duel.game.reserve, " Nachrückern.")
 		return false
 	if not duel.game.enemies.all(func(e): return e.fighter.hp == e.fighter.max_hp):
 		return false
@@ -198,7 +200,8 @@ func _breakthrough() -> bool:
 
 
 func _fight() -> bool:
-	for frame in 3600:
+	# Getrennte Zugänge verlängern die Laufwege zu den letzten Gegnern.
+	for frame in 90 * 60:
 		await get_tree().physics_frame
 		if duel.descent.finished():
 			return false

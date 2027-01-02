@@ -947,9 +947,10 @@ func _reinforce(delta: float) -> void:
 
 func _entrance(sent: int) -> Vector2:
 	if _staged:
-		# Ein Trupp pro Zugang. Die Ablösung wechselt zwischen Seitengängen und Mitte.
-		var lane := floori(float(sent) / Menagerie.BATCH) % 3
-		return Vector2((lane - 1) * 10, -8 + (sent % Menagerie.BATCH) * 3)
+		# Ein Trupp pro Zugang, reihum von den vier Seiten der Halle.
+		var lane := floori(float(sent) / Menagerie.BATCH) % 4
+		var across := (sent % Menagerie.BATCH) * 3.0 - 4.5
+		return Vector2(-14, across).rotated(-lane * PI * 0.5)
 	var side := 1 if reserve % 2 == 0 else -1
 	if _buried[sent] in Menagerie.KINDS:
 		return hero_pos + Vector2.UP.rotated(side * (0.32 + (reserve % 8) * 0.28)) * 6.4

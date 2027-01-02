@@ -4,7 +4,7 @@ Am Eingang der Vorkrypta stehen je zwei Knochenwachen, Speerwachen und
 Hornschützen. Sobald du dich einer Wache näherst, stürmt die Horde
 los. In der großen Eingangshalle warten 23 von 54 Gegnern. Sobald vier
 Plätze frei sind, rückt der erste Trupp nach 0,3 Sekunden nach. Die
-folgenden Trupps wechseln zwischen Seitengängen und Mitte. Zwischen
+folgenden Trupps kommen reihum von den vier Seiten der Halle. Zwischen
 zwei Ankünften liegen mindestens 0,65 Sekunden.
 Auf den alten Grundrissen ohne Seitenschiffe bleiben es sechs Skelette.
 Mit der Startklinge fällt am Eingang jeder Gegner mit einem Treffer.
