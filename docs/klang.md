@@ -2,23 +2,96 @@
 
 ## Musik und Herkunft
 
-Die fünf Instrumentalstücke wurden für Mourntoll mit OpenAI Sound erzeugt.
-Es wurden keine fremden Aufnahmen, Samples oder musikalischen Vorlagen
-eingesetzt. Für die Nutzung der generierten Ausgabe gelten die Bedingungen
-des verwendeten OpenAI-Kontos. Der Build enthält nur die folgenden eigenen
-Bearbeitungen im Ordner [audio/music](../audio/music).
+Im [Hauptthema](musik/theme.mp3) fällt der Ruf von **D über C nach A**.
+Die Antwort springt zum **E** und kehrt zum **D** zurück. Auf eine punktierte
+Viertel und eine Achtel folgen zwei Viertel und der lange Schlusston.
+Die tiefe Stimme beginnt allein. In Takt 11 (0:30) antwortet die Querflöte
+über der Laute. In Takt 21 (1:00) kommen Horn und tiefe Streicher zusammen.
+Die [zweitaktige MIDI-Datei](musik/ruf.mid) enthält nur diesen Ruf in d-Moll
+bei 80 Vierteln pro Minute im 4/4-Takt.
 
-| Ort | Datei | Abschnitt der Aufnahme | Verstärkung |
-| --- | --- | --- | --- |
-| Dorf | village.mp3 | 0–24 s | 4,5 dB |
-| Vorkrypta | crypt.mp3 | 24–48 s | 15 dB |
-| Salzstollen | salt.mp3 | 48–72 s | 16,9 dB |
-| Glutgießerei | foundry.mp3 | 72–96 s | 11,2 dB |
-| Glockenkammer | bell.mp3 | 96–120 s | 11,9 dB |
+| Hörprobe | Dauer | Takt · Viertel/min | Wo der Ruf zu hören ist | Partitur |
+| --- | ---: | --- | --- | --- |
+| [Hauptthema](musik/theme.mp3) | 90 s | 4/4 · 80 | 0:00 Ruf, 0:30 Flöte, 1:00 Horn und Streicher | [MIDI](musik/theme.mid) |
+| [Dorf](../audio/music/village.mp3) | 48 s | 3/4 · 75 | 0:19,2 Cello unter der wiederkehrenden Flöte, 0:33,6 Flöte allein über der Begleitung | [MIDI](musik/village.mid) |
+| [Vorkrypta](../audio/music/crypt.mp3) | 60 s | 3/4 · 60 | 0:12 Bratsche über dem Bass und dem wortlosen Chor, 0:24 in doppelten Notenwerten | [MIDI](musik/crypt.mid) |
+| [Salzstollen](../audio/music/salt.mp3) | 38,4 s | 4/4 · 100 | 0:02,4 Cello, ab 0:04,2 gezupfte Antwort, ab 0:12 vertauschte Rollen | [MIDI](musik/salt.mid) |
+| [Glutgießerei](../audio/music/foundry.mp3) | 57,6 s | 4/4 · 75 | 0:06,4 Bratsche, 0:19,2 ohne Trommel, 0:38,4 mit beiden Geigenstimmen | [MIDI](musik/foundry.mid) |
+| [Glockenkammer](../audio/music/bell.mp3) | 72 s | 4/4 · 80 | 0:00 Horn und Cello, 0:24 leise im Cello, 0:48 im vollen Satz | [MIDI](musik/bell.mid) |
 
-Die Abschnitte wurden mit FFmpeg auf vergleichbare Lautstärke gebracht,
-über 90 ms ein- und 450 ms ausgeblendet und mit libmp3lame als Stereo-MP3
-mit 48 kHz und 160 kbit/s gespeichert. Godot wiederholt sie per Importvorgabe.
+### Notenausgaben und Bearbeitung
+
+Für [#105](https://github.com/tokenanvil/mourntoll/issues/105) wurden die
+folgenden historischen Drucke anhand der IMSLP-Dateinummern und Scans
+geprüft. IMSLP führt alle sieben als **Public Domain**. Die Takte bezeichnen
+die Vorbilder für Rhythmus, Phrasierung und Satz. Sämtliche Stimmen und
+Klangfarben der Spielmischung wurden für Mourntoll neu gesetzt und erzeugt.
+Es wurden keine fremden Aufnahmen, MIDI-Dateien oder modernen Bearbeitungen
+übernommen. Die Urheber und Herausgeber der Vorlagen stehen jeweils beim Stück.
+
+- **Hauptthema #99** · Sergei Rachmaninow, Prélude cis-Moll op. 3 Nr. 2,
+  hrsg. von Leopold Godowsky, Art Publication Society, 1923, Nr. 812,
+  [IMSLP 11125](https://imslp.org/wiki/Special:ImagefromIndex/11125).
+  Lento, T. 1–2 (Scan S. 5). Aus dem tiefen Dreitonruf wird eine anders
+  rhythmisierte fallende Linie mit eigener aufsteigender Antwort.
+- **Dorf #100** · Wolfgang Amadeus Mozart, Konzert für Flöte und Harfe
+  KV 299, hrsg. von Ernst Rudorff, Breitkopf & Härtel, 1881,
+  [IMSLP 00868](https://imslp.org/wiki/Special:ImagefromIndex/00868).
+  II. Andantino, T. 13–20 (Scan S. 23–24). Die Laute löst die gebrochenen
+  Harfenakkorde in kurze Antworten auf. Die Flöte lässt dazwischen Luft.
+- **Vorkrypta #101** · Johann Sebastian Bach, Passacaglia c-Moll BWV 582,
+  hrsg. von Wilhelm Rust, Bach-Gesellschaft XV, Breitkopf & Härtel, 1867,
+  [IMSLP 01337](https://imslp.org/wiki/Special:ImagefromIndex/01337).
+  Pedalthema, Auftakt und T. 1–8 (Druck S. 289). Der auf vier Takte
+  verkürzte Bass kehrt fünfmal wieder. Cello, Chor und Bratsche wechseln
+  die Begleitung, vor dem Neubeginn bleiben die tiefen Saiten.
+- **Salzstollen #102** · Antonio Vivaldi, L’inverno RV 297, op. 8 Nr. 4,
+  Erstdruck der Stimmen, Le Cène, Amsterdam, um 1725, Platte 520,
+  [IMSLP 310709](https://imslp.org/wiki/Special:ImagefromIndex/310709) und
+  [310710](https://imslp.org/wiki/Special:ImagefromIndex/310710).
+  I. Allegro non molto, T. 1–8, jeweils erstes Blatt. Aus den repetierten
+  Achteln nach drei Pausentakten werden gestaffelte Gruppen mit Lücken für
+  zwei trockene Metalltöne.
+- **Glutgießerei #103** · Ludwig van Beethoven, Sinfonie Nr. 7 op. 92,
+  Steiner, Wien, um 1816, Platte 2560,
+  [IMSLP 847336](https://imslp.org/wiki/Special:ImagefromIndex/847336).
+  II. Allegretto, T. 3–6 (Druck S. 72). Je zwei Zweivierteltakte bilden
+  einen Arbeitstakt. In den Takten 7–10 der Bearbeitung tragen die tiefen
+  Streicher den Puls ohne Trommel.
+- **Glockenkammer #104** · Modest Mussorgski, Bilder einer Ausstellung,
+  Nr. 10, Das große Tor von Kiew, Klavierfassung, hrsg. von Nikolai
+  Rimski-Korsakow, Bessel, 1886, Nachdruck Breitkopf & Härtel, 1918,
+  [IMSLP 85544](https://imslp.org/wiki/Special:ImagefromIndex/85544).
+  Vorlage sind T. 1–4, die ersten vier Takte ab *senza espressione*
+  (S. 30) und die ersten vier Triolentakte auf S. 32. Auf breite Akkorde
+  folgt ein leiser Choral. Hohe Saiten übernehmen das Geläut, damit der
+  einfache und der doppelte Warnschlag der Spielglocke vorbehalten bleiben.
+
+### Projekte und Export
+
+Die [sechs GarageBand-Projekte](musik/GarageBand.zip) enthalten pro Stimme
+eine getrennte Spur mit benannter MIDI-Region. Entpacke das Archiv und
+öffne etwa `village-final.band` in GarageBand für Mac 10.4.15. Über Solo lässt
+sich die erste Spur „Querfloete“ einzeln hören. GarageBand ordnet die
+Programme seiner lokalen Klangbibliothek zu, etwa „String Ensemble“ für
+Cello und „Classical Acoustic Guitar“ für Laute. Die Bibliothek ist im
+Archiv nicht enthalten.
+
+Für die Spielmischung verwendet dieselbe [Partitur](musik/score.py) einen
+[eigenen Synthesizer](musik/synth.py) mit Seed 1873. Deshalb können die
+Instrumente und Pegel in GarageBand anders klingen. Mit
+`python3 -B docs/musik/score.py` entstehen die MIDI-Dateien, einzelne
+Stereo-WAV-Spuren, die Summe und die sechs MP3s in einem neuen temporären
+Ordner. Der erste Ausgabewert ist der Pfad. Änderungen in GarageBand
+werden dabei nicht zurückgelesen. Für den geprüften Lauf kamen Python 3.15.3,
+NumPy 2.6.0 und FFmpeg 9.1 zum Einsatz. Spiel und Build benötigen diese
+Werkzeuge nicht.
+
+Die Synthese arbeitet mit 24 kHz. Bei den Ortsstücken läuft der Ausklang
+in den Schleifenanfang hinein. FFmpeg exportiert mit libmp3lame in Stereo
+bei 48 kHz und 192 kbit/s. Alle fünf MP3s messen −21,3 LUFS integriert.
+Nur sie liegen in [audio/music](../audio/music). Die Hörprobe hat keinen
+eigenen Einsatzort. Godot wiederholt die Stücke ab Sekunde null.
 Der [Musikspieler](../audio/score.gd) wechselt die Musik über 1,4 Sekunden.
 Beim Ausholen eines Gegners senkt er sie kurzfristig auf 32 Prozent ab.
 
@@ -53,9 +126,34 @@ erlittenen Schaden. Die Warnung läuft dabei in unveränderter Lautstärke weite
 
 ## Manuelle Abnahme
 
-Der Projektverantwortliche hat den Musiktest (#20) und die Kopfhörerprobe
-(#11) als bestanden bestätigt. Die Hörprobe umfasste die Richtung des
-Läutens und die Hörbarkeit der Warnsignale im Vergleich zum stummen Spiel.
+Die Bestätigung zu #20 und #11 gilt für die frühere Musik. **Die persönliche
+Kopfhörerprobe für #105 ist offen.** In der [Stereoaufnahme](musik/signals.mp3)
+aus Godot 4.8 (Seed 1873) kommt im Erlenbruch die Glocke zuerst von rechts
+und dann von links. Bei 0:04,7 folgen die zwei Knacklaute der Falle und
+bei 0:05,7 das Schaben. In der Kammer ist ab 0:08,2 der Doppelschlag zu
+hören, bei 0:10,7 der einzelne Vergleichsschlag. Die Aufnahme ist für
+die Hörprobe um 12 dB angehoben.
+
+Im lokalen macOS-Export liefen mit Seed 13 drei automatisierte Durchgänge
+vom Dorf über Vorkrypta, Salzstollen und Glutgießerei bis in die
+Glockenkammer und zurück. Die Steuerung basierte auf der
+[Exportprüfung](../tests/release_check.gd) in einer isolierten App-Kopie.
+Der interne Stereoausgang wurde mitgeschnitten und stellenweise abgehört.
+
+| Einstellung | Hörergebnis |
+| --- | --- |
+| Musik 65 %, Geräusche 100 % | Flöte am Brunnen, tiefer Bass in der Krypta, kurze Saiten im Stollen, Trommel am Ofen, voller Satz beim Erzgießer. Warnung und Doppelschlag heben sich ab. |
+| **T**, Musik auf 0 % | Herd, Schritte, Schaben und Glockenschläge bleiben hörbar. Nach der Niederlage setzt beim Neustart keine Musik ein. |
+| **M**, stumm | Beide Kanäle bleiben bei null. Die sichtbaren Warnungen und der Kampf funktionieren weiter. |
+
+In allen drei Läufen funktionierten Pause, Niederlage und Neustart.
+Nach dem Sieg kehrte der Pilger mit 160 Gold und 500 EP heim. Die zwei
+Schläge lagen bei 60 Hz 29 Physikschritte auseinander (Sollabstand 0,48 s).
+Bei je zwei Schleifenübergängen pro Stück aus Godots MP3-Decoder war
+weder ein Klick noch eine zusätzliche Pause zu hören.
+Die frühere Musik verfehlte im erweiterten Mischpulttest alle fünf neuen
+Laufzeiten. Nach sauberem Offline-Import mit Godot 4.8 bestanden mit den
+neuen Stücken alle 45.907 Prüfungen aus `tests/run.gd`.
 
 ## Lokal prüfen
 

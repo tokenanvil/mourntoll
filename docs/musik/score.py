@@ -31,7 +31,6 @@ C = (36, 52, 55, 60)
 B = (34, 50, 53, 57)
 G = (31, 50, 55, 58)
 F = (41, 53, 57, 60)
-A = (33, 52, 57, 61)
 S = (33, 52, 57, 62)
 E = (40, 52, 55, 60)
 H = (34, 53, 58, 62)
@@ -48,38 +47,44 @@ class Score:
         self.length = bars * meter
         self.tracks = defaultdict(list)
 
-    def note(self, part, t, n, d, v=64):
-        if n:
-            self.tracks[part].append((t, n, d, v))
+    def note(self, part: str, beat: float, key: int, duration: float, velocity: int):
+        if key:
+            self.tracks[part].append((beat, key, duration, velocity))
 
-    def line(self, part, t, notes, velocity=65):
-        for row in notes:
-            n, d, *a = row
-            self.note(part, t, n, d * 0.946, velocity + (a[0] if a else 0))
-            t += d
+    def line(self, part, beat, notes, velocity):
+        """Paar aus MIDI-Ton und Vierteln. Ton 0 lässt eine Pause."""
+        for key, duration in notes:
+            self.note(part, beat, key, duration * 0.946, velocity)
+            beat += duration
 
-    def call(self, part, t, root=62, v=76, k=1, three=False):
-        for start, offset, d, a in [
+    def call(self, part, beat, root=62, velocity=76, stretch=1):
+        for start, offset, duration, accent in [
             (0, 0, 1.5, 0),
             (1.5, -2, 0.5, -10),
             (2, -5, 1, -2),
             (3, 2, 1, 4),
-            (4, 0, 1.45 if three else 2.6, -6),
+            (4, 0, 1.45 if self.meter == 3 else 2.6, -6),
         ]:
-            self.note(part, t + k * start, root + offset, d * 0.95 * k, v + a)
+            self.note(
+                part,
+                beat + stretch * start,
+                root + offset,
+                duration * 0.95 * stretch,
+                velocity + accent,
+            )
 
-    def bow(self, chord, t, d=4, v=52, part="Streicher", up=0):
+    def bow(self, chord, t, d, v, part="Streicher"):
         for i, n in enumerate(chord[1:]):
-            self.note(part, t + i * 0.025, n + up, d - 0.11 - i * 0.025, v - i * 2)
+            self.note(part, t + i * 0.025, n, d - 0.11 - i * 0.025, v - i * 2)
 
     def strings(self, chord, t, d, v):
         self.note("Bass", t, chord[0], d - 0.13, v)
         self.bow(chord, t, d, v - 6)
 
-    def arpeggio(self, chord, t, v, count=8, part="Laute"):
+    def arpeggio(self, chord, t, v, count=8):
         for i, j in enumerate([0, 2, 1, 3, 2, 1, 3, 2][:count]):
             self.note(
-                part,
+                "Laute",
                 t + i * 0.5,
                 chord[j] + (12 if j == 0 else 0),
                 0.8 if i == 0 else 0.44,
@@ -249,8 +254,8 @@ def village() -> Score:
             78,
         )
         if t:
-            score.call("Cello", t, 50, 73, three=True)
-            score.call("Querfloete", t + 18, 74, 72, three=True)
+            score.call("Cello", t, 50, 73)
+            score.call("Querfloete", t + 18, 74, 72)
         else:
             score.line(
                 "Querfloete", t + 20, [(69, 0.5), (72, 0.5), (76, 1.5), (74, 0.5), (72, 0.68)], 66
@@ -294,9 +299,9 @@ def crypt() -> Score:
             for j, ch in enumerate([D, H, C, S]):
                 score.bow(ch, t + 3 * j, 3, 47 + (3 if i == 3 else 0), "Chor")
         if i in (1, 3):
-            score.call("Bratsche", t, 62, 65 if i == 1 else 71, three=True)
+            score.call("Bratsche", t, 62, 65 if i == 1 else 71)
         if i == 2:
-            score.call("Bratsche", t, 62, 60, 2, True)
+            score.call("Bratsche", t, 62, 60, stretch=2)
         if i in (2, 3):
             score.line("Geigen", t, [(69, 5.75), (67, 3), (64, 3)], 48)
     score.line("Bratsche", 18, [(55, 2), (57, 1), (52, 2.8)], 46)
@@ -306,6 +311,7 @@ def crypt() -> Score:
 
 def salt() -> Score:
     score = Score("salt", 16, 100)
+    rests = [(3, 7), (0, 1, 6), (0, 1, 2, 5)]
     for i, ch in enumerate([D, H, G, S, D, J, G, S, D, C, H, G, DM, H, C, S]):
         t = i * 4
         for j, (part, n) in enumerate(
@@ -314,7 +320,7 @@ def salt() -> Score:
             if i < j or i >= 15 - j or i in (3, 7, 11) or (i in (4, 8) and j > 0):
                 continue
             for k in range(8):
-                if k in ((3, 7) if j == 0 else (0, 1, 6) if j == 1 else (0, 1, 2, 5)):
+                if k in rests[j]:
                     continue
                 score.note(
                     part,

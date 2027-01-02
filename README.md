@@ -402,9 +402,10 @@ Die fertige App liegt in `build/Mourntoll.app`, das Archiv daneben in
 `build/Mourntoll-macOS-arm64.zip`. Starte das Spiel per Doppelklick oder
 mit `open build/Mourntoll.app`.
 
-Der Spieltest ohne Anleitung, der Musiktest und die Kopfhörerprobe sind
-bestanden. Der [Testbericht](docs/m4-pruefung.md) dokumentiert die manuelle
-Abnahme, den isolierten Export und die Offline-Prüfung mit zwei Seeds.
+Der [Testbericht](docs/m4-pruefung.md) dokumentiert die damalige Abnahme
+mit der früheren Musik. Zum neuen Soundtrack gibt es das
+[Hauptthema und die fünf Ortsstücke](docs/klang.md#musik-und-herkunft)
+sowie die [Spielprobe mit und ohne Musik](docs/klang.md#manuelle-abnahme).
 
 ## Galerien und Blender-Szenen
 

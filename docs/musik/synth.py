@@ -20,7 +20,8 @@ def noise(rng, n, f, width):
     return y / np.std(y)
 
 
-def synth(rng, part, n, d, v):
+def synth(rng, part: str, n: int, d: float, v: float) -> np.ndarray:
+    """Monosignal für MIDI-Note n, Dauer d in Sekunden und Anschlag v."""
     f = 440 * 2 ** ((n - 69) / 12)
     pluck = part in ("Laute", "Pizzicato")
     flute = part == "Querfloete"
@@ -34,7 +35,10 @@ def synth(rng, part, n, d, v):
     t = np.arange(round(sr * (d + end))) / sr
     x = t / d
     foot = np.clip(1 - (t - d) / end, 0, 1) ** 2
-    ramp = lambda r: np.sin(np.minimum(1, t / r) * pi / 2) ** 2
+
+    def ramp(r):
+        return np.sin(np.minimum(1, t / r) * pi / 2) ** 2
+
     a = v / 80
     if drum:
         y = sum(
@@ -71,6 +75,7 @@ def synth(rng, part, n, d, v):
             )
         y += noise(rng, len(t), 1500, 1100) * 0.1 * np.exp(-88 * t)
         return a**1.4 * y * foot * ramp(0.002) * (2.0 if metal else 2.75)
+    # Leicht gegeneinander verstimmte Stimmen mit eigenem Vibrato.
     count = 1 if flute else 5 if choir else 2 if horn or solo else 4
     y = 0
     attack = min(d * 0.39, 0.34 if choir else 0.085 if flute else 0.14 if horn else 0.108)
@@ -167,14 +172,16 @@ def mix(base: Path, song: str, tempo: int, length: int, tracks, parts):
         halls.append(np.fft.rfft(ir))
     total = np.zeros((N, 2))
     names = []
+    stem_peak = 0.0
     for index, (part, events) in enumerate(tracks.items()):
         _, pan, gain = parts[part]
-        x = np.zeros(N + sr * 10)
+        # Eine Sekunde Reserve für Ansatz und Ausklang der letzten Note.
+        x = np.zeros(N + sr)
         for start, n, d, v in events:
             off = round((start * spb + rng.uniform(0.005, 0.032)) * sr)
             sound = synth(rng, part, n, d * spb, v + rng.uniform(-2, 2))
             x[off : off + len(sound)] += sound * gain
-        # Die Hallfahne reicht bei Schleifen in den nächsten Durchgang.
+        # Ausklang umlegen. Die Faltung mit dem Hall ist bereits zyklisch.
         if song != "theme":
             x[: len(x) - N] += x[N:]
         x = x[:N]
@@ -190,9 +197,11 @@ def mix(base: Path, song: str, tempo: int, length: int, tracks, parts):
             stereo *= np.minimum(1, (N / sr - t)[:, None] / 2) ** 2
         total += stereo
         name = root / (f"{index + 1:02} " + part)
-        np.save(name, stereo.astype("f"))
+        stem = stereo.astype("f")
+        stem_peak = max(stem_peak, abs(stem).max())
+        np.save(name, stem)
         names.append(name)
-    peak = max(abs(total).max(), max(abs(np.load(str(name) + ".npy")).max() for name in names))
+    peak = max(abs(total).max(), stem_peak)
     write(base / "intermediate.wav", total * 0.9 / peak)
 
     def ff(*args):
@@ -204,7 +213,10 @@ def mix(base: Path, song: str, tempo: int, length: int, tracks, parts):
 
     stats = ff("-i", base / "intermediate.wav", "-af", "ebur128=peak=true", "-f", "null", "-")
     (base / "intermediate.wav").unlink()
-    level = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", stats)[-1])
+    levels = re.findall(r"I:\s+(-?[\d.]+) LUFS", stats)
+    if not levels:
+        raise ValueError(f"FFmpeg meldet keine integrierte Lautheit für {song}")
+    level = float(levels[-1])
     target = -18.7 if song == "theme" else -21
     factor = min(0.915, 0.90 * 10 ** ((target - level) / 20)) / peak
     print(song, "LUFS", round(level + 20 * math.log10(factor * peak / 0.9), 1), flush=True)
