@@ -93,6 +93,11 @@ func _start(short: bool) -> bool:
 		for room in [Dungeon.ENTRY, Dungeon.HUB, Dungeon.EXIT]:
 			if duel.descent.depth != depth or duel.descent.current != room:
 				return false
+			if depth == 1 and room == Dungeon.ENTRY:
+				music = duel.sound.score.current
+				if not music.playing or music.stream.resource_path != "res://audio/music/knochenmarsch.wav":
+					printerr("Im Salzstollen läuft Knochenmarsch nicht.")
+					return false
 			if duel.descent.guarded() and not await _fight():
 				return false
 			if depth == 0 and room == Dungeon.ENTRY and not await _equip():

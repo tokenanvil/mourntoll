@@ -4,7 +4,7 @@ const Soundscape = preload("res://audio/soundscape.gd")
 const SONGS := {
 	-1: ["village", 48.0],
 	0: ["grabstrom", 180.0],
-	1: ["salt", 38.4],
+	1: ["knochenmarsch", 180.0],
 	2: ["foundry", 57.6],
 	3: ["bell", 72.0],
 }
@@ -98,20 +98,20 @@ func _check_loop(stream: AudioStream, name: String, seconds: float, check: Calla
 	var first := data.slice(0, 4)
 	check.call(data.size() == (frames + 1) * 4 and data.slice(-8) == first + first,
 		"Letztes Stereopaar und Interpolationswert schließen an den Anfang an bei " + name)
-	if name != "grabstrom":
+	if name not in ["grabstrom", "knochenmarsch"]:
 		return
 	var playback := song.instantiate_playback()
 	playback.start(seconds - 0.1)
 	var samples := playback.mix_audio(1.0, roundi(AudioServer.get_mix_rate() * 0.2))
 	check.call(playback.is_playing() and absf(playback.get_playback_position() - 0.1) < 0.001,
-		"Grabstrom läuft nach drei Minuten ab Anfang weiter")
+		"%s läuft nach drei Minuten ab Anfang weiter" % name)
 	var quiet := 0
 	var longest := 0
 	for sample in samples:
 		quiet = quiet + 1 if sample.length_squared() < 0.000001 else 0
 		longest = maxi(longest, quiet)
 	check.call(not samples.is_empty() and longest < AudioServer.get_mix_rate() * 0.002,
-		"Keine Pause von zwei Millisekunden beim Umsprung von Grabstrom")
+		"Keine Pause von zwei Millisekunden beim Umsprung von " + name)
 	playback.stop()
 
 
