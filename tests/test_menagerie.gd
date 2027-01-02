@@ -23,6 +23,7 @@ func run(check: Callable) -> void:
 		check.call(Enemy.STATS.has(kind) and Enemy.SPEED.has(kind) and Enemy.NAMES.has(kind),
 			"Kampfprofil, Tempo und Name für " + kind)
 	_halls(check)
+	_fixed_group(check)
 	_early_clear(check)
 	_arenas(check)
 	_strikes(check)
@@ -57,6 +58,33 @@ func _halls(check: Callable) -> void:
 				start = run.game.enemies.size()
 			check.call(count == (25 if depth == 0 else 20), "Große gemischte Gruppe auf Ebene %d" % (depth + 1))
 		check.call(seen.size() == 20, "Alle zwanzig Arten sind im normalen Abstieg erreichbar")
+
+
+func _fixed_group(check: Callable) -> void:
+	for seed_value in [42, 1873, 999999999]:
+		var run := Descent.new(seed_value)
+		var game := run.game
+		var positions := game.enemies.map(func(foe): return foe.pos)
+		run.advance(15.0)
+		check.call(not game.alert and game.living() == 25 and game.reserve == 11
+			and positions == game.enemies.map(func(foe): return foe.pos),
+			"25 von 36 Gegnern warten auch nach 15 Sekunden an ihren Plätzen")
+		for foe in game.enemies:
+			foe.fighter.take_damage(999)
+		check.call(run.guarded() and not run.travel(Dungeon.HUB),
+			"Auch ein sofortiger Sieg über die erste Reihe überspringt niemanden")
+		var rising := 0
+		for tick in 180:
+			var start := game.enemies.size()
+			run.advance(Pilgrim.STEP)
+			for i in range(start, game.enemies.size()):
+				if game.enemies[i].emergence > 0:
+					rising += 1
+		check.call(rising == 11 and game.enemies.size() == 36 and game.reserve == 0,
+			"Genau elf Gegner steigen nach dem Alarm aus dem Boden")
+		check.call(Pilgrim.fight(run), "Auch die zweite Reihe ist besiegbar")
+		run.advance(30.0)
+		check.call(not run.guarded() and game.living() == 0, "Die geräumte Halle bleibt leer")
 
 
 func _early_clear(check: Callable) -> void:

@@ -55,6 +55,14 @@ func _test_clock(check: Callable) -> void:
 	run.advance(6.1)
 	check.call(game.living() == alive, "Entfernung stoppt Nachschub")
 	game.hero_pos = nest.at
+	for tick in 20:
+		run.advance(0.5)
+	check.call(game.living() == alive and nest.points.is_empty(), "Jedes Nest gibt nur einen Trupp frei")
+	var restored := D.Dungeon.new(1873, 0).room(1).reach
+	check.call(restored.restore(road.save()), "Intaktes Nest nach dem Schlüpfen laden")
+	for tick in 20:
+		restored.nest.advance(run, 0.5)
+	check.call(game.living() == alive, "Auch nach dem Laden bleibt die Brut einmalig")
 	run.advance(4.91)
 	var before := run.ground().size()
 	game.container_hit.emit(nest.at)
