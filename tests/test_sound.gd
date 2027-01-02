@@ -78,11 +78,14 @@ func _check_impacts(sound: Soundscape, check: Callable) -> void:
 		var player := sound.get_node(NodePath(cue)) as AudioStreamPlayer3D
 		sound.play(cue, Vector2.ZERO)
 		var first := player.pitch_scale
+		var clip := player.stream as AudioStreamWAV
+		_brightness(clip, cue, check)
 		sound.play(cue, Vector2.ZERO)
-		check.call(not is_equal_approx(first, player.pitch_scale)
-			and absf(player.pitch_scale - 1.0) <= 0.06,
+		var second := player.stream as AudioStreamWAV
+		check.call(clip.data != second.data and not is_equal_approx(first, player.pitch_scale)
+			and absf(first - 1.0) <= 0.06 and absf(player.pitch_scale - 1.0) <= 0.06,
 			"Aufeinanderfolgende Geräusche %s variieren leicht" % cue)
-		_brightness(player.stream, cue, check)
+		_brightness(second, cue, check)
 	sound.play(&"warn", Vector2.RIGHT)
 	_brightness(warn.stream, &"warn", check)
 	var warning_level := warn.volume_linear

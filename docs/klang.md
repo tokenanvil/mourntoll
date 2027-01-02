@@ -115,9 +115,12 @@ weil die Falle noch immer Gegner trifft.
 Die [Tonsteuerung](../audio/soundscape.gd) setzt die Glocke an den
 weiterführenden Weg. Beim Vorbeilaufen wandert das Läuten im Stereobild.
 Schritt, Schwung, Warnung, Treffer und Fund haben je eine eigene
-Stimme. Der Schritt erklingt beim Auftreten des Fußes. Mit schweren
-Zweihandwaffen folgt er dem langsameren Gang des Pilgers. In der Kammer
-schlägt der Gegner selbst die Glocke an.
+Stimme. Beim Auftreten hört man zuerst den Absatz, dann die abrollende
+Sohle. Mit schweren Zweihandwaffen folgen die Schritte dem langsameren
+Gang des Pilgers. Schritte und Schwünge wechseln zwischen zwei beim Start
+erzeugten Varianten. Bei Wiederholungen variiert die Tonhöhe von Schritten,
+Schwüngen und Treffern um höchstens vier Prozent. In der Kammer schlägt der
+Gegner selbst die Glocke an.
 
 Beim Treffer klingt die Klinge hell nach. Beim Stoß knackt der Schaft,
 der schwere Schlag klingt tief und dumpf. Die drei Klänge werden beim
@@ -131,7 +134,7 @@ Kopfhörerprobe für #105 ist offen.** In der [Stereoaufnahme](musik/signals.mp3
 aus Godot 4.8 (Seed 1873) kommt im Erlenbruch die Glocke zuerst von rechts
 und dann von links. Bei 0:04,7 folgen die zwei Knacklaute der Falle und
 bei 0:05,7 das Schaben. In der Kammer ist ab 0:08,2 der Doppelschlag zu
-hören, bei 0:10,7 der einzelne Vergleichsschlag. Die Aufnahme ist für
+hören, bei 0:10,8 der einzelne Vergleichsschlag. Die Aufnahme ist für
 die Hörprobe um 12 dB angehoben.
 
 Im lokalen macOS-Export liefen mit Seed 13 drei automatisierte Durchgänge
@@ -155,6 +158,13 @@ Die frühere Musik verfehlte im erweiterten Mischpulttest alle fünf neuen
 Laufzeiten. Nach sauberem Offline-Import mit Godot 4.8 bestanden mit den
 neuen Stücken alle 45.907 Prüfungen aus `tests/run.gd`.
 
+In einer weiteren Spielprobe ohne Musik folgten auf sechs Schritte je ein
+Schwung mit Klinge, Stoß und Hammer, die Angriffswarnung und ein erlittener
+Treffer. Die Schläge blieben nach dem Filtern des Rauschens unterscheidbar.
+Das gelegentliche Knacken nach 5,4 Sekunden ließ sich am Übergang der
+Raumkulisse nachstellen. Dort liest Godot 4.8 jetzt den ersten Abtastwert
+erneut. Bei gleicher Schleifendauer blieb die Pegelspitze in der Aufnahme aus.
+
 ## Lokal prüfen
 
 1. Mit Kopfhörern am ersten Durchgang vorbeilaufen und Richtung sowie
@@ -177,6 +187,7 @@ neuen Stücken alle 45.907 Prüfungen aus `tests/run.gd`.
 
 Die [Mischpulttests](../tests/test_mix.gd) und die [lokalen Tests](../tests/test_sound.gd)
 prüfen unter anderem Raumwechsel, Stummschaltung, Signalrichtung und Spitzenpegel
-sowie Einsatz und Höhenanteil der Trefferklänge. Der [Umgebungstest](../tests/test_ambience.gd)
+sowie die wechselnden Schritte und Schwünge, den Einsatz der Treffer und
+den Höhenanteil der Kampfgeräusche. Der [Umgebungstest](../tests/test_ambience.gd)
 prüft die Lautstärke und die Übergänge der Schleifen. Er prüft auch
 die Fallenwarnung mit und ohne Schutz sowie bei stummem Spiel.

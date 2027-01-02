@@ -11,6 +11,7 @@ const WILDERNESS := {
 	Expedition.FEN: Effects.MARSH, Expedition.FROST: Effects.ICE, Expedition.GROVE: Effects.FOREST,
 }
 const WEAPON_HITS := [&"blade", &"thrust", &"heavy"]
+const PITCHES := [0.96, 1.02, 0.985, 1.04, 0.975, 1.01]
 
 var levels := Levels.new()
 var score := Score.new()
@@ -22,6 +23,7 @@ var muted: bool:
 			apply_levels()
 
 var _players: Dictionary[StringName, AudioStreamPlayer3D] = {}
+var _variation: Dictionary[StringName, int] = {}
 var _listener := AudioListener3D.new()
 var _active := false
 var _source := Vector2.ZERO
@@ -119,8 +121,11 @@ func play(cue: StringName, source: Vector2) -> void:
 	if cue == &"warn":
 		score.warn()
 	var player := _players[&"hit" if cue in WEAPON_HITS else cue]
-	if player == _players[&"hit"]:
-		player.stream = Effects.clip(cue)
+	if cue == &"step" or cue == &"attack" or player == _players[&"hit"]:
+		var index: int = _variation.get(cue, 0)
+		player.stream = Effects.clip(cue, index)
+		player.pitch_scale = PITCHES[index]
+		_variation[cue] = (index + 1) % PITCHES.size()
 	player.position = Vector3(source.x, 0, source.y)
 	_set_volume(player)
 	player.play()

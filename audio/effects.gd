@@ -8,7 +8,7 @@ const FOREST := 6
 const PROFILE := {
 	&"room": [5.4, 0.035],
 	&"bell": [4.6, 0.115],
-	&"step": [0.16, 0.075],
+	&"step": [0.18, 0.065],
 	&"attack": [0.22, 0.11],
 	&"warn": [0.59, 0.22],
 	&"trap": [0.48, 0.096],
@@ -19,16 +19,20 @@ const PROFILE := {
 	&"loot": [0.42, 0.13],
 }
 
-static var _cache: Dictionary[StringName, AudioStreamWAV] = {}
+static var _cache: Dictionary[StringName, Array] = {}
 static var _rooms: Dictionary[int, AudioStreamWAV] = {}
 
 
-static func clip(cue: StringName) -> AudioStreamWAV:
+static func clip(cue: StringName, variation := 0) -> AudioStreamWAV:
 	if cue == &"room":
 		return ambience(0)
 	if not _cache.has(cue):
-		_cache[cue] = _render(cue, PROFILE[cue][0], PROFILE[cue][1])
-	return _cache[cue]
+		var profile: Array = PROFILE[cue]
+		var takes: Array[AudioStreamWAV] = [_render(cue, profile[0], profile[1], 1873)]
+		if cue in [&"step", &"attack"]:
+			takes.append(_render(cue, profile[0], profile[1], 1874))
+		_cache[cue] = takes
+	return _cache[cue][variation % _cache[cue].size()]
 
 
 static func ambience(place: int) -> AudioStreamWAV:
@@ -58,9 +62,9 @@ static func _environment(place: int, frames: int) -> PackedFloat32Array:
 		rumble = lerpf(rumble, air, 0.035)
 		match place:
 			-1: # Windböen und kurzes Knacken am Dorfherd.
-				ember = 0.22 if rng.randf() < 0.00032 else ember * 0.992
+				ember = 0.22 if rng.randf() < 0.00012 else ember * 0.992
 				var gust := 0.58 + 0.23 * sin(2.33 * t) + 0.13 * sin(4.65 * t)
-				samples[i] = (rumble + air * 0.14) * gust + ember * (noise - air)
+				samples[i] = (rumble + air * 0.14) * gust + ember * (air - rumble)
 			0: # Leicht anschwellender Hall in der Krypta.
 				samples[i] = rumble * (1.0 + 0.3 * sin(TAU * t * 0.37)) + air * 0.05
 			1:
@@ -136,20 +140,22 @@ static func _cracks_and_bubbles(samples: PackedFloat32Array, rng: RandomNumberGe
 			samples[start + i] += weight * edge * (crack + ring)
 
 
-static func _render(cue: StringName, duration: float, gain: float) -> AudioStreamWAV:
+static func _render(cue: StringName, duration: float, gain: float, noise_seed: int) -> AudioStreamWAV:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 1873
+	rng.seed = noise_seed
 	var samples := PackedFloat32Array()
 	samples.resize(roundi(duration * RATE))
 	var air := 0.0
+	var grain := 0.0
 	var rumble := 0.0
 	for i in samples.size():
 		var t := float(i) / RATE
 		var noise := rng.randf_range(-1.0, 1.0)
 		air = lerpf(air, noise, 0.24)
+		grain = lerpf(grain, air, 0.21)
 		rumble = lerpf(rumble, air, 0.035)
 		var edge := smoothstep(0.0, 0.002, t) * smoothstep(0.0, 0.025, duration - t)
-		samples[i] = edge * _sample(cue, t, noise, air, rumble)
+		samples[i] = edge * _sample(cue, t, grain, air, rumble)
 	return _wave(samples, gain)
 
 
@@ -162,6 +168,9 @@ static func _wave(samples: PackedFloat32Array, gain: float, loop := false) -> Au
 	data.resize(samples.size() * 2)
 	for i in samples.size():
 		data.encode_s16(i * 2, roundi(samples[i] * scale))
+	if loop:
+		# Godot 4.8 liest beim Umspringen auch den Wert an loop_end.
+		data.append_array(data.slice(0, 2))
 	var stream := AudioStreamWAV.new()
 	stream.format = AudioStreamWAV.FORMAT_16_BITS
 	stream.mix_rate = RATE
@@ -172,7 +181,7 @@ static func _wave(samples: PackedFloat32Array, gain: float, loop := false) -> Au
 	return stream
 
 
-static func _sample(cue: StringName, t: float, noise: float, air: float, rumble: float) -> float:
+static func _sample(cue: StringName, t: float, grain: float, air: float, rumble: float) -> float:
 	var phase := TAU * t
 	match cue:
 		&"bell":
@@ -183,14 +192,18 @@ static func _sample(cue: StringName, t: float, noise: float, air: float, rumble:
 			var strike := air * exp(-32 * t) + clapper * exp(-3.2 * t)
 			return body * exp(-0.9 * t) + rim * exp(-1.4 * t) + strike
 		&"step":
-			return (air + 0.4 * sin(phase * (93 - 190 * t))) * exp(-31 * t)
+			# Erst setzt der Absatz auf, dann rollt die Sohle ab.
+			var heel := (rumble + 0.58 * grain + 0.16 * sin(phase * 106)) * exp(-51 * t)
+			var sole := (rumble + 0.44 * grain) * exp(-1040 * (t - 0.068) ** 2)
+			return heel + 0.51 * sole
 		&"attack":
-			return (air - rumble) * exp(-340 * (t - 0.1) ** 2)
+			var rush := rumble * exp(-245 * (t - 0.116) ** 2)
+			return rush + 0.78 * (grain - rumble) * exp(-720 * (t - 0.083) ** 2)
 		&"warn":
 			# Beim Anheben schabt der Hammer über unebenen Stein.
-			var scrape := sin(phase * 636 + 2 * sin(phase * 5)) + 0.55 * sin(phase * 1103)
-			var grit := air * (1.0 + 0.5 * sin(phase * (24 + 26 * t)))
-			return (scrape * (0.21 + rumble) + grit) * sin(t * PI / PROFILE[cue][0])
+			var scrape := grain * (1.0 + 0.38 * sin(phase * (7 + 11 * t)) + 0.22 * sin(phase * 19))
+			var stone := sin(phase * 413) + 0.48 * sin(phase * 857)
+			return (scrape + stone * (0.045 + rumble)) * sin(t * PI / PROFILE[cue][0])
 		&"trap":
 			# Vor dem Ausbruch lösen sich zwei kurze Knacklaute aus der Erde.
 			var first := exp(-880 * (t - 0.065) ** 2)
@@ -198,23 +211,21 @@ static func _sample(cue: StringName, t: float, noise: float, air: float, rumble:
 			var rustle := air * (first + second * 0.83)
 			return rustle + 0.41 * sin(phase * (127 + 94 * t)) * (first + second)
 		&"hit":
-			var impact := noise * exp(-63 * t) + sin(phase * (152 - 350 * t)) * exp(-23 * t)
-			return impact + 0.22 * sin(phase * 1067) * exp(-13 * t)
+			var impact := (grain + 0.16 * sin(phase * 276)) * exp(-52 * t)
+			return impact + (rumble + 0.17 * sin(phase * 119)) * exp(-22 * t)
 		&"blade":
-			# Die Schneide kratzt kurz und schwingt in zwei hellen Teiltönen nach.
-			var edge := (noise - air) * exp(-70 * t)
-			var steel := sin(phase * 2173) + 0.6 * sin(phase * 3547)
-			return edge + 0.54 * steel * exp(-21 * t) + 0.7 * sin(phase * 208) * exp(-45 * t)
+			# Nach dem Aufprall schwingt der Stahl kurz nach.
+			var edge := (grain + 0.22 * sin(phase * 232)) * exp(-42 * t)
+			var steel := sin(phase * 914) + 0.8 * sin(phase * 1429) + 0.54 * sin(phase * 2063)
+			return edge + steel * (0.09 + rumble) * exp(-18 * t)
 		&"thrust":
 			# Trockener Anstoß der Spitze mit kurzem Knacken des Schafts.
-			var point := (air + 0.35 * noise) * exp(-95 * t)
-			var shaft := sin(phase * 329) + 0.5 * sin(phase * 812)
-			return point + shaft * exp(-39 * t) + air * exp(-1800 * (t - 0.038) ** 2)
+			var point := grain * exp(-72 * t)
+			var shaft := sin(phase * 291) + 0.5 * sin(phase * 637)
+			return point + 0.22 * shaft * exp(-49 * t) + rumble * exp(-2400 * (t - 0.038) ** 2)
 		&"heavy":
-			# Der dumpfe Schlag sinkt nach dem Aufprall rasch in die Tiefe.
-			var thud := sin(phase * 76 + 9 * (1.0 - exp(-80 * t)))
-			var crack := (air + 0.28 * noise) * exp(-65 * t)
-			return crack + thud * exp(-17 * t) + 0.46 * sin(phase * 183) * exp(-25 * t)
+			var thud := rumble + 0.21 * sin(phase * 81) + 0.11 * sin(phase * 173)
+			return grain * exp(-65 * t) + thud * exp(-19 * t)
 		&"loot":
 			return (sin(phase * 1613) + 0.55 * sin(phase * 2526)) * exp(-10 * t)
 	return 0.0
