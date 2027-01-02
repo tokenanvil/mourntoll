@@ -16,7 +16,7 @@ var hp := HEALTH
 var paid := false
 var points: Array[Vector2] = []
 var remaining := INTERVAL
-var wave := 0
+var hatched := false
 var awake := false
 var _seed: int
 
@@ -46,7 +46,7 @@ func hit(damage: int) -> void:
 	if not hp:
 		return
 	hp = maxi(0, hp - damage)
-	awake = hp > 0
+	awake = hp > 0 and not hatched
 	if not hp:
 		points.clear()
 
@@ -59,13 +59,14 @@ func _safe(point: Vector2, game) -> bool:
 
 func _warn(game) -> void:
 	points.clear()
-	var total := 3 + posmod(_seed + wave, 4)
+	var total := 3 + posmod(_seed, 4)
 	for j in 24:
-		var point := at + Vector2.from_angle((j * 7 + wave) * TAU / 24) * (4.8 + (j % 2) * 0.9)
+		var point := at + Vector2.from_angle(j * 7 * TAU / 24) * (4.8 + (j % 2) * 0.9)
 		if _safe(point, game):
 			points.append(point)
 		if points.size() == total:
-			break
+			return
+	points.clear()
 
 
 func advance(run, delta: float) -> void:
@@ -76,6 +77,8 @@ func advance(run, delta: float) -> void:
 			var item := Loot.make("tonic_large") if kind % 2 == 0 else Loot.roll(_seed + 37, Loot.WEAPON)
 			run._place(item, at)
 			run.explored.emit()
+		return
+	if hatched:
 		return
 	var near: bool = at.distance_to(game.hero_pos) <= TERRITORY
 	if not near or (not awake and not game.room.clear(at, game.hero_pos)):
@@ -98,14 +101,12 @@ func advance(run, delta: float) -> void:
 	var kinds := []
 	for i in points.size():
 		var type: String = BROOD[kind]
-		if kind == 4 and wave == 0 and i == 0:
+		if kind == 4 and i == 0:
 			type = "vampire"
 		if kind == 0 and i % 2:
 			type = "skeleton_pike"
-		if kind == 3 and wave % 3 == 2 and not i:
-			type = "mage"
 		kinds.append(type)
-	run.hunt.summon(run, kinds, points, wave)
+	hatched = true
+	awake = false
+	run.hunt.summon(run, kinds, points, 0)
 	points.clear()
-	remaining = INTERVAL
-	wave += 1

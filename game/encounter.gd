@@ -55,6 +55,7 @@ var squad_members: Array[Enemy] = []
 var active_limit := 18
 var road_pending := false
 var reserve := 0
+var _buried: Array[String] = []
 var extra_attack := false
 var arena: Arena
 var _arrival := 0.3
@@ -90,6 +91,7 @@ func setup(kinds: Array, spawn: Vector2, formation: Array = [], posted := false,
 	ambushed = false
 	horde = not formation.is_empty() and not sentries
 	reserve = 0
+	_buried.clear()
 	_arrival = 0.3
 	var coordinated := not horde and not sentries and Squad.matches(kinds)
 	assert(kinds.size() == formation.size() if horde or sentries else kinds.size() in [1, 2] or coordinated)
@@ -177,6 +179,36 @@ func start_patrol(kinds: Array, points: Array[Vector2]) -> void:
 	for foe in enemies:
 		foe.emergence = 0.32
 	alert = true
+
+
+static func posted_count(total: int) -> int:
+	return roundi(total * 0.7)
+
+
+func deploy(company: Array[String]) -> void:
+	# Die erste Reihe zählt mit. Die übrigen Plätze bleiben auch nach einem
+	# Flächentreffer oder einem zusätzlichen Eckhinterhalt fest vergeben.
+	var waiting := posted_count(enemies.size() + company.size()) - enemies.size()
+	horde = true
+	# Räume die Treppe frei und verteile die Wachen auf mehrere Ringe.
+	var placed := 0
+	for i in 96:
+		if placed == waiting:
+			break
+		var point := hero_pos + Vector2.UP.rotated(i * 11 * TAU / 32) * (8.5 + 2.2 * floori(i / 32.0))
+		if room.hall.gate.has_area() and point.distance_to(room.hall.gate.get_center()) < 8.5:
+			continue
+		if not room.can_step(hero_pos, point) or room.hall.floor_height(point) > 0.0:
+			continue
+		if enemies.any(func(foe): return foe.pos.distance_to(point) < 1.8):
+			continue
+		_add_enemy(company[placed], point)
+		placed += 1
+	# Bei wenig Sicht am Hallenrand auch erreichbare Plätze hinter Deckung nutzen.
+	for i in range(placed, waiting):
+		_add_enemy(company[i], _spawn_position(Vector2.ZERO))
+	_buried = company.slice(waiting)
+	reserve = _buried.size()
 
 
 func ambush(kinds: Array, origin: Vector2, standalone: bool) -> bool:
@@ -291,12 +323,7 @@ func living() -> int:
 
 
 func pending_groups() -> bool:
-	if road_pending:
-		return true
-	# Auch wenn eine ganze Reihe gleichzeitig fällt, bleibt ein bereits
-	# laufender Ansturm bis zum letzten Nachzügler aktiv.
-	return reserve > 0 and (arena != null or enemies[0].kind in ["gnome", "vampire"]
-		or (enemies[0].kind.begins_with("skeleton_") and reserve < Menagerie.FIRST_RESERVE))
+	return road_pending or reserve > 0
 
 
 func finished() -> bool:
@@ -810,7 +837,7 @@ func _reinforce(delta: float) -> void:
 		return
 	_arrival -= delta
 	while _arrival <= 0.0 and reserve > 0:
-		var kind := Menagerie.reinforcement(enemies[0].kind, reserve)
+		var kind := _buried[_buried.size() - reserve]
 		# Zwei Seitenzüge und offene Gräber im Rücken der ersten Reihe.
 		var side := 1 if reserve % 2 == 0 else -1
 		var from := Vector2(9.5 * side, -5.0 + (reserve % 11))
@@ -827,12 +854,10 @@ func _reinforce(delta: float) -> void:
 				continue
 			if room.path(point, hero_pos).is_empty():
 				continue
-			horde = true
 			_add_enemy(kind, point)
 			if warden.hp == 0:
 				target_index = enemies.size() - 1
-			if not enemies.back().creature:
-				enemies.back().emergence = 0.32
+			enemies.back().emergence = 0.32
 			reserve -= 1
 			break
 		if enemies[0].kind in ["gnome", "vampire"]:

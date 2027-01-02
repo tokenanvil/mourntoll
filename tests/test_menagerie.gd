@@ -42,19 +42,21 @@ func _halls(check: Callable) -> void:
 				run._wave = run._waves.size() - 1
 				run._setup_wave()
 			run.game.alert = true
-			var start := run.game.enemies.size()
+			var start := 0
+			var posted := run.game.living()
 			var count := 0
-			for i in 420:
-				run.game.advance(Pilgrim.STEP)
+			for i in 421:
+				if i:
+					run.game.advance(Pilgrim.STEP)
 				for index in range(start, run.game.enemies.size()):
 					var foe := run.game.enemies[index]
 					if foe.kind in KINDS:
 						count += 1
 						seen[foe.kind] = true
-						check.call(foe.emergence == 0 and foe.fighter.phase == Fighter.Phase.IDLE
+						check.call((foe.emergence == 0) == (index < posted) and foe.fighter.phase == Fighter.Phase.IDLE
 							and foe.pos.distance_to(run.game.hero_pos) >= 3.0
 							and not run.game.room.path(foe.pos, run.game.hero_pos).is_empty(),
-							"Freier, erreichbarer Platz ohne Vorzeichen oder Soforttreffer für " + foe.kind)
+							"Freier, erreichbarer Platz ohne Soforttreffer für " + foe.kind)
 				start = run.game.enemies.size()
 			check.call(count == (25 if depth == 0 else 20), "Große gemischte Gruppe auf Ebene %d" % (depth + 1))
 		check.call(seen.size() == 20, "Alle zwanzig Arten sind im normalen Abstieg erreichbar")

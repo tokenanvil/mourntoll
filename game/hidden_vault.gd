@@ -48,14 +48,19 @@ func strike(run, point: Vector2) -> bool:
 	return false
 
 
+func guard_count() -> int:
+	return [81, 30, 40][kind]
+
+
 func _attach(hunt) -> void:
 	var company := [["mage", "skeleton_sword", "skeleton_pike", "skeleton_axe"],
 		["salt_scorpion", "salt_scorpion", "gnome", "salt_scorpion"],
 		["coin_eater", "giant_rat", "giant_rat", "gnome"]]
 	var roster := [company[kind][0]]
-	for i in [80, 29, 39][kind]:
+	for i in guard_count() - 1:
 		roster.append(company[kind][1 + i % 3])
-	slot = hunt.add(at, roster, "secret")
+	var road = hunt.room.reach
+	slot = hunt.add(at, roster, "secret", road.pack_count() + road.secrets.find(self))
 	var pack: Dictionary = hunt.packs[slot]
 	pack.title = LEADERS[kind]
 	pack.first = [3, 0, 2][kind]
@@ -81,7 +86,7 @@ func advance(run) -> void:
 			foe.fled = true
 			foe.fighter.hp = 0
 			foe.fighter.cancel_attack()
-	hunt.active.erase(slot)
+	hunt.retreat(game, slot)
 	game.road_pending = hunt.reserves() > 0 or run.raid.slot >= 0
 	if not game.warden.hp:
 		game.retarget()
@@ -96,6 +101,7 @@ func settle(run) -> bool:
 		if foe.fighter.hp and foe.pack == slot:
 			return false
 	state = WON
+	run.hunt.clear_pack(slot)
 	run.hunt.active.erase(slot)
 	run.explored.emit()
 	return true

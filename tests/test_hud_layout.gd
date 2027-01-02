@@ -293,7 +293,7 @@ func _patrol(hud: Probe, viewport: SubViewport, camera: Camera3D, check: Callabl
 		await viewport.get_tree().process_frame
 		await viewport.get_tree().process_frame
 		check.call(not hud.lines.has("Streiftrupp naht") and not hud.lines.has("Meide die markierten Stellen.")
-			and not hud.lines.has("!") and not run.guarded(), "Freier Boden vor der Ankunft bei %s" % extent)
+			and run.exits_open(), "Die feste Gruppe versperrt den Weg nicht bei %s" % extent)
 	for i in 54:
 		run.advance(1.0 / 60)
 	hud.lines.clear()
@@ -341,14 +341,14 @@ func _horde(hud: Probe, trip: Journey, viewport: SubViewport, camera: Camera3D,
 	var game := trip.run.game
 	camera.size = Duel.HALL_VIEW.y
 	hud.reset(trip, game, camera)
-	for remaining in [6, 5]:
+	for remaining in [36, 35]:
 		hud.lines.clear()
 		hud.queue_redraw()
 		await viewport.get_tree().process_frame
 		await viewport.get_tree().process_frame
 		check.call(hud._enemy_bars.size() == 1 and hud.lines.has("Verlieshorde   ·   %d übrig" % remaining)
 			and hud.lines.has(hud._score(game.warden)), "Ein gemeinsamer Zähler und Leben des aktuellen Ziels")
-		if remaining == 6:
+		if remaining == 36:
 			game.warden.take_damage(game.warden.hp)
 			game.attack(2)
 	check.call(hud.lines.has("Speerwache"), "Die Anzeige folgt der ausgewählten Waffe")

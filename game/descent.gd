@@ -20,7 +20,6 @@ const Squad = preload("res://game/squad.gd")
 const Expedition = preload("res://game/expedition.gd")
 const Menagerie = preload("res://game/menagerie.gd")
 const Magic = preload("res://game/magic.gd")
-const Patrol = preload("res://game/patrol.gd")
 const Spells = preload("res://game/spells.gd")
 const ShaftBook = preload("res://game/shaft_book.gd")
 const ShaftStory = preload("res://game/shaft_story.gd")
@@ -97,7 +96,7 @@ var arena: Arena
 var finale: Finale
 var raid: Raid
 var hunt: Hunt
-var patrol: Patrol
+var patrol := false
 var hazard: Hazard
 var channel: Channel
 var warded: bool:
@@ -185,6 +184,9 @@ func _win_arena() -> void:
 
 
 func _enter(index: int, spawn: Vector2, hero: Fighter, previous := NONE) -> void:
+	if hunt:
+		for i in hunt.active.keys():
+			hunt.retreat(game, i)
 	if raid:
 		raid.leave(self)
 	if magic:
@@ -217,15 +219,10 @@ func _enter(index: int, spawn: Vector2, hero: Fighter, previous := NONE) -> void
 		if not game.room.obstacles().any(func(block): return Channel.AREA.intersects(block)):
 			channel = Channel.new()
 	magic = Magic.new(floors[depth].loot_seed(index))
-	patrol = null
+	patrol = false
 	if shaft_story:
 		shaft_waves = null
 		shaft_combat = null
-		if index % 4 == 1 or (plan.guarded(index) and index != ShaftPlan.LAST):
-			patrol = Patrol.new(floors[depth].loot_seed(index), index % 4 == 1)
-	elif plan.version >= Dungeon.LARGE_ROOMS and index != Dungeon.CHAMBER:
-		var passage := index in [Dungeon.HUB, Dungeon.ARCH, Dungeon.GALLERY, Dungeon.BEND]
-		patrol = Patrol.new(floors[depth].loot_seed(index), passage)
 	game.hero_pos = spawn
 	_wave = 0
 	_delay = 0.0
@@ -261,13 +258,17 @@ func _enter(index: int, spawn: Vector2, hero: Fighter, previous := NONE) -> void
 		skills.reset()
 		# Vor jedem neuen Kampf einmal erholen, auch mit frisch angelegter Rüstung.
 		hero.hp = hero.max_hp
+	elif not cleared and plan.has_patrol(index):
+		patrol = true
+		_start_extra_fight()
+		var pair := _ambushers()
+		game.setup([pair[0]], Vector2.ZERO, [game._spawn_position(Vector2.ZERO)])
+		game.deploy([pair[1], pair[0], pair[1], pair[0], pair[1]])
 	else:
 		game.warden.hp = 0
 	if index not in visited:
 		visited.append(index)
 	if game.room.reach:
-		if finale:
-			patrol = null
 		game.room.reach.discover(game.hero_pos)
 		game.room.rebuild()
 	entered.emit()
@@ -325,12 +326,19 @@ func _setup_wave(formation: Array = []) -> void:
 		game.enemies[0].resonance = "step" if rng.randi() % 2 == 0 else "hollow"
 	if not game.room.hall:
 		return
+	var leader := game.enemies[0].kind
+	var count := 0
 	if game.horde:
-		game.reserve = Menagerie.FIRST_RESERVE
-		return
-	match game.enemies[0].kind:
-		"gnome", "vampire": game.reserve = Menagerie.DEEP_RESERVE
-		"troll": game.reserve = 9  # Einer der zehn Begleiter wacht schon beim Kantor.
+		count = Menagerie.FIRST_RESERVE
+	elif leader in ["gnome", "vampire"]:
+		count = Menagerie.DEEP_RESERVE
+	elif leader == "troll":
+		count = 9  # Einer der zehn Begleiter wacht schon beim Kantor.
+	if count:
+		var company: Array[String] = []
+		for i in count:
+			company.append(Menagerie.reinforcement(leader, count - i))
+		game.deploy(company)
 
 
 func _salt_hall() -> bool:
@@ -434,7 +442,7 @@ func guarded() -> bool:
 func exits_open() -> bool:
 	if finale:
 		return false
-	return hunt != null or not guarded() or (patrol != null and patrol.active)
+	return hunt != null or not guarded() or patrol
 
 
 func ground() -> Dictionary:
@@ -581,7 +589,7 @@ func travel(index: int) -> bool:
 
 
 func inscription() -> String:
-	if (guarded() and not hunt) or not has_inscription():
+	if not exits_open() or not has_inscription():
 		return ""
 	return INSCRIPTIONS[0] if current == Dungeon.ENTRY else INSCRIPTIONS[depth + 1]
 
@@ -801,8 +809,7 @@ func _discover_corner(wait_for_wave := false) -> void:
 	var standalone := not guarded()
 	if not game.ambush(_lurkers(), origin, standalone):
 		return
-	if patrol:
-		patrol.rest()
+	patrol = false
 	found[current] = known | corner
 	if _destination != NONE or _target:
 		_destination = NONE
@@ -819,51 +826,6 @@ func _start_extra_fight() -> void:
 	_ambush_only = true
 	guardian_bonus = 0
 	magic.next_group()
-
-
-func _patrol_site(point: Vector2) -> bool:
-	if game.room.hall.floor_height(point) > 0.0:
-		return false
-	if hunt:
-		var road := game.room.reach
-		if road.nest and road.nest.at.distance_to(point) < 2.0:
-			return false
-		for vault in road.secrets:
-			if minf(vault.chest.distance_to(point), vault.grip.distance_to(point)) < 1.5:
-				return false
-	for door in game.room.doors:
-		if game.room.door_point(door).distance_to(point) < 2.0:
-			return false
-	if plan.mill and current in [Dungeon.HUB, Dungeon.EXIT] and threshold(MILL_DEVICE).distance_to(point) < 2.0:
-		return false
-	return _has_space(point, ground().values() + Array(containers))
-
-
-func _advance_patrol(delta: float) -> void:
-	if not patrol or guarded():
-		return
-	if hunt:
-		var road := game.room.reach
-		if not hunt.active.is_empty() or raid.slot >= 0 or road.chain.busy() or (road.nest and road.nest.awake):
-			return
-	# Die Erkundung eines Verstecks und gezielte Interaktionen haben Vorrang.
-	var corner := 0 if hunt or game.route.is_empty() else game.room.corner_at(game.route[-1])
-	var known: int = floors[depth].corners.get(current, 0)
-	var exploring := corner != 0 and (known & corner) == 0
-	if (exploring or _target or game.container.is_finite() or _destination == INSCRIPTION or _destination >= MILL_DEVICE
-			or (current == Dungeon.CACHE and plan.story and not plan.story.solved())):
-		patrol.defer_arrival()
-		return
-	var points := patrol.advance(delta, game, _patrol_site)
-	if points.is_empty():
-		return
-	_start_extra_fight()
-	var roster := hunt.locals if hunt else _ambushers()
-	var kinds := []
-	for i in points.size():
-		kinds.append(roster[i % roster.size()])
-	game.start_patrol(kinds, points)
-	ambush_started.emit(true)
 
 
 func _lurkers() -> Array:
@@ -971,7 +933,6 @@ func advance(delta: float) -> void:
 		return
 	_gather(origin)
 	_discover_corner()
-	_advance_patrol(delta)
 	if _destination == LEVER and game.hero_pos.distance_to(Channel.LEVER) <= Channel.REACH:
 		_destination = NONE
 		game.route.clear()
@@ -1058,8 +1019,6 @@ func prepare_portal() -> void:
 	# Ein noch anstehender Klick auf einen Ausgang darf nach Rückkehr nicht auslösen.
 	_destination = NONE
 	_target = null
-	if patrol and not patrol.active:
-		patrol.rest()
 	game.stop_actions()
 	_clear_magic()
 
@@ -1090,8 +1049,7 @@ func _finish_wave() -> void:
 		_win_arena()
 		return
 	hazard = null
-	if patrol:
-		patrol.rest()
+	patrol = false
 	if _ambush_only:
 		_ambush_only = false
 		if hunt:

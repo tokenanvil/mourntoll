@@ -10,7 +10,7 @@ const Journey = preload("res://game/journey.gd")
 const Loot = preload("res://game/loot.gd")
 const Skills = preload("res://game/skills.gd")
 const Spells = preload("res://game/spells.gd")
-const VERSION := 27
+const VERSION := 28
 # Bis Version 25 gab es sechs Heilmittel. Bei der Übernahme bleibt jede Portion
 # mindestens so wirksam und passt an ihre bisherige Position im Rucksack.
 const OLD_REMEDIES := {
@@ -123,7 +123,7 @@ static func _load_reach(state: FloorState, data: Dictionary) -> bool:
 	if not room.reach.restore(data.get("reach")):
 		return false
 	room.rebuild()
-	return true
+	return room.reach.fallen.is_empty() or Descent.Hunt.new(room).valid_losses()
 
 
 static func _valid_siege(state: FloorState, at_gate: bool) -> bool:
@@ -334,7 +334,9 @@ static func _restore_shaft(trip: Journey, saved: Variant, version: int) -> bool:
 			return false
 		var cleared := state.visited.duplicate()
 		if depth == run.depth and saved.guarded:
-			if not state.plan.guarded(index) or cleared.is_empty() or cleared.back() != index:
+			if not state.plan.guarded(index) and not state.plan.has_patrol(index):
+				return false
+			if cleared.is_empty() or cleared.back() != index:
 				return false
 			cleared.pop_back()
 		# Hinterhalte beginnen erst nach der Wache und nie in der letzten Torhalle.
@@ -629,7 +631,9 @@ static func _restore_level(trip: Journey, level: Variant, version: int, grips: b
 		return false
 	if mill and not _mill_valid(run, level.guarded):
 		return false
-	if level.guarded and (not run.plan.guarded(index) or (index == Dungeon.ENTRY and run.visited.size() != 1)):
+	if level.guarded and not (run.plan.guarded(index) or run.plan.has_patrol(index)):
+		return false
+	if level.guarded and index == Dungeon.ENTRY and run.visited.size() != 1:
 		return false
 	if level.guarded and run.plan.passages and run.visited.back() != index:
 		return false

@@ -12,7 +12,8 @@ var deck: Props
 var nest: Props
 var ruin: Props
 var age := 0.0
-var sentries: Dictionary[int, Figure] = {}
+var sentries: Dictionary[Vector2i, Figure] = {}
+var _groups: Array[int] = []
 
 
 func build(hunt: Hunt) -> void:
@@ -49,16 +50,24 @@ func build(hunt: Hunt) -> void:
 		nest.position = Vector3(brood.at.x, hunt.room.hall.floor_height(brood.at), brood.at.y)
 		ruin.position = nest.position
 	for i in hunt.packs.size():
-		var pack := hunt.packs[i]
-		if pack.role not in ["line", "elite", "gallery"] or not hunt.asleep(i):
+		if hunt.asleep(i):
+			_groups.append(i)
+
+
+func _show_posts(hunt: Hunt, i: int) -> void:
+	var pack := hunt.packs[i]
+	var posts := hunt.posts(i)
+	for j in posts.size():
+		if hunt.room.reach.fallen.has(pack.base + j) or j < hunt.active.get(i, 0):
 			continue
-		var sentry := Figure.new(true, pack.kinds[0], true)
+		var point := posts[j]
+		var sentry := Figure.new(true, pack.kinds[j], true)
 		add_child(sentry)
-		sentry.position = Vector3(pack.at.x, hunt.room.hall.floor_height(pack.at), Hunt.Room.Bridge.flat(pack.at).y)
-		sentry.rotation.y = (hunt.room.reach.seed_value + i) * 0.53
-		if pack.role == "elite":
+		sentry.position = Vector3(point.x, hunt.room.hall.floor_height(point), Hunt.Room.Bridge.flat(point).y)
+		sentry.rotation.y = (hunt.room.reach.seed_value + i + j) * 0.53
+		if j == 0 and pack.role == "elite":
 			sentry.scale = Vector3.ONE * 1.32
-		sentries[i] = sentry
+		sentries[Vector2i(i, j)] = sentry
 
 
 func sync(run, delta: float) -> void:
@@ -73,8 +82,21 @@ func sync(run, delta: float) -> void:
 		ruin.visible = not nest.visible
 		age += delta
 		nest.scale.y = 1.0 + 0.08 * sin(age * 8) if brood.awake else 1.0
-	for i in sentries:
-		sentries[i].visible = run.hunt.asleep(i) and (deck.visible or not Hunt.Room.Bridge.upper(run.hunt.packs[i].at))
+	# Die großen Reviere erst in Sichtweite ausstatten. Jeder Posten
+	# wechselt genau dann zur Kampffigur, wenn sein Platz aktiv wird.
+	var hunt: Hunt = run.hunt
+	var hero := Hunt.Room.Bridge.flat(run.game.hero_pos)
+	for i in _groups.duplicate():
+		if hero.distance_to(Hunt.Room.Bridge.flat(hunt.packs[i].at)) <= 36:
+			_show_posts(hunt, i)
+			_groups.erase(i)
+	for key in sentries.keys():
+		var at: Vector2 = hunt.packs[key.x].at
+		if key.y < hunt.active.get(key.x, 0) or not (hunt.active.has(key.x) or hunt.asleep(key.x)):
+			sentries[key].queue_free()
+			sentries.erase(key)
+		else:
+			sentries[key].visible = deck.visible or not Hunt.Room.Bridge.upper(at)
 
 
 func over(camera: Camera3D, cursor: Vector2, at: Vector3, height: float) -> bool:
@@ -105,8 +127,9 @@ func select(scene, cursor: Vector2) -> bool:
 	if target.is_finite():
 		return scene._approach_container(target)
 	var hunt: Hunt = scene.descent.hunt
-	for i in sentries:
-		var sentry := sentries[i]
+	for key in sentries:
+		var i := key.x
+		var sentry := sentries[key]
 		if not sentry.visible:
 			continue
 		var feet: Vector2 = scene.camera.unproject_position(sentry.position)

@@ -87,6 +87,14 @@ func _checkpoint(check: Callable) -> void:
 	room.reach.cleared = 16383
 	run.game.hero_pos = nest.at
 	var safe := Checkpoint.encode(trip)
+	var old := safe.duplicate(true)
+	old.version = 27
+	old.level.floors[0].reach.nest = [48, false]
+	var legacy := Checkpoint.decode(old)
+	check.call(legacy and not legacy.run.game.room.reach.nest.hatched,
+		"Eine alte intakte Brutstätte hat ihre Gruppe noch")
+	old.level.floors[0].reach.nest.append(1)
+	check.call(Checkpoint.decode(old) == null, "Nur ein Wahrheitswert darf das Schlüpfen markieren")
 	run.game.wrath.charge = run.game.wrath.REQUIRED
 	check.call(run.game.ring(), "Glockenschlag bereit")
 	run.advance(0.1)

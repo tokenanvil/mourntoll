@@ -76,9 +76,7 @@ func _formations(check: Callable) -> void:
 		run._wave = run._waves.size() - 1
 		run._setup_wave()
 		run.game.alert = true
-		for i in 180:
-			run.advance(Pilgrim.STEP)
-		check.call(run.game.reserve in range(10, 21), "Nach drei Sekunden wartet noch etwa die halbe Gruppe")
+		check.call(run.game.living() == 22 and run.game.reserve == 9, "22 von 31 Gegnern warten im Raum")
 		for i in 240:
 			run.advance(Pilgrim.STEP)
 		check.call(run.game.enemies.size() == 31 and run.game.reserve == 0
@@ -96,16 +94,18 @@ func _horde(check: Callable) -> void:
 		var game := run.game
 		var positions: Array[Vector2] = []
 		for foe in game.enemies:
-			check.call(foe.kind in Descent.SKELETONS and not game.room.path(game.hero_pos, foe.pos).is_empty()
+			check.call(not game.room.path(game.hero_pos, foe.pos).is_empty()
 				and positions.all(func(p: Vector2): return p.distance_to(foe.pos) >= 1.6),
-				"Jedes Skelett hat einen eigenen erreichbaren Platz am Eingang")
+				"Jeder Gegner hat einen eigenen erreichbaren Platz am Eingang")
 			var hp := 15 if foe.kind == "skeleton_pike" else 12
+			if foe.creature:
+				hp = foe.fighter.max_hp
 			check.call(foe.fighter.hp == hp and foe.fighter.max_hp == hp and hp <= game.hero.damage,
 				"%s hat am Eingang %d Leben und fällt mit einem Treffer der Startklinge" % [foe.kind, hp])
 			positions.append(foe.pos)
 		run.advance(1.0)
-		check.call(positions.size() == 6 and not game.alert, "Sechs Skelette warten am Eingang")
-		check.call(game.reserve == (30 if game.room.hall else 0), "In der großen Halle rücken 30 Gegner nach")
+		check.call(positions.size() == (25 if game.room.hall else 6) and not game.alert, "Die Eingangsgruppe wartet")
+		check.call(game.reserve == (11 if game.room.hall else 0), "In der großen Halle rücken elf Gegner nach")
 		_charge(run, positions, check)
 
 
@@ -182,13 +182,13 @@ func _room(run: Descent, waves: Array, check: Callable) -> void:
 	var game := run.game
 	var gold := run.inventory.gold
 	for wave in waves:
-		var kinds := game.enemies.map(func(foe): return foe.kind)
+		var kinds := game.enemies.slice(0, wave.size()).map(func(foe): return foe.kind)
 		check.call(kinds == wave, "Angekündigte Gegnerfolge auf Ebene %d" % (run.depth + 1))
 		check.call(run.guarded() and not run.travel(Dungeon.HUB), "Ein Kampf sperrt die Tür")
 		if game.enemies.size() == 2:
 			run.attack(1)
 			check.call(game.target_index == 1, "Das angeklickte zweite Ziel wird ausgewählt")
-		for i in game.enemies.size():
+		for i in wave.size():
 			var foe := game.enemies[game.target_index]
 			foe.fighter.hp = 1
 			game.hero_pos = foe.pos
@@ -197,13 +197,14 @@ func _room(run: Descent, waves: Array, check: Callable) -> void:
 			if i + 1 < game.enemies.size():
 				check.call(run.guarded() and game.alert and run.inventory.gold == gold,
 					"Teilsieg beendet den Kampf nicht")
-		if wave in [["gnome"], ["vampire"]]:
+		if game.reserve:
+			var total := game.enemies.size() + game.reserve
 			check.call(run.guarded() and run.fighting() and run.inventory.gold == gold
 				and not run.travel(Dungeon.HUB), "Ein früher Sieg über die Wache lässt die Reserve nachrücken")
 			var won := Pilgrim.fight(run)
 			var regular := game.enemies.filter(func(foe): return not foe.from_corner)
-			check.call(won and regular.size() == 31 and game.reserve == 0,
-				"Auch nach tödlichem Wuchtstoß erscheinen und kämpfen alle 30 Begleiter")
+			check.call(won and regular.size() == total and game.reserve == 0,
+				"Auch nach tödlichem Wuchtstoß erscheinen und kämpfen alle Begleiter")
 		if run.guarded():
 			check.call(run.inventory.gold == gold and not run.travel(Dungeon.HUB),
 				"Keine Prämie oder offene Tür zwischen den Wellen")
@@ -260,7 +261,7 @@ func _choir(check: Callable) -> void:
 		and run.ground().keys()[0].id == "book_wall", "Der Magier behält das Buch der Flammenwand")
 	run._wave = 2
 	run._setup_wave()
-	check.call(game.reserve == 9, "Die Trollreserve ist um genau einen Gnom kleiner")
+	check.call(game.living() == 7 and game.reserve == 3, "Sieben Gegner warten, drei steigen beim Troll auf")
 	game._reinforce(2.0)
 	var kinds := game.enemies.map(func(foe): return foe.kind)
 	check.call(kinds.count("archer") == 1 and kinds.count("gnome") == 8 and game.enemies.size() + 3 == 13,
@@ -480,6 +481,7 @@ func _pour_timing(check: Callable) -> void:
 	var game := run.game
 	game.hero_pos = Vector2.ZERO
 	game.warden_pos = Vector2.UP
+	game.enemies.resize(1)
 	game.reserve = 0
 	game.warden.windup = 4.0
 	run.channel.pull()
@@ -492,6 +494,7 @@ func _pour_timing(check: Callable) -> void:
 	run.restore(Dungeon.ENTRY, [], true, 100)
 	_vampire(trip)
 	game = run.game
+	game.enemies.resize(1)
 	game.reserve = 0
 	game.hero_pos = Vector2(1.6, 0)
 	game.warden_pos = Vector2(2.6, 0)
@@ -508,6 +511,7 @@ func _pour_timing(check: Callable) -> void:
 		game = run.game
 		game.hero_pos = Vector2.ZERO
 		game.warden_pos = Vector2.UP
+		game.enemies.resize(1)
 		game.reserve = 0
 		game.hero.hp = 9
 		game.warden.hp = 1
@@ -536,6 +540,7 @@ func _attempts(check: Callable) -> void:
 	game.hero_pos = run.channel.LEVER
 	run.pull_lever()
 	run.advance(Pilgrim.STEP)
+	game.enemies.resize(1)
 	game.reserve = 0
 	game.hero.hp = 9
 	game.warden.hp = 19
@@ -552,6 +557,7 @@ func _attempts(check: Callable) -> void:
 	game.hero_pos = run.channel.LEVER
 	check.call(run.pull_lever(), "Der neue Versuch gibt den Hebel wieder frei")
 	run.advance(Pilgrim.STEP)
+	game.enemies.resize(1)
 	game.reserve = 0
 	game.warden_pos = game.hero_pos + Vector2.RIGHT
 	game.warden.hp = 1

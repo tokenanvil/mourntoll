@@ -21,7 +21,6 @@ var active: Dictionary = {}
 var room: Room
 var _delay := 0.0
 var _offset := 0
-var locals: Array
 
 
 func _init(site: Room) -> void:
@@ -37,7 +36,6 @@ func _init(site: Room) -> void:
 		kinds = Waves.GUARDS[level - 1]
 		if level == 6:
 			kinds = ["giant_rat", "giant_rat", "gnome"]
-	locals = kinds
 	for i in 10:
 		var point := road.centers[i % 6]
 		if i >= 6:
@@ -79,9 +77,73 @@ func _companies(kinds: Array, rng: RandomNumberGenerator) -> void:
 		packs[id].title = Encounter.Enemy.Chief.TITLES[i] if second else "Hauptmann"
 
 
-func add(point: Vector2, kinds: Array, role: String) -> int:
-	packs.append({"at": point, "kinds": kinds, "role": role})
+func add(point: Vector2, kinds: Array, role: String, slot := -1) -> int:
+	var id := packs.size() if slot < 0 else slot
+	packs.append({"at": point, "kinds": kinds, "role": role, "base": id * Room.Reach.PACK_STRIDE})
 	return packs.size() - 1
+
+
+func posts(i: int) -> Array[Vector2]:
+	var pack := packs[i]
+	if pack.has("posts"):
+		return pack.posts
+	var count := Encounter.posted_count(pack.kinds.size())
+	var points: Array[Vector2] = [pack.at]
+	for ring in range(1, 7):
+		if points.size() >= count:
+			break
+		for j in 6 * ring:
+			if points.size() >= count:
+				break
+			var point: Vector2 = pack.at + Vector2.from_angle(j * TAU / (6 * ring)) * (1.6 * ring)
+			if room.can_step(pack.at, point):
+				points.append(point)
+	pack.posts = points
+	return points
+
+
+func _next(i: int, cursor: int) -> int:
+	while cursor < packs[i].kinds.size() and room.reach.fallen.has(packs[i].base + cursor):
+		cursor += 1
+	return cursor
+
+
+func retreat(game: Encounter, i: int) -> void:
+	# Die Reihenfolge aktiver Reviere kann sich nach der Rückkehr ändern.
+	for foe in game.enemies:
+		if foe.pack == i and not foe.fighter.hp and not foe.fled:
+			room.reach.fallen[foe.serial] = true
+	if packs[i].role != "secret" and _next(i, 0) == packs[i].kinds.size():
+		clear_pack(i)
+	active.erase(i)
+
+
+func clear_pack(i: int) -> void:
+	if packs[i].role != "secret":
+		room.reach.cleared |= 1 << i
+	if not room.reach.fallen.is_empty():
+		for slot in packs[i].kinds.size():
+			room.reach.fallen.erase(packs[i].base + slot)
+
+
+func valid_losses() -> bool:
+	var counts := {}
+	for id in room.reach.fallen:
+		var i := floori(float(id) / Room.Reach.PACK_STRIDE)
+		var size: int
+		if i < packs.size():
+			if not asleep(i):
+				return false
+			size = packs[i].kinds.size()
+		else:
+			var vault := room.reach.secrets[i - packs.size()]
+			if vault.state != vault.OPEN:
+				return false
+			size = vault.guard_count()
+		counts[i] = counts.get(i, 0) + 1
+		if id % Room.Reach.PACK_STRIDE >= size or counts[i] >= size:
+			return false
+	return true
 
 
 func asleep(i: int) -> bool:
@@ -90,7 +152,7 @@ func asleep(i: int) -> bool:
 
 func wake(i: int) -> void:
 	if asleep(i):
-		active[i] = 0
+		active[i] = _next(i, 0)
 
 
 func spot(point: Vector2, radius: float) -> int:
@@ -150,7 +212,10 @@ func advance(run, delta: float) -> void:
 			var cursor: int = active[i]
 			if added >= free or cursor >= packs[i].kinds.size():
 				continue
-			var at := _free(game, packs[i].at)
+			var waiting := posts(i)
+			var at: Vector2 = waiting[cursor] if cursor < waiting.size() else Vector2.INF
+			if not at.is_finite() or at.distance_to(game.hero_pos) < 3 or not game._spaced(null, at):
+				at = _free(game, packs[i].at)
 			if not at.is_finite():
 				continue
 			var kind: String = packs[i].kinds[cursor]
@@ -164,11 +229,12 @@ func advance(run, delta: float) -> void:
 				game.alert = true
 			var foe := game.enemies.back() as Encounter.Enemy
 			foe.pack = i
-			foe.serial = i * 1024 + cursor
+			foe.serial = packs[i].base + cursor
+			foe.emergence = 0.0 if cursor < Encounter.posted_count(packs[i].kinds.size()) else 0.32
 			if cursor == 0 and packs[i].has("first"):
 				lead(foe, packs[i])
 			added += 1
-			active[i] += 1
+			active[i] = _next(i, cursor + 1)
 	game.road_pending = reserves() > 0
 	if added:
 		run.ambush_started.emit(fresh)
@@ -237,8 +303,7 @@ func finish(run) -> void:
 		secret.settle(run)
 	var reward := not active.is_empty()
 	for i in active:
-		if packs[i].role != "secret":
-			room.reach.cleared |= 1 << i
+		clear_pack(i)
 	active.clear()
 	_pay(run)
 	_delay = 0

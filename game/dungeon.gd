@@ -221,6 +221,12 @@ func set_bank(side: String) -> bool:
 	return true
 
 
+func has_patrol(index: int) -> bool:
+	if version < LARGE_ROOMS or index == reach_index() or mill:
+		return false
+	return index % 4 == 1 if shaft else index in [HUB, ARCH, GALLERY, BEND]
+
+
 func guarded(index: int) -> bool:
 	if shaft:
 		return shaft.guarded(index)

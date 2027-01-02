@@ -58,6 +58,7 @@ func run(check: Callable) -> void:
 	_returning_packs(check)
 	_distribution(check)
 	_retreat(check)
+	_visible_posts(check)
 
 
 func _distribution(check: Callable) -> void:
@@ -72,8 +73,8 @@ func _pack(check: Callable, value: int) -> void:
 	var hunt := run.hunt
 	game.hero_pos = hunt.packs[0].at
 	var total: int = hunt.packs[0].kinds.size()
-	var posts: Variant = hunt.packs[0].get("posts")
-	check.call(posts != null and posts.size() == roundi(total * 0.7),
+	var posts := hunt.posts(0)
+	check.call(posts.size() == roundi(total * 0.7),
 		"Die wartenden Gegner haben vor dem Alarm feste Plätze")
 	var rising := 0
 	for tick in 80:
@@ -108,8 +109,29 @@ func _retreat(check: Callable) -> void:
 		run.advance(0.4)
 	check.call(run.game.living() == total - 1 and run.game.enemies.all(func(foe): return foe.serial != fallen),
 		"Nach einem Rückzug bleiben nur die Überlebenden des Rudels")
-	saved.level.floors[0].reach.fallen = [-1]
-	check.call(Checkpoint.decode(saved) == null, "Ungültige Gegnerkennung wird abgelehnt")
+	for invalid in [[-1], [total], [fallen, fallen], [0.5], "0"]:
+		saved.level.floors[0].reach.fallen = invalid
+		check.call(Checkpoint.decode(saved) == null, "Ungültige Gegnerkennung wird abgelehnt")
+
+
+func _visible_posts(check: Callable) -> void:
+	var run := Descent.new(1873)
+	run.restore(Dungeon.HUB, [Dungeon.ENTRY], false, 100)
+	var road := preload("res://art/road.gd").new()
+	road.build(run.hunt)
+	var pack := run.hunt.packs[0]
+	run.game.hero_pos = pack.at
+	road.sync(run, 0)
+	var count := roundi(pack.kinds.size() * 0.7)
+	for j in count:
+		var figure = road.sentries.get(Vector2i(0, j))
+		check.call(figure and figure.visible and figure.kind == pack.kinds[j],
+			"Jede wartende Wache ist vor dem ersten Angriff sichtbar")
+	run.advance(0.01)
+	road.sync(run, 0.01)
+	check.call(road.sentries.keys().all(func(key): return key.x != 0),
+		"Die aktiven Kämpfer ersetzen ihre wartenden Figuren")
+	road.free()
 
 
 func _returning_packs(check: Callable) -> void:

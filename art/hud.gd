@@ -1229,14 +1229,14 @@ func _tips(right: Vector2) -> void:
 	if not combat and not (_run.arena or _run.contract or _run.shaft_story):
 		return
 	var parry := _game.parry_target() if combat else -1
-	if not combat or not _game.alert or parry >= 0 or (_run.patrol and _run.patrol.active):
+	if not combat or not _game.alert or parry >= 0 or _run.patrol:
 		var margin := 52 if parry >= 0 else 25
 		var plaque := Rect2(right - Vector2(TIP_WIDTH * 0.5, margin), Vector2(TIP_WIDTH, margin + 39))
 		Tracery.bevel(self, plaque, 9, Dialog.HEADER, Dialog.BASE, Dialog.EDGE)
 	if _run.arena and _run.arena.resting:
 		_text(right, "Weiter mit vollem Leben und Kraft", 17, GOLD)
 		_text(right + Vector2.DOWN * 26, "Bis zu +%d Mana" % Descent.Arena.MANA, 17, PAPER)
-	elif _run.patrol and _run.patrol.active:
+	elif _run.patrol:
 		if parry >= 0:
 			_combat_tip(right, parry)
 		else:
@@ -1582,7 +1582,7 @@ func _skill_mark(at: Vector2) -> void:
 
 
 func _horde() -> void:
-	var count := 0
+	var count := 0 if _run.arena else _game.reserve
 	for i in _game.enemies.size():
 		var foe := _game.enemies[i]
 		if foe.fighter.hp == 0:
@@ -1626,7 +1626,7 @@ func _horde() -> void:
 		title = "Gruppe %d" % (_run._wave + 1)
 	if _game.ambushed:
 		title = "Hinterhalt"
-	elif _run.patrol and _run.patrol.active:
+	elif _run.patrol:
 		title = "Streiftrupp"
 	elif _run.arena:
 		title = "Welle %d" % _run.arena.wave

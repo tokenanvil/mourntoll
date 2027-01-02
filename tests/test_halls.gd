@@ -141,6 +141,8 @@ func _camera(check: Callable) -> void:
 	scene.journey.depart()
 	scene._begin()
 	_fade(scene, check)
+	scene.game._reinforce(2.0)
+	scene._add_figures()
 	var hud := scene.get_node("HUD")
 	var ring: PlaneMesh = scene.threat.get_child(0).mesh
 	var stairs: Array[AABB] = scene.game.room.hall.treads

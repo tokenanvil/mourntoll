@@ -812,8 +812,7 @@ func _shatter(figure: Figure) -> void:
 	# Die nächste Welle ersetzt die Figuren. Die Einzelteile gehören zum Raum.
 	pieces.reparent(self, true)
 	_remains.append(pieces)
-	# Bei wiederkehrenden Trupps nur die jüngsten Überreste aufbewahren.
-	if descent.patrol and _remains.size() > MAX_REMAINS:
+	if _remains.size() > MAX_REMAINS:
 		_remains.pop_front().free()
 	figure.hide()
 

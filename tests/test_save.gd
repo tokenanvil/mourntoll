@@ -664,6 +664,7 @@ func _journey(trip: Journey, check: Callable) -> void:
 	var run := trip.run
 	var spawn := Checkpoint.decode(Checkpoint.encode(trip))
 	check.call(spawn.run.guarded() and spawn.run.game.hero.damage == 23, "Bewachter Eingang beim Laden")
+	run.game._reinforce(2.0)
 	for foe in run.game.enemies.slice(1):
 		foe.fighter.take_damage(foe.fighter.hp)
 	run.game.warden_pos = run.game.hero_pos + Vector2.UP

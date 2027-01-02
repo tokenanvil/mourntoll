@@ -10,6 +10,7 @@ const CENTERS := [Vector2(-48, -27), Vector2(0, -27), Vector2(48, -27),
 	Vector2(-48, 27), Vector2(0, 27), Vector2(48, 27)]
 const BOLT := Rect2(23, -4, 2, 8)
 const ALL := 63
+const PACK_STRIDE := 1024
 
 var siege := false
 var secrets: Array[Vault] = []
@@ -21,6 +22,7 @@ var walls: Array[Rect2] = []
 var events: Array[int] = []
 var prizes := 0
 var cleared := 0
+var fallen: Dictionary[int, bool] = {}
 var seen := 0
 var opened: bool:
 	get:
@@ -107,13 +109,20 @@ func elites() -> int:
 	return 5 if number or depth == 2 or not region.is_empty() else 1 + depth * 2
 
 
+func pack_count() -> int:
+	# Vierzehn Rudel, die Hauptleute und die Wache auf der Empore.
+	return 15 + elites()
+
+
 func save() -> Dictionary:
 	var result := {"seen": seen, "chain": chain.used, "cleared": cleared, "prizes": prizes, "events": events.duplicate()}
 	if siege:
 		result.siege = true
+	if not fallen.is_empty():
+		result.fallen = fallen.keys()
 	result.vaults = secrets.map(func(vault): return vault.state)
 	if nest:
-		result.nest = [nest.hp, nest.paid]
+		result.nest = [nest.hp, nest.paid, nest.hatched]
 	return result
 
 
@@ -139,6 +148,15 @@ func restore(data: Variant) -> bool:
 	prizes = int(data.get("prizes", 0))
 	if prizes & 16383 or (prizes & int(data.get("cleared", 0))) != prizes:
 		return false
+	var losses: Variant = data.get("fallen", [])
+	var groups := pack_count() + secrets.size()
+	if not losses is Array or losses.size() > groups * 100:
+		return false
+	fallen.clear()
+	for id in losses:
+		if not integer(id, groups * PACK_STRIDE - 1) or fallen.has(int(id)):
+			return false
+		fallen[int(id)] = true
 	if data.has("events"):
 		if not data.events is Array or data.events.size() != event_count():
 			return false
@@ -148,10 +166,13 @@ func restore(data: Variant) -> bool:
 			events[i] = int(data.events[i])
 	if data.has("nest"):
 		var state: Variant = data.nest
-		if not nest or not state is Array or state.size() != 2 or not integer(state[0], Brood.HEALTH):
+		if not nest or not state is Array or state.size() not in [2, 3] or not integer(state[0], Brood.HEALTH):
 			return false
 		if not state[1] is bool or (state[1] and state[0] != 0):
 			return false
+		if state.size() == 3 and not state[2] is bool:
+			return false
+		nest.hatched = state.size() == 3 and state[2]
 		nest.hp = int(state[0])
 		nest.paid = state[1]
 	cleared = int(data.get("cleared", 0))
