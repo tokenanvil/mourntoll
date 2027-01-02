@@ -2,6 +2,8 @@ extends RefCounted
 
 const Descent = preload("res://game/descent.gd")
 const Dungeon = Descent.Dungeon
+const Journey = preload("res://game/journey.gd")
+const Checkpoint = preload("res://game/checkpoint.gd")
 
 
 func run(check: Callable) -> void:
@@ -54,23 +56,60 @@ func run(check: Callable) -> void:
 	_load_test(check)
 	_approach(check)
 	_returning_packs(check)
-	_overlap(check)
+	_distribution(check)
+	_retreat(check)
 
 
-func _overlap(check: Callable) -> void:
-	var run := Descent.new(1873)
-	run.restore(Dungeon.HUB, [Dungeon.ENTRY, Dungeon.HUB], false, 90)
+func _distribution(check: Callable) -> void:
+	for seed_value in [42, 1873, 32107]:
+		_pack(check, seed_value)
+
+
+func _pack(check: Callable, value: int) -> void:
+	var run := Descent.new(value)
+	run.restore(Dungeon.HUB, [Dungeon.ENTRY], false, 100)
 	var game := run.game
-	var road := game.room.reach
-	game.hero_pos = road.centers[0]
-	road.cleared = 1
-	run.advance(3.1)
-	var first := game.enemies[0]
-	check.call(run.patrol.active and game.living() == 8, "Ein Trupp im schon geräumten Bezirk")
-	game.hero_pos = road.centers[1]
-	run.advance(0.01)
-	check.call(first in game.enemies and game.living() > 8 and game.living() <= game.active_limit
-		and run.hunt.active.has(1), "Das nächste Revier ergänzt den Trupp und erhält die bisherigen Ziele")
+	var hunt := run.hunt
+	game.hero_pos = hunt.packs[0].at
+	var total: int = hunt.packs[0].kinds.size()
+	var posts: Variant = hunt.packs[0].get("posts")
+	check.call(posts != null and posts.size() == roundi(total * 0.7),
+		"Die wartenden Gegner haben vor dem Alarm feste Plätze")
+	var rising := 0
+	for tick in 80:
+		var before := game.living()
+		run.advance(0.01)
+		for i in range(before, game.living()):
+			rising += int(game.enemies[i].emergence > 0)
+	check.call(game.living() == total and rising == total - roundi(total * 0.7),
+		"Auch im Revier steigen nur die letzten 30 Prozent aus dem Boden")
+
+
+func _retreat(check: Callable) -> void:
+	var trip := Journey.new(1873)
+	trip.depart()
+	var run := trip.run
+	run.restore(Dungeon.HUB, [Dungeon.ENTRY], false, 100)
+	var site: Vector2 = run.hunt.packs[0].at
+	var total: int = run.hunt.packs[0].kinds.size()
+	run.game.hero_pos = site
+	run.advance(0.1)
+	var fallen := run.game.enemies[0].serial
+	run.game.enemies[0].fighter.take_damage(999)
+	run._enter(Dungeon.ENTRY, Dungeon.START, run.game.hero)
+	var saved := Checkpoint.encode(trip)
+	var restored := Checkpoint.decode(JSON.parse_string(JSON.stringify(saved)))
+	check.call(restored != null, "Ein Rückzug mit Teilsieg bleibt ladbar")
+	if not restored:
+		return
+	run = restored.run
+	run._enter(Dungeon.HUB, site, run.game.hero)
+	for tick in 3:
+		run.advance(0.4)
+	check.call(run.game.living() == total - 1 and run.game.enemies.all(func(foe): return foe.serial != fallen),
+		"Nach einem Rückzug bleiben nur die Überlebenden des Rudels")
+	saved.level.floors[0].reach.fallen = [-1]
+	check.call(Checkpoint.decode(saved) == null, "Ungültige Gegnerkennung wird abgelehnt")
 
 
 func _returning_packs(check: Callable) -> void:
@@ -79,34 +118,15 @@ func _returning_packs(check: Callable) -> void:
 		run.restore(Dungeon.HUB, [Dungeon.ENTRY, Dungeon.HUB], false, 90)
 		var game := run.game
 		var road := game.room.reach
-		road.cleared = (1 << (14 + road.elites())) - 1
-		road.prizes = road.cleared & ~16383
+		road.cleared = (1 << (15 + road.elites())) - 1
+		road.prizes = ((1 << (14 + road.elites())) - 1) & ~16383
 		var cleared := road.cleared
-		var point := road.centers[4]
-		game.hero_pos = point
-		for visit in 2:
-			game.active_limit = 0
-			run.advance(6.0)
-			check.call(not game.living(), "Kein Nachrücken über die Figurengrenze")
-			game.active_limit = 8
-			for tick in 360:
-				run.advance(1.0 / 60)
-				if game.living():
-					break
-			check.call(game.living() == 8 and run.exits_open() and run.fighting(),
-				"Auch im geräumten Bezirk erscheinen acht Gegner beim Besuch %d" % visit)
-			for foe in game.enemies:
-				if not foe.fighter.hp:
-					continue
-				check.call(foe.pos.distance_to(point) >= 3 and game.room.can_step(point, foe.pos),
-					"Jeder neue Gegner hat Abstand und einen freien Weg")
-				foe.fighter.take_damage(999)
-			run.advance(0.01)
-			check.call(not run.guarded() and road.cleared == cleared and game.hero.hp == 90
-				and run.ground().is_empty(), "Wiederkehrende Gruppen verändern weder Prämien noch Revierfortschritt")
-			game.hero_pos = road.centers[3]
-			run.advance(0.1)
-			game.hero_pos = point
+		for i in [4, 3, 4]:
+			game.hero_pos = road.centers[i]
+			run.advance(10.0)
+			check.call(not game.living() and run.exits_open() and not run.fighting()
+				and road.cleared == cleared and game.hero.hp == 90 and run.ground().is_empty(),
+				"Geräumte Bezirke bleiben auch nach längerem Warten frei")
 
 
 func _approach(check: Callable) -> void:
