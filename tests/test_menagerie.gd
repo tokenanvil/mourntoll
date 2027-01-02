@@ -209,7 +209,7 @@ func _counterplay(check: Callable) -> void:
 	for kind in ["ash_drake", "root_elder", "frost_serpent", "slag_boar"]:
 		var fire := _duel(kind)
 		var burn := Magic.new(22)
-		burn._hit(fire, 0, 12, null)
+		burn._hit(fire, 0, 12, null, fire.hero_pos)
 		var expected := 6 if kind in ["ash_drake", "slag_boar"] else 24
 		check.call(fire.warden.max_hp - fire.warden.hp == expected, "Feuerstärke gegen " + kind)
 	for kind in ["thorn_widow", "root_elder", "deep_kraken", "salt_scorpion", "plague_reeve"]:

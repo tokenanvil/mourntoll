@@ -50,6 +50,8 @@ func _init(road: Room.Reach, door: Vector2) -> void:
 
 
 func begin(game: Hunt.Encounter) -> void:
+	game.scripted = true
+	game.active_limit = 18
 	game.hero_pos = start
 	game.hero.hp = game.hero.max_hp
 	var kind := _kind(0)

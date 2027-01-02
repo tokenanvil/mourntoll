@@ -234,6 +234,12 @@ func _lure_wave(check: Callable) -> void:
 func _fire(check: Callable) -> void:
 	var magic := Magic.new(51)
 	var game := _pair()
+	var centers: Array[Vector2] = []
+	var origins: Array[Vector2] = []
+	magic.burst.connect(func(at): centers.append(at))
+	game.warden.health_lost.connect(func(_amount, at, cause, _dead):
+		if cause == &"blast":
+			origins.append(at))
 	var skills := Skills.new()
 	for id in Spells.BOOKS:
 		check.call(skills.learn(id) and not skills.learn(id), "Einmaliges Lernen von " + id)
@@ -245,6 +251,7 @@ func _fire(check: Callable) -> void:
 	check.call(magic.hits == [0, 1] and game.warden.hp == 101, "Explosion mit Flächenschaden")
 	magic.advance(1, game)
 	check.call(game.warden.hp == 101 and magic.active.is_empty(), "Explosion trifft nur einmal")
+	check.call(centers.size() == 1 and origins == centers, "Eine Druckfront und Rückstoß vom selben Einschlag")
 	game.hero_pos = Vector2(3, -2)
 	game.enemies[0].pos = Vector2(4, -2)
 	game.enemies[1].pos = Vector2(5, -2)

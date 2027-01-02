@@ -75,6 +75,21 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 	scene.descent.restore(Duel.Dungeon.HUB, [0], false, 100)
+	game = scene.game
+	game.active_limit = 24
+	game.hero.health_floor = 1
+	var pack := scene.descent.hunt
+	game.hero_pos = Vector2(-48, -12)
+	# Eigene Kennungen, damit Verluste der vorigen Zündfolge nicht mitgezählt werden.
+	var hounds: Array[String] = []
+	hounds.resize(24)
+	hounds.fill("hound")
+	pack.wake(pack.add(game.hero_pos, hounds, "probe"))
+	for step in 6:
+		pack.advance(scene.descent, 0.4)
+	printerr("Blutprobe ", game.living(), " Reserve ", pack.reserves())
+	await _measure("Rudel24-Feuer")
+	scene.descent.restore(Duel.Dungeon.HUB, [0], false, 100)
 	scene.game.hero_pos = scene.descent.threshold(Duel.Dungeon.EXIT)
 	scene.descent.travel(Duel.Dungeon.EXIT)
 	scene.descent.advance(0.01)
@@ -108,7 +123,9 @@ func _measure(place: String) -> void:
 	var start := Time.get_ticks_usec()
 	var elapsed := 0
 	while elapsed < SAMPLE_US:
-		if place == "Rudel60-Treffer" and elapsed >= next_hit:
+		if place in ["Rudel60-Treffer", "Rudel24-Feuer"] and elapsed >= next_hit:
+			if place == "Rudel24-Feuer" and next_hit % 800_000 == 0:
+				duel._blast(duel.game.hero_pos + Vector2.RIGHT)
 			# Zehn gemeinsame Treffer, davon jeder dritte schwer. Das Rudel
 			# bleibt für die gesamte Probe und die anschließende Zündung erhalten.
 			var cue := &"heavy" if next_hit % 1_200_000 == 0 else &"blade"
@@ -139,9 +156,9 @@ func _measure(place: String) -> void:
 	# Lange Einzelbilder bleiben im Mittelwert fast unsichtbar.
 	if place.begins_with("Rudel"):
 		printerr("Maximal sichtbar ", visible_max, " · gleichzeitig im Angriff ", attackers)
-	if place == "Rudel60-Treffer":
+	if place in ["Rudel60-Treffer", "Rudel24-Feuer"]:
 		printerr("Treffer ", contacts)
-		if contacts != 600:
+		if contacts != (600 if place == "Rudel60-Treffer" else 240):
 			get_tree().quit(1)
 			return
 	intervals.sort()

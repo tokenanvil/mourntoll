@@ -15,6 +15,7 @@ func run(check: Callable) -> void:
 	_stains(check)
 	_damage(check)
 	_walls(check)
+	_numbers(check)
 	await _duel(check)
 
 
@@ -47,6 +48,23 @@ func _walls(check: Callable) -> void:
 		fx.impact("gnome", at, Vector3.LEFT, true)
 		check.call(walls.multimesh.visible_instance_count == 0, "Nur Blut in Richtung Wand hinterlässt dort eine Spur")
 	fx.free()
+
+
+func _numbers(check: Callable) -> void:
+	var hud := preload("res://art/hud.gd").new()
+	var selected := Duel.Enemy.new("gnome", Vector2.ONE)
+	hud.record_damage(selected, 2, true)
+	hud.advance_numbers(0.12)
+	hud.record_damage(selected, 3, true)
+	for i in 12:
+		hud.record_damage(Duel.Enemy.new("hound", Vector2.RIGHT * i), 4, false)
+	check.call(hud.numbers.size() == 6 and hud.numbers[0].amount == 5,
+		"Die sechste Zahl verdrängt keine Treffer am Ziel")
+	hud.advance_numbers(0.13)
+	hud.record_damage(selected, 1, true)
+	hud.advance_numbers(0.47)
+	check.call(hud.numbers.size() == 1 and hud.numbers[0].amount == 1, "Nach 0,6 s bleibt nur der spätere Treffer")
+	hud.free()
 
 
 func _sway(kind: String, check: Callable) -> void:
@@ -224,7 +242,36 @@ func _duel(check: Callable) -> void:
 		scene.bursts.impact("gnome", Vector3.ZERO, Vector3.RIGHT, true)
 		check.call(spray._stains.multimesh.visible_instance_count == 0, "Bei ausgeschaltetem Blut bleiben keine Spuren")
 		blood.pressed.emit()
+	scene.bursts.reset()
+	scene._trap_impact(Vector2.ZERO, Duel.Traps.OIL)
+	scene._trap_impact(Vector2.ZERO, Duel.Traps.CART)
+	scene._trap_impact(Vector2.ZERO, Duel.Traps.KEG)
+	var blasts := scene.bursts.active.filter(func(e): return e.kind == "blast")
+	check.call(blasts.size() == 1 and blasts[0].radius == 2.0, "Nur das Fass erzeugt die Druckwelle")
+	scene.bursts.reset()
+	game.hero_pos = Vector2(6.6, -3)
+	game.setup(["gnome", "skeleton_sword"], Vector2.ZERO, [Vector2(5.3, -3), Vector2(1, 1)])
+	scene._spawn()
+	var victim := game.enemies[0]
+	var standing := scene._figures[0].scale
+	victim.fighter.take_damage(999, false, game.hero_pos, &"weapon")
+	game.hits.append(0)
+	game.hurl(true)
+	scene._hit(0, &"heavy", false)
+	scene._update_view(0.1)
+	var body := scene._figures[0]
+	check.call(victim.hit_wall and body.position.x > victim.pos.x and body.position.x < 5.3
+		and body.position.y > 0.1, "Der besiegte Gnom fliegt noch zur Wand")
+	scene._update_view(0.12)
+	check.call(body.scale.y < 1 and spray._walls.multimesh.visible_instance_count > 0,
+		"Der Aufprall staucht den Körper an der Wand")
+	scene._update_view(0.1)
+	check.call(body.scale.is_equal_approx(standing) and body.flight < 0, "Der Körper fällt erst nach dem Aufprall")
+	var dirks := scene.bursts.active.filter(func(e): return e.kind == "gnome")
+	check.call(dirks.size() == 1, "Auch mit Wandkontakt verliert der Gnom nur einen Dolch")
 	scene.descent.restore(Duel.Dungeon.HUB, [0], false, 100)
+	check.call(spray._walls.multimesh.visible_instance_count == 0 and numbers.is_empty(),
+		"Der nächste Raum übernimmt keine Wandspuren und Trefferzahlen")
 	var surface := spray.get_node("Stains").material_override as ShaderMaterial
 	var top := Vector2(0, -84)
 	scene.bursts.impact("hound", scene._world(top), Vector3.RIGHT, true)

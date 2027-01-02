@@ -6,7 +6,9 @@ const Loot = preload("res://game/loot.gd")
 const Room = preload("res://game/room.gd")
 const START := Vector2(0, 4)
 const WARNING := 0.9
-const CAP := 18
+const CAP := 24
+const EARLY_CAP := 18
+const PRESSURE_WAVE := 11
 const BATCH := 6
 const MANA := 15
 const EQUIPMENT := ["cleaver", "greatsword", "plate", "halberd", "maul", "mail", "dirk", "tower"]
@@ -82,6 +84,7 @@ func encounter() -> Encounter:
 	var game := Encounter.new(Room.new(1, [], 0, hall))
 	game.hero_pos = START
 	game.arena = self
+	game.active_limit = CAP if wave >= PRESSURE_WAVE else EARLY_CAP
 	if resting:
 		game.warden.hp = 0
 		return game
@@ -115,8 +118,12 @@ func _safe(game: Encounter, point: Vector2) -> bool:
 
 func reinforce(game: Encounter, delta: float) -> void:
 	if arrivals.is_empty():
-		var free := CAP - (left(game) - game.reserve)
-		if free < mini(BATCH, game.reserve):
+		var free := game.active_limit - (left(game) - game.reserve)
+		var count := mini(BATCH, game.reserve)
+		if wave >= PRESSURE_WAVE:
+			# Ein teilweise belegter Zugang lässt oft nur zwei Plätze übrig.
+			count = mini(count, free)
+		if count <= 0 or free < count:
 			return
 		# Bei belegtem Zugang die nächste Seite prüfen.
 		for side in 4:
@@ -124,7 +131,7 @@ func reinforce(game: Encounter, delta: float) -> void:
 				var point := Vector2(-5 + 2 * i, -8).rotated(_entrance * PI * 0.5).round()
 				if _safe(game, point):
 					arrivals.append(point)
-					if arrivals.size() == game.reserve:
+					if arrivals.size() == count:
 						break
 			_entrance = (_entrance + 1) % 4
 			if not arrivals.is_empty():

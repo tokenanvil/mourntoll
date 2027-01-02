@@ -67,11 +67,12 @@ func _contains(i: int, point: Vector2, room: Room) -> bool:
 
 func _damage(i: int, game: Encounter) -> void:
 	var ward := game.chant_target()
+	var cause: StringName = &"blast" if i in CASKS else &"fire"
 	if _contains(i, game.hero_pos, game.room):
-		game.hero.take_damage(8 if i in CASKS else 2)
+		game.hero.take_damage(8 if i in CASKS else 2, game.hero.is_protected(), POINTS[i], cause)
 	for j in game.enemies.size():
 		var foe := game.enemies[j]
 		if foe.fighter.hp > 0 and _contains(i, foe.pos, game.room):
-			foe.fighter.take_damage(24 if i in CASKS else 4, foe == ward)
+			foe.fighter.take_damage(24 if i in CASKS else 4, foe == ward, POINTS[i], cause)
 			if j not in game.hits:
 				game.hits.append(j)

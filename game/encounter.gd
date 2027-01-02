@@ -35,6 +35,7 @@ var last_attacker: Enemy
 var enemies: Array[Enemy] = []
 var hits: Array[int] = []
 var weapon_hit := -1
+var weapon_contacts := 0
 var effects := Afflictions.new()
 var wrath := Wrath.new()
 var scored_ids := {}
@@ -53,7 +54,8 @@ var sentries := false
 var ambushed := false
 var squad: Squad
 var squad_members: Array[Enemy] = []
-var active_limit := 18
+var active_limit := 24
+var scripted := false
 var road_pending := false
 var reserve := 0
 var _buried: Array[String] = []
@@ -111,6 +113,7 @@ func setup(kinds: Array, spawn: Vector2, formation: Array = [], posted := false,
 	combo = 0
 	hits.clear()
 	weapon_hit = -1
+	weapon_contacts = 0
 	target_index = 0
 	attacking = false
 	guarding = false
@@ -171,6 +174,8 @@ func _add_enemy(kind: String, spawn: Vector2, from_reserve := false) -> void:
 		enemy.flank = 1 if enemies.size() % 2 else -1
 	elif horde and kind == "skeleton_sword":
 		enemy.flank = enemies.size() % 3 - 1
+	elif horde and room.reach and kind not in Enemy.BOWS:
+		enemy.flank = (enemies.size() + 1) % 3 - 1
 	enemy.fighter.died.connect(_enemy_defeated.bind(enemies.size()))
 	enemies.append(enemy)
 
@@ -465,11 +470,16 @@ func stop_actions() -> void:
 func parry_target() -> int:
 	if finished() or guarding or effects.jammed > 0.0:
 		return -1
+	var next := -1
+	var soonest := INF
 	for i in enemies.size():
 		var foe := enemies[i]
 		if foe.parryable() and not foe.parry_attempted and foe.threatens(hero_pos, room):
-			return i
-	return -1
+			var remaining := foe.time_to_hit()
+			if remaining < soonest:
+				soonest = remaining
+				next = i
+	return next
 
 
 func parry() -> bool:
@@ -499,6 +509,7 @@ func advance(delta: float) -> void:
 	last_attacker = null
 	hits.clear()
 	weapon_hit = -1
+	weapon_contacts = 0
 	counter_stepped = false
 	if warden.hp > 0 and hero.hp > 0:
 		effects.advance(delta, hero)
@@ -609,13 +620,14 @@ func _advance_strike(delta: float) -> void:
 	var finisher := combo == 4 and not hero.counter
 	var power := hero.strike_power(finisher)
 	var victim := enemies[primary]
-	hero.advance_attack(delta, target, _can_hit(), finisher, victim.blade_factor(hero_pos))
+	hero.advance_attack(delta, target, _can_hit(), finisher, victim.blade_factor(hero_pos), hero_pos)
 	if target.hp == before:
 		return
 	hits.append(primary)
 	_blade_contact(victim)
 	if not reflected:
 		weapon_hit = primary
+		weapon_contacts = 1
 	if holding and combo > 0:
 		hero.sequence = combo % 4
 	if reflected or hero.technique == Loot.Move.LUNGE:
@@ -626,8 +638,10 @@ func _advance_strike(delta: float) -> void:
 		if i == primary or foe.fighter.hp == 0:
 			continue
 		if _swept(axis, foe.pos - hero_pos) and room.clear(hero_pos, foe.pos):
-			hits.append(i)
-			if foe.fighter.take_damage(ceili(power * foe.blade_factor(hero_pos)), foe == ward) > 0:
+			var loss := ceili(power * foe.blade_factor(hero_pos))
+			if foe.fighter.take_damage(loss, foe == ward, hero_pos, &"weapon") > 0:
+				hits.append(i)
+				weapon_contacts += 1
 				_blade_contact(foe)
 	if finisher:
 		if hero.technique == Loot.Move.SWEEP:
@@ -712,13 +726,33 @@ func _approach_target(step: float) -> void:
 			hero.follow_up = combo % 2 == 0
 
 
+func _can_pair(lead: Enemy, other: Enemy) -> bool:
+	if not other.parryable() or other.kind in Enemy.BOWS or other.chief or not other.resonance.is_empty():
+		return false
+	var delay := other.fighter.windup - lead.time_to_hit()
+	if delay < COUNTER_TIME and not is_equal_approx(delay, COUNTER_TIME):
+		return false
+	# Der zweite Nahkämpfer darf erst binden, wenn ein Schritt aus beiden
+	# Warnflächen führt. Seine volle Reichweite schließt auch die Speerspitze ein.
+	for i in 12:
+		var escape := hero_pos + Vector2.from_angle(i * TAU / 12) * 1.65
+		if not lead.contains(escape) and other.pos.distance_to(escape) > other.fighter.reach \
+				and room.can_step(hero_pos, escape):
+			return true
+	return false
+
+
 func _prepare_enemies(delta: float) -> void:
-	# Nur ein Angriff oder eine gemeinsame Salve zur selben Zeit.
 	var can_attack := not extra_attack
+	var pair := horde and not scripted and not extra_attack and (
+		room.reach != null or (arena != null and arena.wave >= Arena.PRESSURE_WAVE))
+	var lead: Enemy
+	var count := 0
 	if room.reach:
 		for enemy in enemies:
 			if enemy.chief and enemy.chief.remaining > 0:
 				can_attack = false
+				pair = false
 				break
 	for i in enemies.size():
 		var enemy := enemies[i]
@@ -731,12 +765,21 @@ func _prepare_enemies(delta: float) -> void:
 				_wake(i)
 		elif distance <= ALERT_DISTANCE:
 			alert = true
-		if enemy.fighter.phase == Fighter.Phase.WINDUP or enemy.aftershock > 0.0:
+		if not enemy.waiting and enemy.emergence <= 0.0:
+			count += 1
+		if enemy.aftershock > 0.0:
 			can_attack = false
-		# Zwischen zwei Angriffen bleibt in der Horde und am Tor Zeit für einen Konter.
-		if (horde or squad) and enemy.fighter.phase == Fighter.Phase.RECOVERY:
-			if enemy.fighter.progress() * enemy.fighter.recovery < COUNTER_TIME:
-				can_attack = false
+			pair = false
+		var recovering := (horde or squad) and enemy.fighter.phase == Fighter.Phase.RECOVERY \
+			and enemy.fighter.progress() * enemy.fighter.recovery < COUNTER_TIME
+		if enemy.fighter.phase == Fighter.Phase.WINDUP or recovering:
+			can_attack = false
+			if lead or enemy.volley or enemy.kind in Enemy.BOWS or enemy.chief \
+					or not enemy.parryable() or not enemy.resonance.is_empty():
+				pair = false
+			lead = enemy
+	if not pair or count < 8:
+		lead = null
 	if not alert:
 		return
 	if reserve > 0:
@@ -776,7 +819,7 @@ func _prepare_enemies(delta: float) -> void:
 			gap = Room.Bridge.flat(enemy.pos).distance_to(Room.Bridge.flat(hero_pos))
 		if gap > enemy.fighter.reach or not room.clear(enemy.pos, hero_pos):
 			enemy.pos = _pursue(enemy, delta)
-		elif can_attack:
+		elif can_attack or (lead and _can_pair(lead, enemy)):
 			var goal := hero_pos if route.is_empty() else route[0]
 			if attacking and hero.phase == Fighter.Phase.IDLE and room.clear(hero_pos, warden_pos):
 				goal = warden_pos
@@ -786,6 +829,7 @@ func _prepare_enemies(delta: float) -> void:
 			elif squad and not enemy.from_corner:
 				squad.support(enemy, squad_members, hero_pos, room)
 			can_attack = false
+			lead = null
 			# Die Erholung der Knochenwache endet knapp vor dem Nachschlag.
 			# Danach darf der Gnom zuerst angreifen, wenn er nah genug ist.
 			if horde or squad or not enemy.resonance.is_empty():
@@ -984,6 +1028,7 @@ func _launch(index: int, axis: Vector2, distance: float, remaining: int, moved: 
 	moved[index] = true
 	var foe := enemies[index]
 	foe.launched_from = foe.pos
+	foe.hit_wall = false
 	foe.stagger_for(STAGGER)
 	if not hits.has(index):
 		hits.append(index)
@@ -996,14 +1041,15 @@ func _launch(index: int, axis: Vector2, distance: float, remaining: int, moved: 
 				for gap in room.hall.gaps:
 					if gap.grow(Room.RADIUS + 0.001).has_point(next):
 						return
-			foe.fighter.take_damage(WALL_DAMAGE)
+			foe.hit_wall = true
+			foe.fighter.take_damage(WALL_DAMAGE, foe.fighter.is_protected(), foe.launched_from, &"wall")
 			return
 		for i in enemies.size():
 			var other := enemies[i]
 			if i == index or other.fighter.hp == 0 or next.distance_to(other.pos) >= Room.RADIUS * 2:
 				continue
 			if remaining > 0 and not moved.has(i) and other.movable() and room.clear(foe.pos, other.pos):
-				other.fighter.take_damage(COLLISION_DAMAGE)
+				other.fighter.take_damage(COLLISION_DAMAGE, other.fighter.is_protected(), foe.pos, &"collision")
 				_launch(i, axis, distance * 0.65, remaining - 1, moved)
 			return
 		foe.pos = next

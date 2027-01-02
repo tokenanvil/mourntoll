@@ -19,6 +19,8 @@ var effects := 1.0:
 var muted := false
 var shake := true
 var bright := true
+var blood := true
+var numbers := true
 var auto_supplies := true
 var auto_gear := false
 var _locked := false
@@ -47,6 +49,8 @@ func load_settings() -> bool:
 	auto_supplies = data.get("auto_supplies", true) if data.get("auto_supplies", true) is bool else true
 	auto_gear = data.get("auto_gear") is bool and data.auto_gear
 	bright = data.get("bright", true) if data.get("bright", true) is bool else false
+	blood = data.get("blood", true) if data.get("blood", true) is bool else false
+	numbers = data.get("numbers", true) if data.get("numbers", true) is bool else false
 	return true
 
 
@@ -57,6 +61,7 @@ func save_settings() -> bool:
 		return false
 	var text := JSON.stringify({"version": VERSION, "master": master, "music": music,
 		"effects": effects, "muted": muted, "shake": shake, "bright": bright,
+		"blood": blood, "numbers": numbers,
 		"auto_supplies": auto_supplies, "auto_gear": auto_gear}, "", true, true)
 	var temp := path + ".tmp"
 	var file := FileAccess.open(temp, FileAccess.WRITE)

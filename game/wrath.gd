@@ -99,7 +99,7 @@ func advance(delta: float, enemies: Array[Enemy]) -> void:
 			continue
 		_struck[i] = true
 		hits.append(i)
-		foe.fighter.take_damage(power, foe == ward)
+		foe.fighter.take_damage(power, foe == ward, origin, &"bell")
 		if sequence != automatic:
 			# Der hundertste Sieg während eines regulären Schlags übernimmt die nächste Ausbreitung.
 			return

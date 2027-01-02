@@ -28,6 +28,13 @@ func run(check: Callable) -> void:
 		check.call(sound.get_node(NodePath(cue)).playing, "Geräusch für %s" % cue)
 	_check_mix(sound, check)
 	_check_impacts(sound, check)
+	sound.blast(Vector2.RIGHT)
+	sound.blast(Vector2.LEFT)
+	sound.play(&"hit", Vector2.ZERO)
+	var first := sound.get_node("blast") as AudioStreamPlayer3D
+	var second := sound.get_node("blast2") as AudioStreamPlayer3D
+	check.call(first.playing and second.playing and first.position != second.position
+		and sound.get_node("warn").playing, "Zwei Explosionen lassen Treffer und Warnklang frei")
 	for depth in [1, 2]:
 		sound.enter_room(Vector2(5, -5), depth)
 		sound.listen(Vector2.ZERO)
@@ -40,6 +47,7 @@ func run(check: Callable) -> void:
 	check.call(_playing(sound) == 1 and sound.get_node("room").playing,
 		"Beim Wechsel bleibt nur die neue Raumkulisse")
 	sound.muted = true
+	sound.blast(Vector2.RIGHT)
 	sound.play(&"warn", Vector2.ONE)
 	sound.play(&"heavy", Vector2.ONE)
 	sound._process(1.0)

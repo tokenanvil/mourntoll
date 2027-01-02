@@ -121,8 +121,10 @@ func run(check: Callable) -> void:
 		duel.journey.skills.reset()
 		duel._cast()
 		duel._physics_process(Pilgrim.STEP)
-	check.call(duel._remains.size() == 14 and not duel.descent.guarded(),
-		"Alle anwesenden Skelette zerfallen einzeln, die Tür öffnet sich")
+	check.call(not duel.descent.guarded(), "Die Tür öffnet bereits vor der letzten Landung")
+	for tick in 18:
+		duel._physics_process(1.0 / 60)
+	check.call(duel._remains.size() == 14, "Alle anwesenden Skelette zerfallen einzeln nach dem Flug")
 	for item in [Loot.make("maul"), Loot.make("buckler")]:
 		duel.journey.inventory.pickup(item)
 		duel.panel.open(duel.journey.inventory, item, duel.game.hero)

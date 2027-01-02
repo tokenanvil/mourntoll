@@ -69,7 +69,7 @@ func advance(delta: float) -> void:
 	if level == 8 and lanes.size() == 2 and remaining <= 0.85:
 		var first: Lane = lanes.pop_front()
 		if first.contains(game.hero_pos):
-			game.hero.take_damage(18)
+			game.hero.take_damage(18, game.hero.is_protected(), first.origin, &"trap")
 	if stage == Stage.OPEN and game.warden.hp == game.warden.health_floor:
 		remaining = 0.0
 	if remaining > 0.0:
@@ -84,10 +84,10 @@ func advance(delta: float) -> void:
 		if level == 7 and beat == 0 and (_behind(post) or _behind(2.0 * center - post)):
 			_turn_coin()
 			return
-		var hit := lanes.any(func(lane: Lane): return lane.contains(game.hero_pos))
-		if hit:
-			game.hero.take_damage(18)
-		_resolve(not hit, goal.distance_to(game.hero_pos) <= REACH)
+		var hit := lanes.find_custom(func(lane: Lane): return lane.contains(game.hero_pos))
+		if hit >= 0:
+			game.hero.take_damage(18, game.hero.is_protected(), lanes[hit].origin, &"trap")
+		_resolve(hit < 0, goal.distance_to(game.hero_pos) <= REACH)
 		return
 	if game.hero_pos.distance_to(center) > 7.5:
 		_wait(0.0, "Komm näher an den Gegner.")
@@ -301,7 +301,7 @@ func _raise_support(clear: bool, at_goal: bool) -> void:
 		secured += 1
 		# Nur die Schatten verlieren Kraft. Der lebende Träger ist kein Kampfziel.
 		game.warden.health_floor -= 40
-		game.warden.take_damage(40)
+		game.warden.take_damage(40, game.warden.is_protected(), goal, &"trial")
 		if secured < 3:
 			beat = 0
 			_shadow()
@@ -338,7 +338,7 @@ func _link(success: bool) -> void:
 	if beat == 3:
 		secured += 1
 		game.warden.health_floor -= 40
-		game.warden.take_damage(40)
+		game.warden.take_damage(40, game.warden.is_protected(), goal, &"trial")
 		if secured == 3:
 			return
 		beat = 0
@@ -463,7 +463,7 @@ func _uncouple(success: bool) -> void:
 func _release() -> void:
 	secured += 1
 	game.warden.health_floor -= 30
-	game.warden.take_damage(30)
+	game.warden.take_damage(30, game.warden.is_protected(), goal, &"trial")
 	goal = Vector2.INF
 	if secured < 4:
 		beat = 0

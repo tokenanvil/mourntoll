@@ -112,13 +112,13 @@ func cast(id: String, origin: Vector3, target: Vector3, points: Array[Vector3], 
 
 
 func fit_floor(room: Room, stairs: Vector2, deck: Node3D) -> void:
+	_impacts.room = room
 	_impacts.fit_floor(room.hall, stairs, deck)
 
 
 func impact(kind: String, origin: Vector3, direction: Vector3, killed: bool,
 		height := 1.1, power := 1.0) -> void:
-	var pool := killed and kind in ["vampire", "gnome", "hound"]
-	_impacts.emit_hit(kind, origin, direction, height, power, pool)
+	_impacts.emit_hit(kind, origin, direction, height, power, killed)
 	if not killed:
 		return
 	if kind in ["stag", "owl", "moth"]:
@@ -231,11 +231,65 @@ func finish_strike(at: Vector3, target: Vector3, move: Move, reach: float, heavy
 	event.heavy = heavy
 
 
+func detonate(at: Vector3, radius: float, stone := false) -> void:
+	var event := add("eruption" if stone else "blast", at, Vector3.ZERO, 1.3)
+	event.radius = radius
+
+
+func _detonation(event: Dictionary, t: float) -> void:
+	var stone: bool = event.kind == "eruption"
+	var size: float = event.radius
+	var origin: Vector3 = event.origin + Vector3.UP * 0.08
+	var front := minf(1.0, event.age / 0.3)
+	var glow := Color("f5d894") if stone else Color(1.65, 0.38, 0.045)
+	if front < 1:
+		var crest := 1.0 - smoothstep(0.6, 1.0, front)
+		var core := origin + Vector3.UP * size * 0.21
+		ring(origin, size * sqrt(front), 0.12 * crest, Color(glow, 0.85 * crest))
+		_soft(origin, Vector3.RIGHT, Vector3.BACK, size * 1.2, Color(glow, crest * 0.65))
+		_soft(core, SIDE, HIGH * 1.27, size * (0.32 + front * 0.48), Color(glow, crest))
+		_soft(core, SIDE, HIGH, size * 0.39, Color(1.85, 1.45, 0.7, 1.0 - front))
+	for i in (38 if stone else 22):
+		var ray := Vector3.RIGHT.rotated(Vector3.UP, 2.4 * i)
+		var span := 0.57 + 0.38 * sin(i * 5.7)
+		var u := minf(1.0, t / (0.49 + 0.43 * span))
+		var at := origin + ray * size * (0.35 + span) * u
+		at.y += 4.0 * u * (1.0 - u) * size * (0.47 + 0.48 * span)
+		var alpha := 1.0 - smoothstep(0.6, 1.0, t)
+		if i % 3 == 0:
+			var smoke := origin + ray * size * (0.16 + span * t) + Vector3.UP * size * t * 0.7
+			var dust := Color("ba9c74") if stone else Color("443935")
+			_soft(smoke, SIDE, HIGH, size * (0.16 + t * 0.39), Color(dust, 0.62 * sin(t * PI)))
+		if stone or i % 3 == 0:
+			var width := (0.06 + span * 0.09) * (1.7 if stone else 1.0)
+			var edge := SIDE.rotated(_view, i + 13.0 * u) * width
+			var rock := Color(Color("907b63") if stone else Color("59382b"), alpha)
+			stamp(&"Chip", at, Basis(edge, edge.cross(_view) * 1.36, _view * width), rock, rock.darkened(0.53))
+		else:
+			_soft(at, SIDE, HIGH, 0.16, Color(glow, alpha))
+			stroke(at, at - (ray + Vector3.UP * (1.0 - 2.0 * u)) * 0.16, 0.022, Color(OCHRE, alpha))
+
+
+func _burn(origin: Vector3, height: float, t: float) -> void:
+	for i in 12:
+		var ray := Vector3.RIGHT.rotated(Vector3.UP, i * 2.4)
+		var foot := origin + ray * (0.16 + t * 0.42)
+		var tip := foot + Vector3.UP * (0.44 + height * (1.0 + 0.38 * sin(i + t * 28))) * (1.0 - t)
+		var fade := 1.0 - smoothstep(0.13, 0.63, t)
+		_soft(foot.lerp(tip, 0.52), SIDE, HIGH * 2.4, 0.38, Color(1.62, 0.26, 0.024, fade))
+		stroke(foot, tip, 0.054, Color(OCHRE, fade))
+		var ash := foot + Vector3.UP * (0.05 + (height + sin(i) * 0.35) * (1.0 - t * t))
+		var edge := SIDE.rotated(_view, i + 6 * t) * 0.085
+		var tint := Color(Color("281f1b"), sin(PI * t))
+		stamp(&"Chip", ash, Basis(edge, edge.cross(_view), _view * 0.08), tint, tint.darkened(0.6))
+
+
 func _finish_trail(event: Dictionary, t: float) -> void:
 	var pos: Vector3 = event.origin + Vector3.UP * 0.15
 	var ray: Vector3 = event.dir
 	var axis := ray.normalized()
 	var tint := Color(OCHRE, 0.88 * (1.0 - t))
+	ring(pos + Vector3.UP * 0.78, ray.length() * 0.92, 0.09 * (1.0 - t), tint, axis, PI * 0.88)
 	match event.move:
 		Move.SPIN:
 			if event.heavy:
@@ -268,6 +322,12 @@ func _draw_event(event: Dictionary, t: float) -> void:
 		return
 	var origin: Vector3 = event.origin
 	var direction: Vector3 = event.dir
+	if event.kind in ["blast", "eruption"]:
+		_detonation(event, t)
+		return
+	if event.kind == "burn":
+		_burn(origin, direction.y, t)
+		return
 	if event.kind in ["ice", "thorn"]:
 		_spike(origin, direction, t, event.kind == "ice")
 		return
@@ -385,7 +445,7 @@ func _bats(origin: Vector3, t: float) -> void:
 	for i in 8:
 		var ray := Vector3.RIGHT.rotated(Vector3.UP, 2.4 * i)
 		var point := origin + ray * (t * 2.2) + Vector3.UP * (0.85 + t * (1.2 + i * 0.28))
-		_soft(point, SIDE, HIGH, 0.65 + t, Color(BLOOD, 0.43 * (1.0 - t)))
+		_soft(point, SIDE, HIGH, 0.65 + t, Color(BLOOD if _impacts.blood else OCHRE, 0.43 * (1.0 - t)))
 		var ink := Color(0.071, 0.016, 0.049, 1.0 - t * t)
 		var shade := ink.darkened(0.52)
 		var flap := 0.96 * sin(t * 38 + i)

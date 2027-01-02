@@ -183,7 +183,7 @@ func advance(delta: float) -> void:
 	var lane: Lane = reprisals.pop_front()
 	var hit := lane.contains(game.hero_pos) and game.room.clear(lane.origin, game.hero_pos) and not _sheltered(lane)
 	if hit:
-		game.hero.take_damage(11)
+		game.hero.take_damage(11, game.hero.is_protected(), lane.origin, &"trap")
 	if attacker_role() == 5:
 		_charge(lane, hit)
 	if attacker_role() == 4 and floor_no == 14 and side_used and not muffled and not reprisals.is_empty():
@@ -341,5 +341,5 @@ func _advance_echo(delta: float) -> void:
 	elif is_zero_approx(remaining):
 		var safe := _echo_stone and game.hero_pos.distance_to(stone) <= Trial.REACH
 		if not safe and echo.contains(game.hero_pos) and game.room.clear(echo.origin, game.hero_pos):
-			game.hero.take_damage(11)
+			game.hero.take_damage(11, game.hero.is_protected(), echo.origin, &"trap")
 		_clear()

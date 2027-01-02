@@ -115,9 +115,14 @@ func _pressure(check: Callable) -> void:
 	second.fighter.advance_attack(0.7, null, false)
 	first.fighter.phase = first.Fighter.Phase.IDLE
 	var trapped := game.hero_pos - Vector2(2.5, 0.45)
+	var open_floor := game.room.bounds
 	game.room.bounds = Rect2(trapped, Vector2(5, 0.9))
 	game._prepare_enemies(0.01)
 	check.call(first.fighter.phase == first.Fighter.Phase.IDLE, "Im schmalen Gang bleibt der zweite Angriff aus")
+	game.room.bounds = open_floor
+	second.fighter.advance_attack(0.4, null, false)
+	game._prepare_enemies(0.01)
+	check.call(first.fighter.phase == first.Fighter.Phase.WINDUP, "Der nächste Hieb beginnt in der Erholung")
 
 
 func _distribution(check: Callable) -> void:

@@ -28,7 +28,7 @@ func advance(delta: float, hero: Fighter) -> void:
 		if _venom.fighter.hp == 0:
 			poison = 0.0
 		elif poison == 0.0:
-			hero.take_damage(6)
+			hero.take_damage(6, hero.is_protected(), _venom.pos, &"poison")
 
 
 func pace() -> float:

@@ -48,6 +48,11 @@ func _ready() -> void:
 		player.max_polyphony = 1
 		add_child(player)
 		_players[cue] = player
+	# Zündungen dürfen die Trefferstimme und den Warnklang nicht abschneiden.
+	var echo := _players[&"blast"].duplicate() as AudioStreamPlayer3D
+	echo.name = "blast2"
+	add_child(echo)
+	_players[&"blast2"] = echo
 
 
 func apply_levels() -> void:
@@ -113,6 +118,13 @@ func listen(hero_position: Vector2) -> void:
 	for player in _players.values():
 		if player.playing:
 			_set_volume(player)
+
+
+func blast(source: Vector2) -> void:
+	var first := _players[&"blast"]
+	var second := _players[&"blast2"]
+	var free := not first.playing or (second.playing and first.get_playback_position() > second.get_playback_position())
+	play(&"blast" if free else &"blast2", source)
 
 
 func play(cue: StringName, source: Vector2) -> void:

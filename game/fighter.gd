@@ -1,6 +1,7 @@
 extends RefCounted
 
 signal damaged
+signal health_lost(amount: int, origin: Vector2, cause: StringName, killed: bool)
 signal died
 signal disrupted
 
@@ -133,7 +134,8 @@ func strike_power(finisher: bool) -> int:
 	return damage * 2 if finisher else damage
 
 
-func advance_attack(delta: float, target: Fighter, hits: bool, finisher := false, factor := 1.0) -> float:
+func advance_attack(delta: float, target: Fighter, hits: bool, finisher := false, factor := 1.0,
+		origin := Vector2.INF) -> float:
 	if phase == Phase.IDLE:
 		return delta
 	_elapsed += delta
@@ -152,10 +154,10 @@ func advance_attack(delta: float, target: Fighter, hits: bool, finisher := false
 					if target.hp == 0:
 						break
 					var part := ceili(float(power) / count)
-					target.take_damage(part, false)
+					target.take_damage(part, false, origin, &"weapon")
 					power -= part
 			else:
-				target.take_damage(power)
+				target.take_damage(power, target.is_protected(), origin, &"perfect" if perfect_counter else &"weapon")
 	if phase == Phase.RECOVERY and _finished(_rest):
 		phase = Phase.IDLE
 		cancel_attack()
@@ -174,11 +176,12 @@ func is_protected() -> bool:
 
 
 # Bei einem Flächentreffer gilt für alle Opfer der Schutz vor dem ersten Schaden.
-func take_damage(amount: int, guarded := is_protected()) -> int:
+func take_damage(amount: int, guarded := is_protected(), origin := Vector2.INF, cause: StringName = &"hit") -> int:
 	if hp <= health_floor or amount <= 0:
 		return 0
 	var lost := mini(hp - health_floor, ceili(amount * 0.5) if guarded else amount)
 	hp -= lost
+	health_lost.emit(lost, origin, cause, hp == 0)
 	damaged.emit()
 	if hp == 0:
 		phase = Phase.IDLE

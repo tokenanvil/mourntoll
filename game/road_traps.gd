@@ -18,7 +18,7 @@ const FOES := [52, 48, 36, Hazard.FOE_DAMAGE, 0, 4, 24, 24]
 const STEPS := [1, 1, 6, 5, 1, Powder.TICKS, 1, 1]
 const WIDTH := [1.25, 2.0, 1.0, 1.25, 0.0, 0.75, Powder.RADIUS, Powder.RADIUS]
 
-signal impact(at: Vector2)
+signal impact(at: Vector2, source: int)
 var used := 0
 var time := 0.0
 var due: Array[float] = [INF, INF, INF, INF, INF, INF, INF, INF]
@@ -83,8 +83,13 @@ func touches(id: int, point: Vector2, room) -> bool:
 
 
 func _strike(id: int, game) -> void:
+	var cause: StringName = &"trap"
+	if id in [KEG, POWDER]:
+		cause = &"blast"
+	elif id in [OIL, LAVA]:
+		cause = &"fire"
 	if (id != CART or not clipped) and touches(id, game.hero_pos, game.room):
-		game.hero.take_damage(HERO[id])
+		game.hero.take_damage(HERO[id], game.hero.is_protected(), center(id), cause)
 		if id == CART:
 			clipped = true
 	var ward = game.chant_target()
@@ -101,7 +106,7 @@ func _strike(id: int, game) -> void:
 				foe.pos = target
 				foe.waypoint = Vector2.INF
 			foe.stagger_for(0.35)
-		foe.fighter.take_damage(FOES[id], foe == ward)
+		foe.fighter.take_damage(FOES[id], foe == ward, center(id), cause)
 		if i not in game.hits:
 			game.hits.append(i)
 
@@ -110,7 +115,7 @@ func _resolve(id: int, run) -> void:
 	var room = run.game.room
 	if id != WALL:
 		_strike(id, run.game)
-	impact.emit(center(id))
+	impact.emit(center(id), id)
 	tick[id] += 1
 	var next := -1
 	if id == LAMP:

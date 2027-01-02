@@ -103,6 +103,7 @@ var cantor: Enemy
 var pos: Vector2
 var stagger := 0.0
 var launched_from := Vector2.INF
+var hit_wall := false
 var waiting := false
 var from_corner := false
 var stationary := false
@@ -316,8 +317,14 @@ func parryable() -> bool:
 		or kind in ["black_knight", "dark_wolf", "giant_rat", "ore_beetle", "coin_eater", "frost_serpent"])
 
 
+func time_to_hit() -> float:
+	if fighter.phase == Fighter.Phase.RECOVERY:
+		return -fighter.progress() * fighter.recovery
+	return (1.0 - fighter.progress()) * fighter.windup
+
+
 func parry_open(window := PARRY_WINDOW) -> bool:
-	var remaining := (1.0 - fighter.progress()) * fighter.windup
+	var remaining := time_to_hit()
 	return remaining <= window or is_equal_approx(remaining, window)
 
 
@@ -326,7 +333,7 @@ func advance_attack(delta: float, hero: Fighter, point: Vector2, room: Room, gua
 	var winding_up := fighter.phase == Fighter.Phase.WINDUP
 	var pending := aftershock
 	var before := hero.hp
-	fighter.advance_attack(delta, hero, hits and not guarded)
+	fighter.advance_attack(delta, hero, hits and not guarded, false, 1.0, pos)
 	if winding_up and fighter.phase != Fighter.Phase.WINDUP:
 		if kind in ["slag_boar", "shaft_bat"]:
 			_charging = true
@@ -344,7 +351,7 @@ func advance_attack(delta: float, hero: Fighter, point: Vector2, room: Room, gua
 			var distance := point.distance_to(shock_center)
 			if (distance >= shock_inner or is_equal_approx(distance, shock_inner)) and (
 					distance <= shock_radius or is_equal_approx(distance, shock_radius)) and room.clear(shock_center, point):
-				hero.take_damage(AFTERSHOCK_DAMAGE)
+				hero.take_damage(AFTERSHOCK_DAMAGE, hero.is_protected(), shock_center, &"shock")
 			ground_breaks.emit(self)
 	return parried
 

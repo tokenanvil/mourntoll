@@ -80,7 +80,7 @@ func advance(game, foe, delta: float) -> void:
 	match current:
 		0:
 			if point.distance_to(game.hero_pos) <= FIRE and game.room.clear(point, game.hero_pos):
-				game.hero.take_damage(22)
+				game.hero.take_damage(22, game.hero.is_protected(), point, &"fire")
 		1:
 			if game.room.walkable(point) and game._spaced(foe, point):
 				foe.pos = point
@@ -88,7 +88,7 @@ func advance(game, foe, delta: float) -> void:
 				foe.stagger = 0.75
 		2:
 			if foe.pos.distance_to(game.hero_pos) <= DRAIN and game.room.clear(foe.pos, game.hero_pos):
-				var stolen: int = game.hero.take_damage(16)
+				var stolen: int = game.hero.take_damage(16, game.hero.is_protected(), foe.pos, &"drain")
 				foe.fighter.hp = mini(foe.fighter.max_hp, foe.fighter.hp + stolen)
 		3:
 			var dead = game.enemies[corpse]

@@ -340,7 +340,7 @@ func _apply(game: Encounter, id: String, power: int) -> void:
 		var enhanced := id == "drain" and foe.fighter == marked and specialization == "harvest"
 		if enhanced:
 			bonus = DRAIN_BONUS
-		stolen += foe.fighter.take_damage(power + (bonus if enhanced else 0), foe == ward)
+		stolen += foe.fighter.take_damage(power + (bonus if enhanced else 0), foe == ward, game.hero_pos, &"skill")
 	if id == "smash":
 		game.hurl()
 	if id == "bastion":

@@ -10,6 +10,7 @@ const Journey = preload("res://game/journey.gd")
 const Inventory = preload("res://game/inventory.gd")
 const Spells = preload("res://game/spells.gd")
 const Magic = preload("res://game/magic.gd")
+const Traps = preload("res://game/road_traps.gd")
 const SaveStore = preload("res://game/save_store.gd")
 const Fighter = preload("res://game/fighter.gd")
 const WarningArea = preload("res://art/warning.gd")
@@ -156,6 +157,7 @@ func _ready() -> void:
 	pause_menu.settings = sound.levels
 	pause_menu.changed.connect(_change_effects)
 	bursts.bright = sound.levels.bright
+	bursts._impacts.blood = sound.levels.blood
 	sound.apply_levels()
 	$HUD.set_muted(sound.muted)
 	$HUD.skills_requested.connect(_toggle_skills)
@@ -661,6 +663,8 @@ func _show_devices() -> void:
 
 func _enter_room() -> void:
 	_clear_remains()
+	if not descent.magic.burst.is_connected(_blast):
+		descent.magic.burst.connect(_blast.bind(Magic.BLAST))
 	if not game.container_hit.is_connected(_hit_container):
 		game.container_hit.connect(_hit_container)
 	var index := descent.current
@@ -680,8 +684,8 @@ func _enter_room() -> void:
 		road.build(descent.hunt)
 		if not game.wrath.thunder.is_connected(_thunder):
 			game.wrath.thunder.connect(_thunder)
-		if not game.room.reach.chain.impact.is_connected(_blast):
-			game.room.reach.chain.impact.connect(_blast)
+		if not game.room.reach.chain.impact.is_connected(_trap_impact):
+			game.room.reach.chain.impact.connect(_trap_impact)
 		if not descent.raid.notice.is_connected($HUD.notice):
 			descent.raid.notice.connect($HUD.notice)
 	_show_devices()
@@ -789,6 +793,7 @@ func _strike() -> void:
 
 
 func _clear_remains() -> void:
+	$HUD.numbers.clear()
 	_cancel_right_click()
 	_cancel_aim()
 	_shock = 0.0
@@ -836,9 +841,11 @@ func _ambush(standalone: bool) -> void:
 
 func _spawn() -> void:
 	_cancel_aim()
+	$HUD.numbers.clear()
 	bursts.silence()
 	if not game.hero.damaged.is_connected(hero.wound):
 		game.hero.damaged.connect(hero.wound)
+		game.hero.health_lost.connect(_loss.bind(-1))
 	if descent.hazard and not descent.hazard.primed.is_connected(_warn_trap):
 		descent.hazard.primed.connect(_warn_trap)
 	for figure in _figures:
@@ -868,6 +875,8 @@ func _add_figures() -> void:
 			foe.ground_breaks.connect(_ground_breaks)
 		var figure := Figure.new(true, foe.kind, game.horde)
 		foe.fighter.damaged.connect(figure.wound)
+		if not foe.fighter.health_lost.is_connected(_loss):
+			foe.fighter.health_lost.connect(_loss.bind(_figures.size()))
 		figure.encrust(descent.shaft_floor())
 		if foe.chief:
 			figure.scale = Vector3.ONE * (1.55 if foe.chief.secondary >= 0 else 1.28)
@@ -966,11 +975,20 @@ func _container_floor(point: Vector2) -> Vector2:
 	return point.clamp(floor_area.position, floor_area.end)
 
 
-func _blast(point: Vector2) -> void:
-	var at := Vector3(point.x, 0.45, point.y)
-	_impact(at)
-	bursts.add("embers", at, Vector3.UP, 0.45)
-	sound.play(&"heavy", point)
+func _trap_impact(point: Vector2, source: int) -> void:
+	match source:
+		Traps.KEG, Traps.POWDER:
+			_blast(point)
+		Traps.OIL, Traps.LAVA:
+			bursts.add("embers", _world(point), Vector3.UP, 0.45)
+		_:
+			bursts.add("chips", _world(point), Vector3.UP, 0.5)
+
+
+func _blast(point: Vector2, radius := Traps.Powder.RADIUS) -> void:
+	_shock = 0.18
+	bursts.detonate(_world(point), radius)
+	sound.blast(point)
 
 
 func _hit_container(point: Vector2) -> void:
@@ -1332,6 +1350,10 @@ func _mix_changed() -> void:
 func _change_effects() -> void:
 	_pickup_options()
 	bursts.bright = sound.levels.bright
+	bursts._impacts.blood = sound.levels.blood
+	if not sound.levels.numbers:
+		$HUD.numbers.clear()
+		$HUD.queue_redraw()
 	$Crypt.bright = sound.levels.bright
 	_levels_dirty = true
 	_save_levels()
@@ -1361,6 +1383,7 @@ func _thunder() -> void:
 	var wave := game.wrath
 	sound.strike(wave.origin)
 	bursts.toll(_world(wave.origin), wave)
+	bursts.detonate(_world(wave.origin), 4.5, true)
 	_impact(_world(wave.origin))
 	$HUD.notice("100 Siege · Großer Glockenschlag")
 
@@ -1421,12 +1444,27 @@ func _impact(at: Vector3) -> void:
 	bursts.add("dust", at, Vector3.ZERO, 0.55)
 
 
+func _loss(amount: int, origin: Vector2, cause: StringName, killed: bool, index: int) -> void:
+	var figure := hero if index < 0 else _figures[index]
+	figure.incoming = origin
+	figure.cause = cause
+	if index >= 0:
+		figure.burning = killed and cause in [&"blast", &"fire"]
+		if sound.levels.numbers and figure.visible:
+			$HUD.record_damage(game.enemies[index], amount, index == game.target_index)
+
+
 func _react(figure: Figure, push: Vector3, cue: StringName, foe: Enemy = null) -> void:
 	if not figure.wounded:
 		return
 	if not figure.visible:
 		figure.wounded = false
 		return
+	if figure.incoming.is_finite():
+		var ray := Encounter.Room.Bridge.flat(foe.pos if foe else game.hero_pos) - Encounter.Room.Bridge.flat(figure.incoming)
+		push = Vector3(ray.x, 0, ray.y)
+	if figure.cause in [&"blast", &"perfect", &"wall", &"collision"]:
+		cue = &"heavy"
 	figure.hit(push, cue)
 	var killed := foe.fighter.hp == 0 if foe else game.hero.hp == 0
 	var origin := figure.position
@@ -1435,25 +1473,32 @@ func _react(figure: Figure, push: Vector3, cue: StringName, foe: Enemy = null) -
 	if foe and (foe.leap > 0.0 or foe.emergence > 0.0 or foe.launched_from.is_finite()):
 		origin.y = $Crypt.floor_height(foe.pos)
 		height = maxf(0.08, height + figure.position.y - origin.y)
-	var power := 1.14 if cue == &"heavy" else 0.76 if cue == &"thrust" else 0.92
-	bursts.impact(figure.kind, origin, figure._impulse.normalized(), killed, height, power)
-	if killed and figure.kind == "gnome":
+	var power := 1.32 if cue == &"heavy" else 0.76 if cue == &"thrust" else 0.92
+	# Bei einem Wurf gehören die Lache und die verlorene Waffe zur Landung.
+	var falls_here := killed and figure.flight < 0.0
+	bursts.impact(figure.kind, origin, figure._impulse.normalized(), falls_here, height, power)
+	if figure.burning:
+		bursts.add("burn", origin, Vector3.UP * height, 0.84)
+	if falls_here and figure.kind == "gnome":
 		figure._weapon.hide()
 
 
 func _hit(index: int, cue: StringName = &"hit", audible := true) -> void:
 	var push := game.enemies[index].pos - game.hero_pos
-	var forceful := cue == &"heavy" or (cue != &"hit" and game.combo == 4)
-	props.strike(game.enemies[index].pos, 2.15 if forceful else 1.24)
 	var figure := _figures[index]
+	if figure.cause in [&"blast", &"trap", &"fire", &"frost"]:
+		cue = &"hit"
+		audible = false
+	var forceful := cue == &"heavy" or figure.cause == &"perfect" or (cue != &"hit" and game.combo == 4)
+	props.strike(game.enemies[index].pos, 2.15 if forceful else 1.24)
 	if audible and forceful:
 		_impact(figure.position)
 	var foe := game.enemies[index]
-	if foe.launched_from.is_finite():
+	if foe.launched_from.is_finite() and is_equal_approx(foe.stagger, Encounter.STAGGER):
 		figure.interrupt()
-		var landing := _world(foe.pos)
-		bursts.add("dust", landing, Vector3.ZERO, 0.42)
-		bursts.add("arc", _world(foe.launched_from), landing - _world(foe.launched_from), 0.18)
+		if figure.flight < 0.0:
+			figure.flight = 0.0
+			figure.flight_scale = figure.scale.y
 	var heavy := forceful or foe.launched_from.is_finite()
 	_react(figure, Vector3(push.x, 0.0, push.y), &"heavy" if heavy else cue, foe)
 	if foe.fighter.hp == 0 and cue != &"hit":
@@ -1463,7 +1508,7 @@ func _hit(index: int, cue: StringName = &"hit", audible := true) -> void:
 			Loot.Move.SPIN: figure.death_mode = Collapse.Mode.CUT
 			Loot.Move.THRUST: figure.death_mode = Collapse.Mode.IMPACT
 	if audible:
-		sound.play(cue, game.enemies[index].pos)
+		sound.play(&"heavy" if forceful else cue, game.enemies[index].pos)
 
 
 func _notification(what: int) -> void:
@@ -1721,6 +1766,7 @@ func _physics_process(delta: float) -> void:
 		Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 		return
 	var before := game
+	$HUD.advance_numbers(delta)
 	_shock = maxf(0.0, _shock - delta)
 	var swinging := game.hero.phase == Fighter.Phase.WINDUP
 	var defending := game.guarding
@@ -1774,12 +1820,14 @@ func _physics_process(delta: float) -> void:
 	if descent and not game.hits.is_empty():
 		var cue: StringName = journey.inventory.strike().get("impact", &"blade")
 		var source := hero.position
-		if game.combo == 4 and game.weapon_hit >= 0:
+		if game.weapon_hit >= 0 and (game.combo == 4 or game.hero.perfect_counter):
 			bursts.finish_strike(source, _figures[game.weapon_hit].position,
 				game.hero.technique, game.strike_radius(), game.hero.circle)
+			if game.combo == 4 and game.weapon_contacts >= 3:
+				bursts.add("chips", _figures[game.weapon_hit].position, Vector3.UP, 0.58)
 		for i in game.hits:
-			_hit(i, cue, i == game.hits[0])
-			if hero.trail.element == "storm":
+			_hit(i, cue, i == game.weapon_hit or (game.weapon_hit < 0 and i == game.hits[0]))
+			if hero.trail.element == "storm" and _figures[i].cause in [&"weapon", &"perfect", &"wall"]:
 				var target := _figures[i].position
 				bursts.add("arc", source + Vector3.UP, target - source, 0.32 if hero.rare_weapon else 0.21)
 				source = target
@@ -1826,6 +1874,42 @@ func _position_camera(cut: bool) -> Vector3:
 	return offset
 
 
+func _airborne(figure: Figure, foe: Enemy, delta: float) -> bool:
+	# Die Spiellogik hat das Ziel schon versetzt. Auch ein Toter fliegt bis dorthin.
+	if not foe.launched_from.is_finite():
+		figure.flight = -1.0
+		figure.scale.y = figure.flight_scale
+		return false
+	var duration := Encounter.STAGGER * 0.5
+	var from := _world(foe.launched_from)
+	var to := _world(foe.pos)
+	var previous := figure.flight
+	figure.flight += delta
+	var progress := minf(1.0, figure.flight / duration)
+	figure.position = from.lerp(to, progress)
+	figure.position.y += 0.38 * sin(progress * PI)
+	if progress < 1:
+		return true
+	if previous < duration:
+		bursts.add("dust", to, Vector3.ZERO, 0.42)
+		var direction := from.direction_to(to).slide(Vector3.UP).normalized()
+		if direction.is_zero_approx():
+			direction = figure._impulse.normalized()
+		if foe.hit_wall:
+			bursts.add("chips", to + Vector3.UP * 0.54, -direction, 0.46)
+		if foe.hit_wall or foe.fighter.hp == 0:
+			bursts.impact(foe.kind, to, direction, foe.fighter.hp == 0, figure.height * 0.55,
+				1.25 if foe.hit_wall else 0.6)
+			if foe.kind == "gnome" and foe.fighter.hp == 0:
+				figure._weapon.hide()
+	if foe.hit_wall:
+		figure.scale.y = figure.flight_scale * lerpf(0.74, 1.0, smoothstep(duration, duration + 0.08, figure.flight))
+		if figure.flight < duration + 0.08:
+			return true
+	figure.flight = -1.0
+	return false
+
+
 func _update_view(delta: float) -> void:
 	if descent and descent.hunt and is_instance_valid(road):
 		road.sync(descent, delta)
@@ -1844,24 +1928,26 @@ func _update_view(delta: float) -> void:
 				_react(_figures[i], Vector3.ZERO, &"hit", foe)
 			if not _figures[i].visible:
 				continue
+			if _figures[i].flight >= 0.0 and _airborne(_figures[i], foe, delta):
+				continue
 			if foe.fighter.hp == 0:
 				if foe.fled:
 					_figures[i].hide()
 					continue
+				_falls[i] += delta
+				if _figures[i].burning:
+					_figures[i]._material.set_shader_parameter("charred", smoothstep(0.06, 0.26, _falls[i]))
+					if _falls[i] < 0.28:
+						continue
 				if _figures[i].anatomy:
 					_shatter(_figures[i])
 					continue
-				_falls[i] += delta
 				var dissolve := foe.kind in ["troll", "vampire"]
 				if _falls[i] > (0.12 if dissolve else 0.65):
 					_figures[i].hide()
 			if _figures[i].visible:
 				_pose(_figures[i], foe.fighter, foe.pos, foe.aim, delta, foe.circling)
-				if foe.stagger > 0.0 and foe.launched_from.is_finite():
-					var progress := minf(1.0, (1.0 - foe.stagger / Encounter.STAGGER) * 2.0)
-					_figures[i].position = _world(foe.launched_from).lerp(_world(foe.pos), progress)
-					_figures[i].position.y += 0.38 * sin(progress * PI)
-				elif foe.emergence > 0:
+				if foe.emergence > 0:
 					_figures[i].position.y -= _buried(foe)
 				elif foe.leap > 0:
 					var height := 1.25 if foe.kind == "vampire" else 0.72
@@ -2053,8 +2139,11 @@ func _update_marks() -> void:
 				1.0 - toll.remaining / toll.WARNING, 0, toll.source, true)
 		for foe in game.enemies:
 			if foe.fighter.phase == Fighter.Phase.WINDUP and not foe.volley:
-				if game.squad and active:
+				if active:
 					partner = foe
+					if not game.squad and partner.time_to_hit() < active.time_to_hit():
+						partner = active
+						active = foe
 				else:
 					active = foe
 			if foe.aftershock > 0.0:
@@ -2072,8 +2161,8 @@ func _update_marks() -> void:
 	if partner:
 		volley.show()
 		_squad_warning(volley, partner)
-	threat.visible = active != null and (not active.line or game.squad != null)
-	if threat.visible and game.squad:
+	threat.visible = active != null and (not active.line or game.squad != null or partner != null)
+	if threat.visible and (game.squad or partner):
 		_squad_warning(threat, active)
 		return
 	if threat.visible:
@@ -2089,4 +2178,4 @@ func _update_marks() -> void:
 
 func _squad_warning(area: WarningArea, foe: Enemy) -> void:
 	area.update_area(foe.center, foe.radius, foe.inner, foe.line, foe.end,
-		foe.fighter.progress(), 0.0, foe.pos)
+		foe.fighter.progress(), _world(foe.center).y, foe.pos)

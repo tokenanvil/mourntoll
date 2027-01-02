@@ -23,6 +23,8 @@ const LURE_LIMIT := 3
 const ANCHOR_REACH := 7.0
 const ANCHOR_TIME := 3.0
 
+signal burst(point: Vector2)
+
 
 # Spielregel und Darstellung benutzen dieselben Punkte und dieselbe Zeit.
 class Effect:
@@ -321,8 +323,9 @@ func _fireball(spell: Effect, game: Encounter) -> void:
 	spell.duration = spell.age + 0.32
 	if direct >= 0 and game.enemies[direct].mirror:
 		if game.room.clear(point, game.hero_pos):
-			game.hero.take_damage(9)
+			game.hero.take_damage(9, game.hero.is_protected(), point, &"blast")
 		return
+	burst.emit(point)
 	var ward := game.chant_target()
 	if game.powder:
 		for i in Encounter.Powder.POINTS.size():
@@ -344,7 +347,7 @@ func _fireball(spell: Effect, game: Encounter) -> void:
 		var foe := game.enemies[i]
 		var distance := point.distance_to(foe.pos)
 		if (distance <= BLAST or is_equal_approx(distance, BLAST)) and game.room.clear(point, foe.pos):
-			_hit(game, i, 34, ward)
+			_hit(game, i, 34, ward, point, &"blast")
 
 
 func _burn(spell: Effect, game: Encounter) -> void:
@@ -371,9 +374,9 @@ func _burn(spell: Effect, game: Encounter) -> void:
 			var foe := game.enemies[i]
 			if spell.id == "wall":
 				if wall_contains(spell, foe.pos, game.room):
-					_hit(game, i, 12, ward)
+					_hit(game, i, 12, ward, spell.center)
 			elif foe.pos.distance_to(spell.center) <= RADIUS and game.room.clear(spell.center, foe.pos):
-				_hit(game, i, 9, ward)
+				_hit(game, i, 9, ward, spell.center)
 
 
 func _freeze(spell: Effect, game: Encounter) -> void:
@@ -394,17 +397,18 @@ func _freeze(spell: Effect, game: Encounter) -> void:
 				if point.distance_to(foe.pos) <= FROST_WIDTH and game.room.clear(point, foe.pos):
 					spell.struck.append(i)
 					foe.fighter.interrupt()
-					_hit(game, i, 32, ward, false)
+					_hit(game, i, 32, ward, spell.origin, &"frost")
 					frost.hit(i, spell.step * FROST_TIME / STEPS, foe.fighter.hp > 0)
 
 
-func _hit(game: Encounter, i: int, damage: int, ward: Enemy, fire := true) -> void:
+func _hit(game: Encounter, i: int, damage: int, ward: Enemy, origin: Vector2, cause: StringName = &"fire") -> void:
 	var foe := game.enemies[i]
+	var fire := cause != &"frost"
 	if foe.fighter.hp > 0:
 		if fire and foe.kind in ["frost_serpent", "root_elder"]:
 			damage *= 2
 		elif fire and foe.kind in ["slag_boar", "ash_drake"]:
 			damage = ceili(damage * 0.5)
-		foe.fighter.take_damage(damage, foe == ward)
+		foe.fighter.take_damage(damage, foe == ward, origin, cause)
 		if i not in hits:
 			hits.append(i)

@@ -3,13 +3,16 @@ extends "res://art/dialog.gd"
 signal sound_requested
 signal changed
 
-const FRAME := Vector2(448, 494)
+const FRAME := Vector2(448, 500)
+const BUTTON := Vector2(320, 40)
 const Levels = preload("res://audio/levels.gd")
 
 var _resume: Button
 var _sound: Button
 var _shake: Button
 var _light: Button
+var _blood: Button
+var _numbers: Button
 var _supplies: Button
 var _gear: Button
 var settings: Levels
@@ -17,13 +20,15 @@ var settings: Levels
 
 func _ready() -> void:
 	super()
-	_resume = _action("Resume", "Fortsetzen   [Esc]", Vector2(320, 52), close)
-	_sound = _action("Sound", "Lautstärke   [T]", Vector2(320, 52), func(): sound_requested.emit())
-	_shake = _action("Shake", "", Vector2(320, 52), _toggle.bind("shake"))
-	_light = _action("Light", "", Vector2(320, 52), _toggle.bind("bright"))
-	_supplies = _action("Supplies", "", Vector2(320, 52), _toggle.bind("auto_supplies"))
-	_gear = _action("Gear", "", Vector2(320, 52), _toggle.bind("auto_gear"))
-	var buttons := [_resume, _sound, _shake, _light, _supplies, _gear]
+	_resume = _action("Resume", "Fortsetzen   [Esc]", BUTTON, close)
+	_sound = _action("Sound", "Lautstärke   [T]", BUTTON, func(): sound_requested.emit())
+	_shake = _action("Shake", "", BUTTON, _toggle.bind("shake"))
+	_light = _action("Light", "", BUTTON, _toggle.bind("bright"))
+	_blood = _action("Blood", "", BUTTON, _toggle.bind("blood"))
+	_numbers = _action("Numbers", "", BUTTON, _toggle.bind("numbers"))
+	_supplies = _action("Supplies", "", BUTTON, _toggle.bind("auto_supplies"))
+	_gear = _action("Gear", "", BUTTON, _toggle.bind("auto_gear"))
+	var buttons := [_resume, _sound, _shake, _light, _blood, _numbers, _supplies, _gear]
 	for i in buttons.size():
 		buttons[i].focus_next = buttons[i].get_path_to(buttons[(i + 1) % buttons.size()])
 		buttons[i].focus_previous = buttons[i].get_path_to(buttons[i - 1])
@@ -42,6 +47,8 @@ func _labels() -> void:
 	_gear.text = "Ausrüstung sammeln · " + ("An" if settings.auto_gear else "Aus")
 	_shake.text = "Kamerabeben   ·   " + ("An" if settings.shake else "Aus")
 	_light.text = "Kampflicht   ·   " + ("Stark" if settings.bright else "Gedämpft")
+	_blood.text = "Blut   ·   " + ("An" if settings.blood else "Aus")
+	_numbers.text = "Trefferzahlen   ·   " + ("An" if settings.numbers else "Aus")
 
 
 func open() -> void:
@@ -55,12 +62,10 @@ func close() -> void:
 
 
 func _layout() -> void:
-	_resume.position = ((size - FRAME) * 0.5).round() + Vector2(64, 124)
-	_sound.position = _resume.position + Vector2(0, 57)
-	_shake.position = _sound.position + Vector2(0, 57)
-	_light.position = _shake.position + Vector2(0, 57)
-	_supplies.position = _light.position + Vector2(0, 57)
-	_gear.position = _supplies.position + Vector2(0, 57)
+	var at := ((size - FRAME) * 0.5).round() + Vector2(64, 120)
+	for button in [_resume, _sound, _shake, _light, _blood, _numbers, _supplies, _gear]:
+		button.position = at
+		at.y += 45
 
 
 func _draw() -> void:

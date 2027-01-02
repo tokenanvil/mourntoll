@@ -10,7 +10,7 @@ void vertex() {
 	float t = max(0.0, elapsed - INSTANCE_CUSTOM.x);
 	float height = INSTANCE_CUSTOM.y;
 	float power = INSTANCE_CUSTOM.z;
-	float medium = INSTANCE_CUSTOM.w;
+	float medium = round(INSTANCE_CUSTOM.w);
 	bool blood = medium < 0.5;
 	vec3 v = hit_velocity(vec3(UV.x, UV2.x, UV.y), MODEL_MATRIX[3].xz, INSTANCE_CUSTOM.x, height, power);
 	if (!blood) {
@@ -48,12 +48,18 @@ void vertex() {
 		lengthwise = radius * (1.4 + 1.9 * COLOR.g);
 		tint = medium < 1.5 ? vec3(0.93, 0.74, 0.45) :
 			(medium < 2.5 ? vec3(1.0, 0.46, 0.085) : vec3(0.43, 0.21, 0.065));
+		if (medium > 3.5) {
+			tint = vec3(0.61, 0.56, 0.48);
+		}
 		tint *= 0.46 + 0.54 * COLOR.r;
 	}
 	vec3 z = normalize(direction);
 	vec3 x = normalize(cross(abs(z.y) > 0.95 ? vec3(0, 0, 1) : vec3(0, 1, 0), z));
 	mat3 frame = mat3(x, cross(z, x), z);
 	float fade = blood ? 1.0 - step(landing, t) : 1.0 - smoothstep(0.54 + COLOR.g * 0.22, 1.1, t);
+	if (behind_wall(INSTANCE_CUSTOM.w, (mat3(MODEL_MATRIX) * center).xz, MODEL_MATRIX[2].xz)) {
+		fade = 0.0;
+	}
 	vec3 size = vec3(radius * aspect, radius, lengthwise);
 	VERTEX = center + frame * (VERTEX * size * fade);
 	NORMAL = frame * normalize(NORMAL / size);

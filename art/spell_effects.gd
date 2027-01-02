@@ -158,7 +158,6 @@ func _flame(fx, base: Vector3, index: int, age: float, fade: float) -> void:
 func _ball(fx, spell: Magic.Effect, at: Vector3, fade: float) -> void:
 	if spell.ticks:
 		var t := 1.0 - fade
-		fx.ring(at, Magic.BLAST * sqrt(t), 0.08 * fade, Color(CORE, fade))
 		if spell.steam:
 			var radius := lerpf(Magic.BLAST, Magic.FrostMarks.RADIUS, sqrt(t))
 			fx.ring(at, radius, 0.07 * fade, Color(ICE, fade))

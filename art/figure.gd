@@ -111,6 +111,11 @@ var _impulse := Vector3.ZERO
 var _recoil := 0.0
 var _response := preload("res://art/hit_response.gd").new()
 var wounded := false
+var incoming := Vector2.INF
+var cause := &""
+var burning := false
+var flight := -1.0
+var flight_scale := 1.0
 var _cloth_time := 0.4
 var _fill := -1.0
 var _shaft_guard := false
@@ -410,6 +415,10 @@ func reset(peaceful := false) -> void:
 	_recoil = 0.0
 	_response.reset()
 	wounded = false
+	incoming = Vector2.INF
+	cause = &""
+	burning = false
+	flight = -1.0
 	_cloth_time = 0.4
 	_fall = 0.0
 

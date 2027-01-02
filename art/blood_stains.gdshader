@@ -47,12 +47,15 @@ void vertex() {
 		vec2 axis = normalize(v.xz);
 		VERTEX.x *= 1.0 + length(v.xz) * 0.24 * spread;
 		center = v.xz * (flight + 0.018 * spread);
+		if (behind_wall(INSTANCE_CUSTOM.w, (mat3(MODEL_MATRIX) * vec3(center.x, 0.0, center.y)).xz, MODEL_MATRIX[2].xz)) {
+			radius = 0.0;
+		}
 		VERTEX.xz = center + mat2(axis, vec2(-axis.y, axis.x)) * VERTEX.xz
 			* radius * (1.0 + 1.6 * spread) * step(0.0, age);
 	} else {
 		// Nur beim tödlichen Treffer läuft zusätzlich Blut direkt unter der Figur zusammen.
 		radius = 0.035;
-		VERTEX.xz *= vec2(0.37, 0.28) * INSTANCE_CUSTOM.w * smoothstep(0.0, 0.65, age);
+		VERTEX.xz *= vec2(0.46, 0.34) * round(INSTANCE_CUSTOM.w) * smoothstep(0.0, 0.65, age);
 	}
 	float density = clamp(radius * 29.0 + 0.24 * (COLOR.r - 0.5), 0.0, 1.0);
 	dryness = smoothstep(0.0, dry_seconds * mix(0.4, 1.0, density), age);

@@ -91,6 +91,7 @@ var _run: Descent
 var _targets := {}
 var _enemy_bars: Array[Rect2] = []
 var _alerts: Array[Rect2] = []
+var numbers: Array[Dictionary] = []
 var _distant_enemies: Dictionary[int, Rect2] = {}
 var _notice_until := 0
 var _message := ""
@@ -236,6 +237,7 @@ func _control(key: String, caption: String, dimensions: Vector2) -> ActionButton
 
 
 func reset(journey: Journey, game: Encounter, camera: Camera3D) -> void:
+	numbers.clear()
 	_idle_position = Vector2.INF
 	_journey = journey
 	_run = journey.active_run
@@ -513,6 +515,8 @@ func _draw() -> void:
 		if _run.guarded():
 			_enemy()
 		_landmarks()
+		if not numbers.is_empty():
+			_draw_numbers()
 	if save_failed:
 		var x := size.x - 178 if _run and not _run.shaft_story and _run.current == Dungeon.CHAMBER and _run.completed else size.x * 0.5
 		_text(Vector2(x, 40), "Nicht gespeichert", 19, Color("ffac8c"))
@@ -534,6 +538,58 @@ func _draw() -> void:
 		_idle_projection = _screen(Vector2.ZERO)
 		_idle_size = _camera.size
 		_cursor = get_local_mouse_position()
+
+
+func record_damage(foe: Enemy, amount: int, selected: bool) -> void:
+	var id := foe.get_instance_id()
+	for entry in numbers:
+		if entry.id == id and entry.age <= 0.12:
+			entry.amount += amount
+			entry.age = 0.0
+			entry.at = foe.pos
+			entry.selected = selected
+			return
+	if numbers.size() == 6:
+		var oldest := -1
+		for i in numbers.size():
+			if not numbers[i].selected and (oldest < 0 or numbers[i].age > numbers[oldest].age):
+				oldest = i
+		if oldest < 0 and not selected:
+			return
+		numbers.remove_at(maxi(oldest, 0))
+	numbers.append({"id": id, "at": foe.pos, "amount": amount, "age": 0.0, "selected": selected})
+
+
+func advance_numbers(delta: float) -> void:
+	if numbers.is_empty():
+		return
+	for i in range(numbers.size() - 1, -1, -1):
+		numbers[i].age += delta
+		if numbers[i].age >= 0.6:
+			numbers.remove_at(i)
+	queue_redraw()
+
+
+func _draw_numbers() -> void:
+	var used := _alerts + _enemy_bars
+	used.append(Rect2(_screen(_game.hero_pos, PARRY_HEIGHT) - Vector2(32, 24), Vector2(64, 48)))
+	if _game.target_index >= 0 and _game.target_index < _game.enemies.size():
+		var mark := _screen(_game.enemies[_game.target_index].pos, 2.3)
+		used.append(Rect2(mark - Vector2(40, 15), Vector2(80, 30)))
+	for priority in [true, false]:
+		for entry in numbers:
+			if entry.selected != priority:
+				continue
+			var head := _screen(entry.at, 2.3) - Vector2(0, 27 + 54 * entry.age)
+			for offset in [Vector2.ZERO, Vector2.UP * 26, Vector2(44, -15), Vector2(-44, -15)]:
+				var pos: Vector2 = head + offset
+				var box := Rect2(pos - Vector2(24, 13), Vector2(48, 26))
+				if pos.y < 48 or pos.y > _playfield_bottom() - 16 or used.any(box.intersects):
+					continue
+				used.append(box)
+				var alpha := 1.0 - smoothstep(0.35, 0.6, entry.age)
+				_text(pos + Vector2.DOWN * 7, str(entry.amount), 19, Color(GOLD if priority else PAPER, alpha))
+				break
 
 
 func _invalid_wall() -> void:
@@ -1380,6 +1436,8 @@ func _combat_tip(right: Vector2, index: int) -> void:
 	for foe in _game.enemies:
 		if foe.fighter.phase != Fighter.Phase.WINDUP:
 			continue
+		if index >= 0 and foe != _game.enemies[index]:
+			continue
 		var hint := "Weiche seitlich aus." if foe.line else "Verlasse den Kreis."
 		match foe.kind:
 			"ash_drake": hint = "Geh unter einen Flügel."
@@ -1837,5 +1895,5 @@ func _diamond(p: Vector2, radius: float, color: Color) -> void:
 func _text(center: Vector2, content: String, height: int, color: Color,
 		font: Font = Dialog.BODY) -> void:
 	var start := (center - Vector2(620, 0)).round()
-	draw_string_outline(font, start, content, HORIZONTAL_ALIGNMENT_CENTER, 1240, height, 5, INK)
+	draw_string_outline(font, start, content, HORIZONTAL_ALIGNMENT_CENTER, 1240, height, 5, Color(INK, color.a))
 	draw_string(font, start, content, HORIZONTAL_ALIGNMENT_CENTER, 1240, height, color)

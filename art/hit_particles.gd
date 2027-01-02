@@ -2,9 +2,10 @@ extends MultiMeshInstance3D
 
 # Eine Instanz enthält den ganzen Einschlag. Der Shader übernimmt Flug,
 # Zerreißen der Fäden und Bodenkontakt, auch bei vielen gleichzeitigen Treffern.
-enum Medium { BLOOD, BONE, METAL, WOOD }
+enum Medium { BLOOD, BONE, METAL, WOOD, DUST }
 const LIMIT := 64
 const STAIN_LIMIT := 128
+const WALL_LIMIT := 32
 const BLOOD_FLIGHT := 1.7
 const DRY_SECONDS := 30.0
 const SIDES := 5
@@ -12,6 +13,13 @@ const SPRAY = preload("res://art/hit_particles.gdshader")
 const BLOOD_STAINS = preload("res://art/blood_stains.gdshader")
 const Crypt = preload("res://art/crypt.gd")
 const Hall = preload("res://game/hall.gd")
+const Room = preload("res://game/room.gd")
+var room: Room
+var blood := true:
+	set(value):
+		if blood and not value:
+			reset()
+		blood = value
 static var _mesh: ArrayMesh
 static var _spots: ArrayMesh
 var _clock := 0.0
@@ -20,6 +28,8 @@ var _cursor := 0
 var _hero_slot := -1
 var _stains := MultiMeshInstance3D.new()
 var _next_stain := 0
+var _walls := MultiMeshInstance3D.new()
+var _next_wall := 0
 var _dry_at := 0.0
 var _bright := true
 
@@ -34,6 +44,10 @@ func _init() -> void:
 	_stains.material_override.set_shader_parameter("grain", preload("res://art/ashlar.gd").grain())
 	_stains.material_override.set_shader_parameter("dry_seconds", DRY_SECONDS)
 	add_child(_stains)
+	_walls.name = "Walls"
+	_setup(_walls, QuadMesh.new(), preload("res://art/wall_stains.gdshader"), WALL_LIMIT)
+	_walls.material_override.set_shader_parameter("dry_seconds", DRY_SECONDS)
+	add_child(_walls)
 	_until.resize(LIMIT)
 	reset()
 
@@ -57,6 +71,9 @@ func reset() -> void:
 	_stains.material_override.set_shader_parameter("elapsed", 0.0)
 	_stains.multimesh.visible_instance_count = 0
 	_next_stain = 0
+	_walls.material_override.set_shader_parameter("elapsed", 0.0)
+	_walls.multimesh.visible_instance_count = 0
+	_next_wall = 0
 	_dry_at = 0.0
 	_cursor = 0
 	_hero_slot = -1
@@ -116,25 +133,72 @@ func emit_hit(kind: String, origin: Vector3, direction: Vector3, height: float, 
 		_hero_slot = index
 	var frame := Transform3D(Basis(Vector3.UP, atan2(direction.x, direction.z)), origin)
 	var substance := medium(kind)
+	if substance == Medium.BLOOD and not blood:
+		substance = Medium.DUST
+	var wall := _contact(frame, height, power) if room and substance == Medium.BLOOD else 0.0
 	multimesh.set_instance_transform(index, frame)
-	multimesh.set_instance_custom_data(index, Color(_clock, height, power, substance))
+	multimesh.set_instance_custom_data(index, Color(_clock, height, power, substance + wall))
 	_until[index] = _clock + (BLOOD_FLIGHT if substance == Medium.BLOOD else 1.1)
 	if substance == Medium.BLOOD:
-		_stain(frame, height, power, pool)
+		_stain(frame, height, power, pool, wall)
 	if index == count:
 		multimesh.visible_instance_count = count + 1
 	if count == 0:
 		show()
 
 
-func _stain(frame: Transform3D, height: float, power: float, pool: bool) -> void:
+func _stain(frame: Transform3D, height: float, power: float, pool: bool, wall: float) -> void:
 	var batch := _stains.multimesh
 	batch.set_instance_transform(_next_stain, frame)
-	batch.set_instance_custom_data(_next_stain, Color(_clock, height, power, float(pool)))
+	batch.set_instance_custom_data(_next_stain, Color(_clock, height, power, float(pool) + wall))
 	if batch.visible_instance_count < STAIN_LIMIT:
 		batch.visible_instance_count += 1
 	_next_stain = (_next_stain + 1) % STAIN_LIMIT
 	_dry_at = _clock + BLOOD_FLIGHT + DRY_SECONDS
+
+
+func _contact(frame: Transform3D, height: float, power: float) -> float:
+	if room.reach and frame.origin.y > 0.0:
+		# Auf dem Steg liegen die Hindernisse des unteren Wegs unter der Flugbahn.
+		return 0.0
+	var blocks := room.walls + room.pillars
+	if room.hall:
+		blocks.append_array(room.hall.piers)
+		blocks.append_array(room.hall.screens)
+	if room.reach:
+		blocks.append_array(room.reach.obstacles())
+	var at := frame.origin
+	var end := at + frame.basis.z * (1.55 * power)
+	var surface := Rect2()
+	for rect in blocks:
+		var box := AABB(Vector3(rect.position.x, at.y - 1, rect.position.y),
+			Vector3(rect.size.x, 2, rect.size.y))
+		var point = box.intersects_segment(at, end)
+		if point != null:
+			surface = rect
+			end = point
+	if not surface.has_area() or at.is_equal_approx(end):
+		return 0.0
+	var across := is_equal_approx(end.x, surface.position.x) or is_equal_approx(end.x, surface.end.x)
+	var normal := Vector3.RIGHT * signf(at.x - end.x) if across else Vector3.BACK * signf(at.z - end.z)
+	var width := minf(1.35 * power, surface.size.y if across else surface.size.x)
+	var center := end + normal * 0.026
+	if across:
+		center.z = clampf(end.z, surface.position.y + width / 2, surface.end.y - width / 2)
+	else:
+		center.x = clampf(end.x, surface.position.x + width / 2, surface.end.x - width / 2)
+	var delay := at.distance_to(end) / (4.7 * power)
+	var rise := maxf(0.28, height + 1.4 * power * delay - 4.905 * delay * delay)
+	var half := minf(0.76 * power, rise * 0.72)
+	center.y += rise - half * 0.37
+	var basis := Basis(Vector3.UP.cross(normal) * width, Vector3.UP * 2 * half, normal)
+	var batch := _walls.multimesh
+	batch.set_instance_transform(_next_wall, Transform3D(basis, center))
+	batch.set_instance_custom_data(_next_wall, Color(_clock + delay, _next_wall, frame.basis.z.dot(basis.x), 0))
+	batch.visible_instance_count = mini(WALL_LIMIT, batch.visible_instance_count + 1)
+	_next_wall = (_next_wall + 1) % WALL_LIMIT
+	# Die Nachkommastellen speichern die Entfernung zur Ebene. X positiv, Z negativ.
+	return (absf(at.x - end.x) if across else -absf(at.z - end.z)) / 16.0
 
 
 func advance(delta: float, bright: bool) -> void:
@@ -145,6 +209,7 @@ func advance(delta: float, bright: bool) -> void:
 		var gain := 1.0 if bright else 0.58
 		material_override.set_shader_parameter("light_gain", gain)
 		_stains.material_override.set_shader_parameter("light_gain", gain)
+		_walls.material_override.set_shader_parameter("light_gain", gain)
 	var count := multimesh.visible_instance_count
 	var drying := _clock < _dry_at
 	if count == 0 and not drying:
@@ -163,6 +228,7 @@ func advance(delta: float, bright: bool) -> void:
 		material_override.set_shader_parameter("elapsed", _clock)
 	if drying:
 		_stains.material_override.set_shader_parameter("elapsed", _clock)
+		_walls.material_override.set_shader_parameter("elapsed", _clock)
 
 
 static func _fan() -> ArrayMesh:

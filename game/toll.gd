@@ -66,5 +66,5 @@ func advance(delta: float, hero: Fighter, point: Vector2) -> void:
 	if is_zero_approx(remaining):
 		remaining = 0.0
 		if exposed(point):
-			hero.take_damage(DAMAGE)
+			hero.take_damage(DAMAGE, hero.is_protected(), source, &"bell")
 		recovery = OPENING

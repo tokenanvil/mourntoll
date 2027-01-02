@@ -8,15 +8,16 @@ const FOREST := 6
 const PROFILE := {
 	&"room": [5.4, 0.035],
 	&"bell": [4.6, 0.115],
-	&"step": [0.18, 0.065],
-	&"attack": [0.22, 0.11],
+	&"step": [0.18, 0.04],
+	&"attack": [0.22, 0.075],
 	&"warn": [0.59, 0.22],
 	&"trap": [0.48, 0.096],
 	&"hit": [0.33, 0.19],
 	&"blade": [0.23, 0.15],
 	&"thrust": [0.17, 0.17],
 	&"heavy": [0.32, 0.19],
-	&"loot": [0.42, 0.13],
+	&"loot": [0.42, 0.068],
+	&"blast": [0.62, 0.075],
 }
 
 static var _cache: Dictionary[StringName, Array] = {}
@@ -226,6 +227,9 @@ static func _sample(cue: StringName, t: float, grain: float, air: float, rumble:
 		&"heavy":
 			var thud := rumble + 0.21 * sin(phase * 81) + 0.11 * sin(phase * 173)
 			return grain * exp(-65 * t) + thud * exp(-19 * t)
+		&"blast":
+			var front := sin(phase * (53.0 + 92.0 * exp(-19.0 * t)))
+			return grain * exp(-28.0 * t) + (2.7 * rumble + 0.5 * front) * exp(-7.8 * t)
 		&"loot":
 			return (sin(phase * 1613) + 0.55 * sin(phase * 2526)) * exp(-10 * t)
 	return 0.0

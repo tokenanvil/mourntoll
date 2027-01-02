@@ -5,6 +5,7 @@ uniform float radiance = 0.0;
 uniform float backlight = 0.0;
 uniform float fill = 0.0;
 uniform float flash = 0.0;
+uniform float charred = 0.0;
 instance uniform float black_salt = 0.0;
 #ifdef GROUND_ITEM
 const bool battle_worn = true;
@@ -117,6 +118,8 @@ void fragment() {
 		float sheen = smoothstep(0.084, 0.32, grain + 0.46 * stain + 0.16 * sky);
 		EMISSION += vec3(0.84, 0.99, 1.08) * dye * (sheen * 0.61 + grazing * 0.46);
 	}
+	ALBEDO *= 1.0 - 0.91 * charred;
+	EMISSION *= 1.0 - 0.94 * charred;
 #ifdef FADE_OUT
 	if (faded_pixel(FRAGCOORD.xy)) {
 		discard;
