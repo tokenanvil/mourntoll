@@ -3,7 +3,7 @@ extends RefCounted
 const Soundscape = preload("res://audio/soundscape.gd")
 const SONGS := {
 	-1: ["village", 48.0],
-	0: ["crypt", 60.0],
+	0: ["grabstrom", 180.0],
 	1: ["salt", 38.4],
 	2: ["foundry", 57.6],
 	3: ["bell", 72.0],
@@ -22,11 +22,10 @@ func run(check: Callable) -> void:
 		var room: AudioStreamPlayer3D = sound.get_node("room")
 		var music: AudioStreamPlayer = sound.score.current
 		check.call(room.playing and room.stream not in rooms, "Eigene Kulisse für Ort %d" % place)
-		var song := music.stream as AudioStreamMP3
 		var name: String = SONGS[place][0]
-		check.call(music.playing and song == load("res://audio/music/%s.mp3" % name)
-			and song.loop and is_zero_approx(song.loop_offset), "Aktive Schleife ab Anfang für " + name)
-		check.call(absf(song.get_length() - SONGS[place][1]) < 0.05, "Laufzeit von " + name)
+		check.call(music.playing and music.stream.resource_path == "res://audio/music/%s.wav" % name,
+			"Richtiges Stück für " + name)
+		_check_loop(music.stream, name, SONGS[place][1], check)
 		rooms.append(room.stream)
 		var playback := music.get_stream_playback()
 		sound.enter_room(Vector2.LEFT, place)
@@ -83,6 +82,36 @@ func run(check: Callable) -> void:
 	sound.stop()
 	sound.queue_free()
 	await tree.process_frame
+
+
+func _check_loop(stream: AudioStream, name: String, seconds: float, check: Callable) -> void:
+	var song := stream as AudioStreamWAV
+	check.call(song != null, "Dekodierte Spielkopie für " + name)
+	if song == null:
+		return
+	var frames := roundi(seconds * 44100)
+	check.call(song.stereo and song.mix_rate == 44100 and song.format == AudioStreamWAV.FORMAT_16_BITS,
+		"Stereo mit 44,1 kHz und 16 Bit für " + name)
+	check.call(song.loop_mode == AudioStreamWAV.LOOP_FORWARD and song.loop_begin == 0
+		and song.loop_end == frames, "Exakte Schleifendauer für " + name)
+	var data := song.data
+	check.call(data.size() == (frames + 1) * 4 and data.slice(-4) == data.slice(0, 4),
+		"Am Schleifenende steht das erste Stereopaar von " + name)
+	if name != "grabstrom":
+		return
+	var playback := song.instantiate_playback()
+	playback.start(seconds - 0.1)
+	var samples := playback.mix_audio(1.0, roundi(AudioServer.get_mix_rate() * 0.2))
+	check.call(playback.is_playing() and absf(playback.get_playback_position() - 0.1) < 0.001,
+		"Grabstrom läuft nach drei Minuten ab Anfang weiter")
+	var quiet := 0
+	var longest := 0
+	for sample in samples:
+		quiet = quiet + 1 if sample.length_squared() < 0.000001 else 0
+		longest = maxi(longest, quiet)
+	check.call(not samples.is_empty() and longest < AudioServer.get_mix_rate() * 0.002,
+		"Keine Pause von zwei Millisekunden beim Umsprung von Grabstrom")
+	playback.stop()
 
 
 func _restart(check: Callable) -> void:
